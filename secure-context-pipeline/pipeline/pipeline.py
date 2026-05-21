@@ -12,9 +12,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from core.protocols import DetectorProtocol, LLMClientProtocol, VaultProtocol
-from obfuscation.engine.engine import ObfuscationEngine
+from audit import events
+from core.models import Session
+from core.protocols import (
+    AuditSinkProtocol,
+    DetectorProtocol,
+    DocumentStoreProtocol,
+    LLMClientProtocol,
+    VaultProtocol,
+)
+from deobfuscation.deobfuscator import Deobfuscator
+from obfuscation.engine.engine import ObfuscationEngine, Transformation
 from pipeline.presend_check import assert_no_raw_values
+from pipeline.session import SessionManager
 
 #: The LLM sees only tokens; instruct it to preserve them verbatim so the
 #: response can be de-obfuscated (P2-T3).
@@ -34,6 +44,7 @@ class PipelineResult:
     obfuscated_query: str
     outbound_prompt: str  # exactly what was sent to the LLM (0-PII, inspectable)
     obfuscated_answer: str  # raw LLM output; still tokenized until P2-T3
+    transformations: tuple[Transformation, ...] = ()  # context + query obfuscations
 
 
 class Pipeline:
@@ -65,4 +76,82 @@ class Pipeline:
             obfuscated_query=obf_query.text,
             outbound_prompt=user_prompt,
             obfuscated_answer=answer,
+            transformations=obf_context.transformations + obf_query.transformations,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class AnswerResult:
+    obfuscated_prompt: str  # what the LLM saw (provably 0-PII)
+    obfuscated_answer: str  # what the LLM returned (still tokenized)
+    restored_answer: str  # what the user sees (real values, no tokens)
+
+
+class SecurePipeline:
+    """End-to-end orchestrator (P3-T5): store -> session -> detect/obfuscate ->
+    pre-send guard -> LLM -> de-obfuscate, with an audit event at each step.
+
+    Composes the per-request ``Pipeline`` with the document store, session
+    manager, de-obfuscator, and audit sink so a caller (e.g. ``demo.py``) drives
+    the whole flow as upload -> login -> ask -> logout.
+    """
+
+    def __init__(
+        self,
+        *,
+        store: DocumentStoreProtocol,
+        sessions: SessionManager,
+        detector: DetectorProtocol,
+        llm: LLMClientProtocol,
+        audit: AuditSinkProtocol,
+        deobfuscator: Deobfuscator | None = None,
+        system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+    ) -> None:
+        self._store = store
+        self._sessions = sessions
+        self._detector = detector
+        self._llm = llm
+        self._audit = audit
+        self._deobfuscator = deobfuscator or Deobfuscator()
+        self._system_prompt = system_prompt
+
+    async def upload(self, user_id: str, filename: str, data: bytes) -> str:
+        return await self._store.put(user_id, filename, data)
+
+    async def login(self, user_id: str) -> Session:
+        return await self._sessions.login(user_id)
+
+    async def ask(self, session: Session, doc_id: str, query: str) -> AnswerResult:
+        context = await self._store.get(session.user_id, doc_id)
+        vault = await self._sessions.vault_for(session.session_id)
+
+        pipeline = Pipeline(
+            detector=self._detector,
+            vault=vault,
+            llm=self._llm,
+            system_prompt=self._system_prompt,
+        )
+        result = await pipeline.answer(context, query)
+
+        sid = session.session_id
+        for transform in result.transformations:
+            await self._audit.log(events.entity_detected(sid, transform.entity_type))
+            await self._audit.log(
+                events.entity_obfuscated(sid, transform.entity_type, transform.surrogate)
+            )
+            await self._audit.log(events.token_injected_to_llm(sid, transform.surrogate))
+
+        restored = await self._deobfuscator.restore(result.obfuscated_answer, vault)
+        for surrogate in {t.surrogate for t in result.transformations}:
+            if surrogate in result.obfuscated_answer:
+                await self._audit.log(events.token_restored(sid, surrogate))
+
+        return AnswerResult(
+            obfuscated_prompt=result.outbound_prompt,
+            obfuscated_answer=result.obfuscated_answer,
+            restored_answer=restored,
+        )
+
+    async def logout(self, session: Session) -> None:
+        await self._audit.log(events.vault_destroyed(session.session_id))
+        await self._sessions.logout(session.session_id)

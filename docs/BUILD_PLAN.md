@@ -30,10 +30,10 @@
 
 ## Current Status
 - Overall status: In Progress
-- Current phase: Phase 3 — Store, sessions, audit, demo
-- Current ticket: P3-T5 (End-to-end pipeline wiring + demo) — next; final Phase 3 ticket, needs P3-T1..T4 (all done).
+- Current phase: Phase 4 — Hardening, tests, README, reproducibility
+- Current ticket: P4-T1 (Mandated test scenarios) — next.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (store), P3-T2 (sessions), P3-T3 (audit), P3-T4 (fixtures — 4-category record, repeated entity, PII query; covers required-minimum). ruff clean, 115 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). **Phase 3 complete** (P3-T1..T5) — SecurePipeline orchestrator + `demo.py` run the full upload→login→ask→restore→logout flow on the fixture with audit at each step. ruff clean, 117 tests pass.
 
 ---
 
@@ -178,7 +178,7 @@
   - Depends on: P2-T3, P3-T1, P3-T2, P3-T3, P3-T4
   - Acceptance criteria: end-to-end runs on fixture (PRD §11); demo shows the full round-trip (challenge Submission).
   - Commit: references P3-T5.
-  - Status: Todo
+  - Status: Complete
 
 ### Phase 4 — Hardening, tests, README, reproducibility (PRD M4)
 **Goal**

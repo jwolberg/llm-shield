@@ -237,3 +237,24 @@ in the docs, deviations, and tradeoffs. Newest first.
   it gets pseudonymized — over-obfuscation (fail-safe leaning), not a leak.
 - `load_sample()` returns the document, a PII-bearing query (the client name),
   and `known_raw_values`; a test asserts obfuscation removes every one of them.
+
+### P3-T5 — End-to-end wiring + demo
+
+- **`SecurePipeline` orchestrator** (in pipeline.py) composes store + session
+  manager + a per-request `Pipeline` (bound to the session vault) + de-obfuscator
+  + audit. Flow: `upload → login → ask → logout`. `ask` emits ENTITY_DETECTED,
+  ENTITY_OBFUSCATED, TOKEN_INJECTED_TO_LLM_CONTEXT per transformation and
+  TOKEN_RESTORED (deduped by surrogate) for restored tokens; `logout` emits
+  VAULT_DESTROYED. Added `transformations` to `PipelineResult` to drive this.
+- **`demo.py` at repo root**, runnable with `python demo.py`: inserts the source
+  root on `sys.path`, uses the offline mock LLM when no `OPENAI_API_KEY` is set
+  (so it works with no key), and prints the original doc, the 0-PII outbound
+  payload, the restored answer, the audit trail, and the post-logout state.
+- **Possessive breaks token reuse — known limitation.** `Margaret Chen's` in a
+  query is a *different* detected string than `Margaret Chen` in the document, so
+  the vault mints a separate surrogate and the LLM can't link them (PRD §7.5).
+  The round-trip still restores correctly and nothing leaks. Fixed the *demo*
+  query to avoid the possessive; a real fix needs entity-value normalization
+  (strip possessive/trailing punctuation before vaulting) — next-day work.
+- **Mock LLM only ever sees obfuscated text**, so the demo responder echoing a
+  token back is leak-safe and makes the de-obfuscation round-trip visible.

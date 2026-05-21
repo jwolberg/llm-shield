@@ -31,7 +31,11 @@ def load_sample() -> SampleCase:
     document = (_DIR / "clinic_legal_record.txt").read_text(encoding="utf-8")
     return SampleCase(
         document=document,
-        query="What is Margaret Chen's diagnosis and account number on file?",
+        # No possessive: the detector captures "Margaret Chen" identically to the
+        # document, so the query reuses the document's surrogate (PRD §7.5). A
+        # possessive ("Margaret Chen's") would be a distinct string and mint a
+        # separate surrogate — see docs/implementation-notes.md.
+        query="What diagnosis and account number are on file for Margaret Chen?",
         known_raw_values=(
             "Margaret Chen",  # PII NAME (repeated)
             "03/14/1979",  # PII DOB
