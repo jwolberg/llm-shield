@@ -76,6 +76,23 @@ class SessionVault:
             return None
         return self._fernet.decrypt(ciphertext).decode("utf-8")
 
+    async def find_leaks(self, text: str) -> list[str]:
+        """Surrogates whose decrypted raw value appears verbatim in ``text``.
+
+        Backs the pre-send 0-PII guard (P2-T2): if any value the vault obfuscated
+        survives raw in an outbound payload, its surrogate is returned so the
+        guard can block. Returns token ids only — never raw values — so callers
+        (and any audit of the block) stay leak-safe. Empty after ``destroy()``.
+        """
+        if self._fernet is None:
+            return []
+        leaks: list[str] = []
+        for surrogate, ciphertext in self._ciphertext_by_surrogate.items():
+            raw = self._fernet.decrypt(ciphertext).decode("utf-8")
+            if raw in text:
+                leaks.append(surrogate)
+        return leaks
+
     async def destroy(self) -> None:
         self._fernet = None
         self._fingerprint_key = None

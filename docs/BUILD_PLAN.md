@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 2 — Round-trip with LLM
-- Current ticket: P2-T2 (Context injector + query obfuscation + pre-send guard) — next.
+- Current ticket: P2-T3 (De-obfuscation engine) — next.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). Phase 2: P2-T1 (async OpenAI adapter + mock, behind LLMClientProtocol). ruff clean, 69 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). Phase 2: P2-T1 (async OpenAI adapter + mock), P2-T2 (pipeline: context+query obfuscation, fail-closed pre-send 0-PII guard, LLM call). ruff clean, 78 tests pass.
 
 ---
 
@@ -127,7 +127,7 @@
   - Depends on: P1-T4, P2-T1
   - Acceptance criteria: query obfuscated, name reuses doc token (PRD §7.5); raw content never in outbound request — verifiable by inspection (challenge R5, success-criteria; ARCH §5 rule 2); pre-send check blocks on any raw value.
   - Commit: references P2-T2.
-  - Status: Todo
+  - Status: Complete
 - P2-T3 — De-obfuscation engine
   - Objective: restore exact tokens + inflected/attached variants; leave tokenless refs untouched; unknown tokens fail safe; no token leaks to user.
   - Modules / files: `deobfuscation/deobfuscator.py`.

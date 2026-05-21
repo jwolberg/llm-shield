@@ -65,3 +65,17 @@ async def test_destroy_is_fail_safe_and_irreversible() -> None:
     assert await vault.restore(surrogate) is None
     with pytest.raises(VaultDestroyedError):
         await vault.obfuscate("Jane", _counter_mint("TOK"))
+
+
+async def test_find_leaks_reports_surrogate_for_present_raw_value() -> None:
+    vault = SessionVault()
+    surrogate = await vault.obfuscate("John Smith", _counter_mint("TOK"))
+    assert await vault.find_leaks("please contact John Smith today") == [surrogate]
+    assert await vault.find_leaks("only [TOK_0000] here") == []
+
+
+async def test_find_leaks_empty_after_destroy() -> None:
+    vault = SessionVault()
+    await vault.obfuscate("John Smith", _counter_mint("TOK"))
+    await vault.destroy()
+    assert await vault.find_leaks("John Smith") == []

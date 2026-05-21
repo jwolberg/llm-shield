@@ -1,0 +1,110 @@
+"""P2-T2: pipeline — query/context obfuscation, token reuse, pre-send guard.
+
+Uses a fake detector + the MockLLMClient so no spaCy/network is needed.
+"""
+import pytest
+
+from core.models import TOKEN_RE, Category, EntitySpan
+from pipeline.llm_client import MockLLMClient
+from pipeline.pipeline import Pipeline
+from pipeline.presend_check import PreSendCheckError, assert_no_raw_values
+from vault.vault import SessionVault
+
+
+class FakeDetector:
+    """Detects configured values; ``only_in`` restricts which texts it sees."""
+
+    def __init__(
+        self,
+        entities: list[tuple[str, str, Category, float]],
+        only_in: set[str] | None = None,
+    ) -> None:
+        self._entities = entities
+        self._only_in = only_in
+
+    def detect(self, text: str) -> list[EntitySpan]:
+        if self._only_in is not None and text not in self._only_in:
+            return []  # simulate a detection miss on this text
+        spans = []
+        for value, entity_type, category, confidence in self._entities:
+            start = text.find(value)
+            while start != -1:
+                spans.append(
+                    EntitySpan(entity_type, category, start, start + len(value), value, confidence)
+                )
+                start = text.find(value, start + len(value))
+        return spans
+
+
+# --- pre-send guard (unit) -------------------------------------------------
+
+async def test_guard_blocks_on_raw_value() -> None:
+    vault = SessionVault()
+    await vault.obfuscate("topsecret", lambda: "[TOK_1]")
+    with pytest.raises(PreSendCheckError):
+        await assert_no_raw_values("payload mentions topsecret here", vault)
+
+
+async def test_guard_passes_when_only_surrogates_present() -> None:
+    vault = SessionVault()
+    await vault.obfuscate("topsecret", lambda: "[TOK_1]")
+    await assert_no_raw_values("payload mentions [TOK_1] only", vault)  # no raise
+
+
+async def test_guard_error_reports_tokens_not_raw_values() -> None:
+    vault = SessionVault()
+    surrogate = await vault.obfuscate("topsecret", lambda: "[TOK_1]")
+    with pytest.raises(PreSendCheckError) as exc:
+        await assert_no_raw_values("topsecret", vault)
+    assert exc.value.leaked_tokens == [surrogate]
+    assert "topsecret" not in str(exc.value)  # never echoes the raw value
+
+
+# --- pipeline --------------------------------------------------------------
+
+def _pipeline(detector: FakeDetector, vault: SessionVault, llm: MockLLMClient) -> Pipeline:
+    return Pipeline(detector=detector, vault=vault, llm=llm)
+
+
+async def test_outbound_prompt_has_no_raw_values() -> None:
+    vault = SessionVault()
+    detector = FakeDetector([("574-22-1234", "SSN", Category.PII, 0.9)])
+    captured: dict[str, str] = {}
+    llm = MockLLMClient(lambda system, user: captured.setdefault("user", user) or "ok")
+    result = await _pipeline(detector, vault, llm).answer(
+        "Member SSN 574-22-1234 on file.", "Confirm SSN 574-22-1234?"
+    )
+    assert "574-22-1234" not in result.outbound_prompt
+    assert "574-22-1234" not in captured["user"]
+
+
+async def test_query_reuses_document_token() -> None:
+    vault = SessionVault()
+    detector = FakeDetector([("574-22-1234", "SSN", Category.PII, 0.9)])
+    result = await _pipeline(detector, vault, MockLLMClient()).answer(
+        "Member SSN 574-22-1234 on file.", "Is 574-22-1234 correct?"
+    )
+    context_token = TOKEN_RE.search(result.obfuscated_context)
+    query_token = TOKEN_RE.search(result.obfuscated_query)
+    assert context_token is not None and query_token is not None
+    assert context_token.group(0) == query_token.group(0)  # same token across both
+
+
+async def test_pipeline_returns_llm_answer() -> None:
+    vault = SessionVault()
+    detector = FakeDetector([])
+    llm = MockLLMClient(lambda system, user: "the answer")
+    result = await _pipeline(detector, vault, llm).answer("plain context", "plain question")
+    assert result.obfuscated_answer == "the answer"
+
+
+async def test_guard_blocks_when_query_value_not_obfuscated() -> None:
+    # Detector finds the name in the context but misses it in the query, so the
+    # raw value would reach the LLM -> fail-closed guard must block the send.
+    vault = SessionVault()
+    detector = FakeDetector(
+        [("Alice", "NAME", Category.PII, 0.9)], only_in={"Alice owes $500."}
+    )
+    pipeline = _pipeline(detector, vault, MockLLMClient())
+    with pytest.raises(PreSendCheckError):
+        await pipeline.answer("Alice owes $500.", "How much does Alice owe?")

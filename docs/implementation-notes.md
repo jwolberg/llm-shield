@@ -131,3 +131,27 @@ in the docs, deviations, and tradeoffs. Newest first.
   obfuscated. The 0-PII guarantee is enforced upstream by the pre-send guard
   (P2-T2), keeping responsibilities separated (ARCH §5 rule 2).
 - **Dep:** `openai>=1.0` (async `AsyncOpenAI`).
+
+### P2-T2 — Context injector + query obfuscation + pre-send guard
+
+- **Pre-send guard is vault-backed, not detector-based.** A natural "0-PII check"
+  is to re-run the detector on the outbound payload, but pseudonyms are realistic
+  synthetic PII and would trip it. Instead the vault decrypts the values it
+  obfuscated and checks whether any appears verbatim in the outbound text
+  (`SessionVault.find_leaks`). **Limitation:** it cannot catch a raw value the
+  detector never found (also unknown to the vault) — that's detection coverage,
+  not the guard's job. The guard guarantees *nothing we obfuscated leaks back*.
+- **`find_leaks` returns surrogates (token ids), never raw values**, so the guard
+  error message and any audit of a block stay leak-safe. Added `find_leaks` to
+  `VaultProtocol` (widened the P0-T2 interface; updated the protocol-conformance
+  test's fake vault accordingly).
+- **Guard is fail-closed:** `assert_no_raw_values` raises `PreSendCheckError`
+  before the LLM is called; nothing leaves the boundary on a positive hit.
+- **Context obfuscated before query, same vault** → a value repeated in the query
+  reuses the document's token (PRD §7.5), verified by test.
+- **System prompt instructs the LLM to preserve tokens verbatim** so the response
+  is de-obfuscatable (P2-T3). `PipelineResult` exposes `outbound_prompt` (exactly
+  what was sent) for the zero-leakage test (P4-T2) and the inspector (P5-T2).
+- **Possible false-positive blocks** on very short raw values (e.g. a 3-letter
+  name that is also a substring elsewhere). Acceptable for a security gateway
+  (fail-closed); noted as a known edge.
