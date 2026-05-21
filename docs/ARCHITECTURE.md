@@ -90,13 +90,19 @@ properties visible.
   injection; pre-send zero-PII guard.
 - **`/deobfuscation`** — restore tokens (incl. inflected/paraphrased forms);
   graceful handling of partial/unknown tokens.
-- **`/audit`** — append-only compliance event log; token IDs only.
+- **`/audit`** — append-only compliance event log; token IDs only. Events:
+  `ENTITY_DETECTED` / `ENTITY_OBFUSCATED` / `TOKEN_INJECTED_TO_LLM_CONTEXT` /
+  `TOKEN_RESTORED` / `VAULT_DESTROYED` + `direction` (PRD §7.7).
 - **`/observability`** *(additive)* — demo/ops console (§6).
 - **`/tests`** — unit + integration; the 5 mandated scenarios.
 
 ### Strategy-per-entity map (locked)
 - **Tokenize:** `SSN`, `MRN`, `ACCOUNT_NUMBER`, `CASE_ID`, **`DIAGNOSIS`**.
 - **Pseudonymize:** `NAME`, `DOB`, address, `EMAIL`, `PHONE`.
+- **Token format:** `[CATEGORY_ENTITYTYPE_RANDOMID]` (CATEGORY ∈
+  PII/PHI/LEGAL/FIN); `RANDOMID` is per-session random, never derived from the
+  value; within-session consistency via the vault's value→token index (PRD
+  §7.3/§7.4).
 - Rationale in `docs/readme-draft.md` §3 / `docs/live-review-prep.md` Q3.
 
 ---
@@ -117,8 +123,9 @@ The brief overloads the word "vault"; we keep these named apart everywhere.
 ## 5. Trust Boundary & Data Flow Rules
 
 1. Raw values exist **only inside the boundary** (store, vault, in-process state).
-2. **Outbound to LLM:** obfuscated text only; a **pre-send check** verifies zero
-   PII (also the "verifiable by inspection" success criterion).
+2. **Outbound to LLM:** obfuscated text only — **both document context *and* the
+   user query** (a name in the query reuses its document token); a **pre-send
+   check** verifies zero PII ("verifiable by inspection").
 3. **Logs/audit:** token IDs + entity types only — **never raw values**.
 4. **Restore:** happens inside the boundary, for the authenticated session only.
 5. Low-confidence detections are **redacted entirely** (fail-safe), never passed.

@@ -11,6 +11,11 @@
 
 ---
 
+> **Positioning (lead the README with this):** a *compliance-aligned secure
+> context pipeline **prototype*** that demonstrates the core technical controls
+> — secure AI **middleware**, not a RAG chatbot, and explicitly **not** a fully
+> HIPAA/SOC 2/ABA-compliant production system.
+
 ## 1. Threat model — what attacks does the design resist? ✍️
 
 | Attack | Resisted? | How |
@@ -74,6 +79,9 @@ re-id/correctness risk outweighs the reasoning benefit.**
 - **Mock KMS** — KMS-compatible by design, but not a real HSM/KMS.
 - **Audit completeness** — no payload digest / tamper-evidence yet.
 - **No authn/authz or HTTP API** — sessions modeled in code for the demo.
+- **Obfuscate-before-embed not exercised** — we fetch+decrypt+chunk (no
+  embeddings). If RAG is added later, embeddings must come from *obfuscated* text
+  or a *local* model — never by sending raw text to an external embedder.
 - *(Append build-time discoveries here.)*
 
 ---

@@ -57,3 +57,6 @@ models/
 
 # --- Working docs, not for submission ---
 docs/live-review-prep.md
+
+# --- Other-tool config (not part of the deliverable) ---
+.codex/
