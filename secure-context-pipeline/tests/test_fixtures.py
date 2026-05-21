@@ -1,0 +1,36 @@
+"""P3-T4: fixtures cover the required entity types and obfuscate cleanly."""
+import pytest
+
+from detection.config import REQUIRED_MINIMUM
+from detection.detector import PresidioDetector
+from obfuscation.engine.engine import ObfuscationEngine
+from tests.fixtures import load_sample
+from vault.vault import SessionVault
+
+
+@pytest.fixture(scope="module")
+def detector() -> PresidioDetector:
+    return PresidioDetector()
+
+
+def test_sample_has_document_and_pii_query() -> None:
+    sample = load_sample()
+    assert sample.document.strip()
+    assert "Margaret Chen" in sample.query  # query itself carries PII
+
+
+def test_repeated_entity_present() -> None:
+    # The client name appears multiple times -> exercises token consistency.
+    assert load_sample().document.count("Margaret Chen") >= 3
+
+
+def test_document_covers_required_minimum(detector: PresidioDetector) -> None:
+    found = {span.entity_type for span in detector.detect(load_sample().document)}
+    assert REQUIRED_MINIMUM <= found, f"fixture misses {REQUIRED_MINIMUM - found}"
+
+
+async def test_obfuscation_removes_all_known_raw_values(detector: PresidioDetector) -> None:
+    sample = load_sample()
+    result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
+    leaked = [value for value in sample.known_raw_values if value in result.text]
+    assert leaked == [], f"raw values survived obfuscation: {leaked}"

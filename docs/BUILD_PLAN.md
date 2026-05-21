@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 3 — Store, sessions, audit, demo
-- Current ticket: P3-T4 (Fixture documents) — next; then P3-T5 (e2e demo) which needs T4.
+- Current ticket: P3-T5 (End-to-end pipeline wiring + demo) — next; final Phase 3 ticket, needs P3-T1..T4 (all done).
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (store), P3-T2 (sessions), P3-T3 (append-only audit log — taxonomy, queryable, no raw values). ruff clean, 111 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (store), P3-T2 (sessions), P3-T3 (audit), P3-T4 (fixtures — 4-category record, repeated entity, PII query; covers required-minimum). ruff clean, 115 tests pass.
 
 ---
 
@@ -171,7 +171,7 @@
   - Depends on: —
   - Acceptance criteria: covers required entity types; usable by demo + leakage tests (PRD §12 fixture decision).
   - Commit: references P3-T4.
-  - Status: Todo
+  - Status: Complete
 - P3-T5 — End-to-end pipeline wiring + demo script
   - Objective: wire store→session→detect→obfuscate→LLM→deobf→restore with audit at each step; `demo.py` runs upload→login→query→restored answer→logout on the fixture.
   - Modules / files: `pipeline/pipeline.py`, `demo.py`.

@@ -1,0 +1,22 @@
+CONFIDENTIAL CLIENT INTAKE — Whitfield & Associates, LLP
+
+Client: Margaret Chen.
+Date of birth: 03/14/1979.
+SSN: 574-22-1234.
+Email: margaret.chen@example.com
+Phone: 415-867-5309.
+
+MEDICAL SUMMARY (PHI)
+Margaret Chen was assigned MRN: 4471902 at the treating facility. She was
+diagnosed with diabetes and also presents with hypertension. Current
+medication includes metformin and lisinopril, reviewed at each visit.
+
+LEGAL MATTER (LEGAL)
+This office represents Margaret Chen in Case No. 3:24-cv-01882. Settlement
+discussions to date remain privileged and confidential.
+
+FINANCIAL (FIN)
+The retainer was drawn from Account Number: 100244873910. The firm's tax id
+(EIN) on record is 47-6291043.
+
+All correspondence regarding Margaret Chen should reference the matter above.

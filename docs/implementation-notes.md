@@ -220,3 +220,20 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **`events.py` builders** make the PRD §7.7 taxonomy explicit and set the right
   `EventType`/`Direction` (inject = OUTBOUND, restore = INBOUND). Engine/pipeline
   emit these in P3-T5.
+
+### P3-T4 — Fixture documents
+
+- **Added `tests/__init__.py`** so `tests.fixtures` is importable by both the
+  zero-leakage harness and `demo.py` (P3-T5) without duplicating the document or
+  the `known_raw_values` list. All existing tests still pass as `tests.*`.
+- **Fixture values chosen for detectability** (learned in P1-T2): realistic SSN
+  `574-22-1234` (placeholders are rejected), deny-list diagnoses/medications,
+  explicit calendar DOB, federal `CASE_ID`, context-gated account/MRN/EIN.
+- **A sentence boundary after the client name** (`Margaret Chen.`) stops spaCy
+  from merging it with the next line (`Margaret Chen\nDate`), which would have
+  split the name across two surrogates and broken the repeated-entity
+  consistency demo.
+- **Known harmless false positive:** spaCy tags the label "Email" as a PERSON, so
+  it gets pseudonymized — over-obfuscation (fail-safe leaning), not a leak.
+- `load_sample()` returns the document, a PII-bearing query (the client name),
+  and `known_raw_values`; a test asserts obfuscation removes every one of them.
