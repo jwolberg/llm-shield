@@ -7,9 +7,10 @@ docs/implementation-notes.md).
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
-from core.models import AuditEvent, Category, EntitySpan, Token
+from core.models import AuditEvent, EntitySpan
 
 
 @runtime_checkable
@@ -19,8 +20,10 @@ class DetectorProtocol(Protocol):
 
 @runtime_checkable
 class VaultProtocol(Protocol):
-    async def obfuscate(self, value: str, entity_type: str, category: Category) -> Token: ...
-    async def restore(self, token: str) -> str | None: ...
+    # `mint` produces a fresh surrogate; the vault owns consistency + collision
+    # checking, decoupled from obfuscation strategies (see vault/vault.py).
+    async def obfuscate(self, value: str, mint: Callable[[], str]) -> str: ...
+    async def restore(self, surrogate: str) -> str | None: ...
     async def destroy(self) -> None: ...
 
 
