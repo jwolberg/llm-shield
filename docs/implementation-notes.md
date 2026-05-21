@@ -59,6 +59,23 @@ in the docs, deviations, and tradeoffs. Newest first.
   occasionally pushed the cold first-call over 2.0s under full-suite load
   (steady-state obfuscation is ~0.5s).
 
+### P6-T4 — Streamlit console expansion (six sections)
+
+- **Pure render helpers in `console.py`** (`highlighted_segments`,
+  `segments_to_html`, `flow_rows`) keep the Streamlit app a thin UI and are
+  unit-tested without streamlit. Redacted-doc highlighting splits the
+  *obfuscated* text into plain/tagged runs and renders `<mark>` (escaped); a test
+  confirms no raw value appears.
+- **`streamlit_app.py` renders six sections** (architecture, source, flow, audit
+  View A, redacted document, round-trip verdict) from the manifest + audit JSONL.
+  Audit View A renders even with no manifest; the manifest sections show
+  guidance when absent. The round-trip caption states the raw side-by-side lives
+  only in the in-process View B.
+- **`test_streamlit_app.py` uses `streamlit.testing.v1.AppTest`** guarded by
+  `pytest.importorskip("streamlit")`, so it runs with the `[observability]` extra
+  and skips otherwise (the base suite needs no streamlit). It asserts all six
+  section headers render, the verdict shows, and **no raw value** is on the page.
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project

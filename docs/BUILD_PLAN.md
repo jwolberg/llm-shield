@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
 - Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
-- Current ticket: P6-T4 (Streamlit console expansion — six sections) — next.
+- Current ticket: P6-T5 (docker-compose manifest wiring + docs) — last Phase 6 ticket.
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture), P6-T2 (0-PII run manifest), P6-T3 (SecurePipeline writes the manifest in-boundary + round-trip verdict; demo processes the PDF). ruff clean, 151 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1..T4 — PDF fixture, 0-PII run manifest, in-boundary manifest write, and the expanded Streamlit console (six sections, AppTest-verified 0-PII). ruff clean, 155 tests pass.
 
 ---
 
@@ -310,7 +310,7 @@
     value** on the page + verdict shown; empty-manifest guidance; round-trip
     mismatch shown prominently (spec §Acceptance/§Edge Cases; PRD §7.9 View A).
   - Commit: references P6-T4.
-  - Status: Todo
+  - Status: Complete
 - P6-T5 — docker-compose manifest wiring + docs
   - Objective: put the manifest on the shared volume so the console reads what the
     demo wrote; document the expanded console + the View A/B persistence boundary.

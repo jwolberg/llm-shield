@@ -10,17 +10,63 @@ value. It never touches a vault and is safe to show anyone.
 """
 from __future__ import annotations
 
+import html
 from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 from rich.console import Console
 from rich.table import Table
 
 from core.models import AuditEvent
+from observability.run_manifest import EntityTag, FlowStep
 
 
 def event_counts(events: list[AuditEvent]) -> dict[str, int]:
     """Count events by type — the reviewer's at-a-glance summary."""
     return dict(Counter(event.event.value for event in events))
+
+
+@dataclass(frozen=True, slots=True)
+class Segment:
+    """A run of the redacted document: ``label``/``token`` set ⇒ a tagged entity."""
+
+    text: str
+    label: str | None
+    token: str | None
+
+
+def highlighted_segments(text: str, tags: Sequence[EntityTag]) -> list[Segment]:
+    """Split the (obfuscated) document into plain + tagged runs for highlighting."""
+    segments: list[Segment] = []
+    cursor = 0
+    for tag in sorted(tags, key=lambda t: t.start):
+        if tag.start < cursor:
+            continue  # skip overlap
+        if tag.start > cursor:
+            segments.append(Segment(text[cursor : tag.start], None, None))
+        segments.append(Segment(text[tag.start : tag.end], tag.entity_type, tag.token))
+        cursor = tag.end
+    if cursor < len(text):
+        segments.append(Segment(text[cursor:], None, None))
+    return segments
+
+
+def segments_to_html(segments: Sequence[Segment]) -> str:
+    """Render segments to HTML; tagged runs become <mark> with a type/token title."""
+    parts: list[str] = []
+    for segment in segments:
+        if segment.label is None:
+            parts.append(html.escape(segment.text))
+        else:
+            title = segment.label + (f" · {segment.token}" if segment.token else "")
+            parts.append(f'<mark title="{html.escape(title)}">{html.escape(segment.text)}</mark>')
+    return "".join(parts)
+
+
+def flow_rows(flow: Sequence[FlowStep]) -> list[dict[str, str]]:
+    """Flow steps as display rows for a tabular renderer."""
+    return [{"step": s.name, "detail": s.detail, "ok": "✓" if s.ok else "✗"} for s in flow]
 
 
 def audit_display_rows(events: list[AuditEvent]) -> list[dict[str, str]]:

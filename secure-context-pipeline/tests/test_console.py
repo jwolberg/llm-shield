@@ -4,7 +4,15 @@ import io
 from rich.console import Console
 
 from audit import events as audit_events
-from observability.console import audit_display_rows, event_counts, render_audit_timeline
+from observability.console import (
+    audit_display_rows,
+    event_counts,
+    flow_rows,
+    highlighted_segments,
+    render_audit_timeline,
+    segments_to_html,
+)
+from observability.run_manifest import EntityTag, FlowStep
 
 
 def _events():
@@ -55,3 +63,36 @@ def test_audit_display_rows_carry_no_raw_values() -> None:
     assert rows[1]["event"] == "ENTITY_OBFUSCATED" and rows[1]["token"] == "[PII_SSN_a1b2]"
     assert set(rows[0]) == {"time", "session", "event", "type", "token", "direction"}
     assert all("574-22-1234" not in str(value) for row in rows for value in row.values())
+
+
+# --- redacted-document highlighting (View B-style, over the obfuscated text) ---
+
+_REDACTED = "Client Maria Lopez, SSN [PII_SSN_a1b2]."
+
+
+def _tag(entity_type: str, token: str | None, value: str) -> EntityTag:
+    start = _REDACTED.index(value)
+    return EntityTag(entity_type, "PII", token, start, start + len(value))
+
+
+_TAGS = [_tag("NAME", None, "Maria Lopez"), _tag("SSN", "[PII_SSN_a1b2]", "[PII_SSN_a1b2]")]
+
+
+def test_highlighted_segments_split_plain_and_tagged() -> None:
+    segments = highlighted_segments(_REDACTED, _TAGS)
+    tagged = [(s.text, s.label) for s in segments if s.label]
+    assert ("Maria Lopez", "NAME") in tagged
+    assert ("[PII_SSN_a1b2]", "SSN") in tagged
+    assert "".join(s.text for s in segments) == _REDACTED  # lossless reassembly
+
+
+def test_segments_to_html_marks_entities_and_escapes() -> None:
+    out = segments_to_html(highlighted_segments(_REDACTED, _TAGS))
+    assert "<mark" in out and "PII_SSN_a1b2" in out
+    assert "574-22-1234" not in out  # only obfuscated text is shown
+
+
+def test_flow_rows_map_steps() -> None:
+    rows = flow_rows([FlowStep("guard", "0 PII", True), FlowStep("round-trip", "MISMATCH", False)])
+    assert rows[0] == {"step": "guard", "detail": "0 PII", "ok": "✓"}
+    assert rows[1]["ok"] == "✗"
