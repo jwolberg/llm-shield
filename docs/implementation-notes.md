@@ -112,3 +112,22 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Phase 1 exit verified:** integration test runs the *real* Presidio detector
   through the engine + vault and confirms zero raw leakage + full offline
   obfuscate→restore round-trip.
+
+## Phase 2 — Round-trip with LLM (2026-05-21)
+
+### P2-T1 — LLM provider adapter
+
+- **`build_llm_client` factory** returns `OpenAILLMClient` when
+  `OPENAI_API_KEY` + `llm_provider == "openai"`, else `MockLLMClient`. This is the
+  build-plan "demo degrades to a mock if no key" assumption — tests and CI run
+  with no key and no network.
+- **`openai` SDK imported lazily** inside `OpenAILLMClient.__init__`, so the
+  module imports (and the mock works) even if `openai` isn't installed.
+- **Chat Completions API, minimal params** (model + system/user messages only,
+  no temperature/max_tokens). `gpt-5.4-nano` is unverified against Jan-2026
+  knowledge; keeping params minimal maximizes cross-model compatibility, and the
+  model id stays config-driven so a wrong id is a one-line `.env` fix.
+- **Adapter is leak-agnostic by design:** it never assumes its input is
+  obfuscated. The 0-PII guarantee is enforced upstream by the pre-send guard
+  (P2-T2), keeping responsibilities separated (ARCH §5 rule 2).
+- **Dep:** `openai>=1.0` (async `AsyncOpenAI`).

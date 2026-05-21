@@ -15,6 +15,7 @@ dependencies = [
     "presidio-analyzer>=2.2",
     "spacy>=3.7",
     # Detection also needs a spaCy model: `python -m spacy download en_core_web_sm`.
+    "openai>=1.0",
 ]
 
 [project.optional-dependencies]

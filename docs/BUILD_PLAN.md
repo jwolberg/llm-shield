@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 2 — Round-trip with LLM
-- Current ticket: P2-T1 (LLM provider adapter) — next.
+- Current ticket: P2-T2 (Context injector + query obfuscation + pre-send guard) — next.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** — P1-T1 (vault), P1-T2 (Presidio detection), P1-T3 (strategies), P1-T4 (obfuscation engine). Offline obfuscate→restore round-trip verified end-to-end. ruff clean, 62 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). Phase 2: P2-T1 (async OpenAI adapter + mock, behind LLMClientProtocol). ruff clean, 69 tests pass.
 
 ---
 
@@ -120,7 +120,7 @@
   - Depends on: P0-T2
   - Acceptance criteria: async (PRD §8); provider swappable; no key in code (PRD §15); tests run without a live key.
   - Commit: references P2-T1.
-  - Status: Todo
+  - Status: Complete
 - P2-T2 — Context injector + query obfuscation + pre-send guard
   - Objective: obfuscate the **user query** against the same vault; assemble obfuscated context payload; run **pre-send 0-PII audit check**; call LLM.
   - Modules / files: `pipeline/pipeline.py`, `pipeline/presend_check.py`.
