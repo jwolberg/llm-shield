@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 3 — Store, sessions, audit, demo
-- Current ticket: P3-T2 (Session lifecycle) — next. P3-T3/T4 also independent; P3-T5 (e2e demo) needs them all.
+- Current ticket: P3-T3 (Audit log) — next. P3-T4 also independent; P3-T5 (e2e demo) needs T3+T4.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (secure document store — AES-256-GCM at rest, per-user envelope via mock KMS). ruff clean, 96 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (secure document store), P3-T2 (session lifecycle — per-session vault, purge on logout/expiry, concurrent isolation). ruff clean, 103 tests pass.
 
 ---
 
@@ -157,7 +157,7 @@
   - Depends on: P1-T1
   - Acceptance criteria: vault destroyed on logout, later sessions can't access prior mappings (challenge success-criteria, PRD §11); concurrent isolation (PRD §15 tests).
   - Commit: references P3-T2.
-  - Status: Todo
+  - Status: Complete
 - P3-T3 — Audit log
   - Objective: append-only event sink; taxonomy `ENTITY_DETECTED/ENTITY_OBFUSCATED/TOKEN_INJECTED_TO_LLM_CONTEXT/TOKEN_RESTORED/VAULT_DESTROYED` + `direction`; queryable; logging layer **cannot** emit raw values.
   - Modules / files: `audit/` (`audit_log.py`, `events.py`).

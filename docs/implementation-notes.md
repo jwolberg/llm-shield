@@ -194,3 +194,16 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **PDF/DOCX parsers imported lazily** so the module + TXT path work without them;
   deps `pypdf>=4.0`, `python-docx>=1.1`. TXT decodes utf-8 with `errors=replace`
   (defensive against odd encodings on upload).
+
+### P3-T2 — Session lifecycle
+
+- **`SessionManager` owns the vault registry.** `login` mints a `Session`
+  (reusing the P0-T2 model) + a fresh `SessionVault`; `logout` and TTL expiry both
+  call `_purge`, which `destroy()`s the vault so mappings are unrecoverable.
+- **Injectable clock** (`clock` callable) so TTL expiry is tested deterministically
+  without sleeping — the same seam P4-T1's "expired session" mandated test uses.
+- **`vault_for` purges-then-denies on expiry** (raises `SessionExpiredError`), so
+  an expired session can't be used and its vault is gone in the same call.
+- **Logout is idempotent**; unknown/expired sessions raise `SessionError`
+  (`SessionExpiredError` is a subclass). Concurrent isolation falls out of
+  per-session vaults (verified by test). Pipeline wiring is P3-T5.
