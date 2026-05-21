@@ -1,0 +1,40 @@
+# Files Claude Code should not read/index.
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Runtime data that may contain sensitive values
+*.log
+logs/
+*.sqlite
+*.sqlite3
+*.db
+data/
+vault_store/
+audit_logs/
+
+# Generated / heavy / noise
+__pycache__/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+models/
+*.bin
+dist/
+build/
+.git/
+
+# Other-tool config (not relevant to Claude Code)
+.codex/
+
+# OS
+.DS_Store
