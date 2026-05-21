@@ -36,7 +36,7 @@ properties visible.
 | Language | **Python 3.10+**, `asyncio` throughout | All I/O non-blocking (hard NFR) |
 | Detection | **Microsoft Presidio** (spaCy NER + recognizers) | Local/in-boundary; cloud/LLM detection would leak PII. Config-driven custom entities |
 | Crypto | `cryptography` (AES-256-GCM / Fernet) | No home-rolled primitives |
-| LLM provider | **Anthropic** (OpenAI also acceptable) | Async client |
+| LLM provider | **OpenAI** — model **`gpt-5.4-nano`** (swappable adapter) | Async client; model ID via `.env` |
 | Document store | SQLite+SQLCipher *or* encrypted file store | Per-user key isolation |
 | Session vault | Encrypted store, per-session key | <5ms/token lookup |
 | KMS | **Mock KMS**, KMS-compatible interface | Envelope encryption design |
@@ -172,7 +172,7 @@ values to any sink. (Full spec: PRD §7.9.)
 ## 8. Open Architectural Decisions (see PRD §12)
 - Vault **storage backend** (SQLCipher vs encrypted-file vs in-memory+encrypted).
   Per-session key *derivation* is decided (PRD §7.4); only the backend is open.
-- Anthropic key source (provided test key vs own).
+- OpenAI key source (`OPENAI_API_KEY`: provided test key vs own).
 - Observability console tier (Tier 1 only vs 1+2).
 
 *(Resolved since v0.1: co-reference / restoration scope → PRD §7.6 MVP rule;

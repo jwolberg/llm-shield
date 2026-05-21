@@ -213,8 +213,9 @@ They share a trust boundary but have different lifecycles and key scopes.
   irreversible across sessions."
 
 ### 7.5 LLM Context Injector / Forwarding (`/pipeline`)
-- Assemble obfuscated chunks into a context payload; call **Anthropic**
-  (**[DECISION]**, OpenAI also acceptable) async.
+- Assemble obfuscated chunks into a context payload; call **OpenAI**
+  (**[DECISION ✓]** model **`gpt-5.4-nano`**; model ID lives in `.env`/config,
+  behind a swappable `LLMClientProtocol`) async.
 - **The user query is obfuscated too (gap closed).** "Summarize John Smith's lab
   results" → "Summarize `[PII_NAME_a3f2]`'s lab results" **using the same session
   vault**, so a name in the query maps to the *same* token as in the document
@@ -359,7 +360,7 @@ a vault outside its owning session) and must never write raw values anywhere.
 1. **Vault backend** — SQLCipher vs. encrypted-file vs. in-memory+encrypted.
    (Per-session key *derivation* is now set in §7.4; the storage backend is the
    remaining open part.)
-2. **LLM key** — provided test key or your own Anthropic key?
+2. **LLM key** — provided test key or your own OpenAI key (`OPENAI_API_KEY`)?
 3. **Observability console flavor** — Tier 1 CLI (`rich`) only, or also the
    Tier 2 Streamlit ops console? (§7.9; pending your call.)
 
@@ -371,8 +372,8 @@ a vault outside its owning session) and must never write raw values anywhere.
   test harness, base interfaces (typed), CI-lite (lint+pytest).
 - **M1 — Detect → obfuscate → vault (offline):** detector, both strategies +
   base class, session vault with determinism/isolation. Hit the <2s budget.
-- **M2 — Round-trip:** context injection + Anthropic call + pre-send audit
-  check + de-obfuscation (incl. inflected forms) + restore.
+- **M2 — Round-trip:** context injection + OpenAI call (`gpt-5.4-nano`) +
+  pre-send audit check + de-obfuscation (incl. inflected forms) + restore.
 - **M3 — Store + sessions + audit:** encrypted per-user store, login/logout
   lifecycle (vault purge), audit log (no raw values), demo script on fixture.
 - **M4 — Hardening + README:** the 5 mandated tests (happy path, entity-not-
@@ -418,6 +419,7 @@ only — never original values (hard requirement).**
 
 ### Tech stack (required/accepted)
 Python 3.10+ (asyncio); detection via spaCy/Presidio/Comprehend/LLM (justify);
-crypto via `cryptography`/Fernet/AES-GCM (no DIY primitives); Anthropic or
-OpenAI; storage SQLite+SQLCipher / Postgres / encrypted file store; pytest +
+crypto via `cryptography`/Fernet/AES-GCM (no DIY primitives); **OpenAI
+(`gpt-5.4-nano`)**, provider-swappable (Anthropic also acceptable); storage
+SQLite+SQLCipher / Postgres / encrypted file store; pytest +
 pytest-asyncio; Docker.

@@ -12,9 +12,9 @@
 
 ## Planning Assumptions
 - **Vault backend** (PRD §12 open): in-process **per-session encrypted store** (entries encrypted with a per-session key; nothing persisted) — satisfies `<5ms` lookup, cross-session isolation, and "irreversible across sessions" for free. Document Store uses **SQLCipher or encrypted file store** (persistent, per-user key). *Assumption — revisit if persistence of vault is required.*
-- **LLM key** (PRD §12 open): read from `.env` (`ANTHROPIC_API_KEY`); demo degrades to a mockable LLM client if absent so tests/CI never need a live key.
+- **LLM key** (PRD §12 open): read from `.env` (`OPENAI_API_KEY`); demo degrades to a mockable LLM client if absent so tests/CI never need a live key.
 - **Observability console** (PRD §12 open): build **Tier 1 (`rich`)** by default; Tier 2 (Streamlit) only if time remains (Phase 5).
-- Provider = **Anthropic** (OpenAI acceptable; behind an adapter so it's swappable).
+- Provider = **OpenAI**, model **`gpt-5.4-nano`** (model ID in `.env`/config; behind an adapter so it's swappable; Anthropic also acceptable).
 
 ## Architecture Notes
 - **Stack:** Python 3.10+, `asyncio` everywhere; `cryptography` (AES-256-GCM/Fernet); Presidio (+spaCy); Anthropic async SDK; SQLCipher/encrypted-file; pytest + pytest-asyncio; Docker. (PRD §15 tech stack, ARCH §2)
@@ -113,8 +113,8 @@
 - End-to-end restored answer correct on a sample; outbound payload provably 0-PII; full pipeline `<15s`, de-obf of 500-token response `<500ms` (PRD §10).
 
 **Tickets**
-- P2-T1 — LLM provider adapter (Anthropic, async)
-  - Objective: async Anthropic client behind `LLMClientProtocol`; model/key from settings; mockable for tests; prompt caching where sensible.
+- P2-T1 — LLM provider adapter (OpenAI, async)
+  - Objective: async OpenAI client (model `gpt-5.4-nano`, ID from settings/`.env`) behind `LLMClientProtocol`; mockable for tests.
   - Modules / files: `pipeline/llm_client.py`.
   - Depends on: P0-T2
   - Acceptance criteria: async (PRD §8); provider swappable; no key in code (PRD §15); tests run without a live key.
