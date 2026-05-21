@@ -51,7 +51,9 @@ models/
 .vscode/
 *.swp
 
-# --- Claude Code local overrides (personal, not shared) ---
+# --- Claude Code config (not part of the deliverable) ---
+.claude/
 **/CLAUDE.local.md
-.claude/settings.local.json
-.claude/*.local.json
+
+# --- Working docs, not for submission ---
+docs/live-review-prep.md
