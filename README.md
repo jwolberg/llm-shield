@@ -48,8 +48,13 @@ mock LLM so it runs out of the box. To call a real model, copy `.env.example` to
 ### Docker (reproducible)
 
 ```bash
-docker-compose up        # runs python demo.py in a pinned environment
+docker-compose up        # runs the demo, then serves the audit console
 ```
+
+This runs `python demo.py` in a pinned environment and starts the optional
+**Tier-2 ops console** (View A — the compliance reviewer's read-only audit
+timeline) at **http://localhost:8501** (refresh once the demo run finishes
+writing the audit store).
 
 ### Tests
 
@@ -184,7 +189,8 @@ Mandated package layout under `secure-context-pipeline/`:
 | `vault/` | Session-scoped, encrypted, reversible surrogate↔value vault |
 | `pipeline/` | LLM adapter, session lifecycle, pre-send 0-PII guard, and the `SecurePipeline` orchestrator |
 | `deobfuscation/` | Restores tokens + pseudonyms in the response; scrubs unknown tokens |
-| `audit/` | Append-only, queryable audit log (token ids + types only) |
+| `audit/` | Append-only, queryable audit log (token ids + types only); JSONL sink for the ops console |
+| `observability/` | View A — `rich` audit timeline (reviewer, shareable) + optional Streamlit console; View B — in-process transformation inspector (privileged) |
 | `core/` | Shared domain models + structural protocols |
 
 **Tech stack:** Python 3.10+, `asyncio`, `cryptography` (AES-256-GCM / Fernet),

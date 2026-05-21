@@ -344,3 +344,24 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Demo reorganized to contrast the two views:** section 1 = View B (privileged
   transformation), section 2 = View A (shareable audit timeline), section 3 =
   logout — making the two-trust-level separation (PRD §7.9) visible.
+
+### P5-T3 — Tier-2 Streamlit ops console (optional)
+
+- **Needed a persistent audit store** for a separate process to read: added
+  `audit/jsonl_sink.py` (`JsonlAuditLog` + `read_events`) — a real append-only
+  sink that serializes only `AuditEvent` fields, so the no-raw-values guarantee
+  holds on disk (verified: grep finds no raw value in the written JSONL).
+- **Demo writes JSONL when `AUDIT_LOG_PATH` is set** (truncated per run); without
+  it, the demo stays in-memory. docker-compose sets it on a shared volume so the
+  console reads what the demo wrote.
+- **`observability/streamlit_app.py` is View-A-only and read-only** over the JSONL
+  store; UI logic kept thin over testable helpers (`read_events`,
+  `audit_display_rows`), `streamlit` imported lazily so the rest of the suite
+  needs no streamlit. Validated via `streamlit.testing.v1.AppTest` (renders 47
+  rows, no exception) and a headless run.
+- **Separate light image** (`Dockerfile.streamlit`, `requirements-streamlit.txt`
+  = streamlit + rich): the console reads JSONL and uses only pure-Python +
+  `rich`, so it needs none of the detection/crypto stack. `streamlit` is an
+  optional `[observability]` extra in pyproject, not a core dep.
+- **Known runtime note:** under `docker-compose up`, the console may show "no
+  events" until the one-shot demo finishes writing the store — refresh after.

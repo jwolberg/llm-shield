@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — all required tickets complete; finishing optional Phase 5.
-- Current phase: Phase 5 (observability console) — additive.
-- Current ticket: P5-T3 (optional Tier-2 Streamlit ops console) — last optional ticket.
+- Overall status: **All tickets complete** (Phases 0–5, including the optional Tier-2 console).
+- Current phase: — (build complete)
+- Current ticket: — (none; all 22 tickets done)
 - Blockers: None
-- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Phase 5: P5-T1 (View A audit timeline), P5-T2 (View B in-process transformation inspector). ruff clean, 136 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Reproducible via `docker-compose up` (demo + Tier-2 audit console) and `pip install -e . && python demo.py`. ruff clean, 142 tests pass.
 
 ---
 
@@ -245,7 +245,7 @@
   - Depends on: P5-T1, P4-T4
   - Acceptance criteria: View A only; no raw values; time-permitting (PRD §12 console tier).
   - Commit: references P5-T3.
-  - Status: Todo
+  - Status: Complete
 
 ---
 

@@ -4,7 +4,7 @@ import io
 from rich.console import Console
 
 from audit import events as audit_events
-from observability.console import event_counts, render_audit_timeline
+from observability.console import audit_display_rows, event_counts, render_audit_timeline
 
 
 def _events():
@@ -48,3 +48,10 @@ def test_timeline_never_shows_a_raw_value() -> None:
 def test_empty_log_renders_gracefully() -> None:
     out = _render([])
     assert "no audit events" in out
+
+
+def test_audit_display_rows_carry_no_raw_values() -> None:
+    rows = audit_display_rows(_events())
+    assert rows[1]["event"] == "ENTITY_OBFUSCATED" and rows[1]["token"] == "[PII_SSN_a1b2]"
+    assert set(rows[0]) == {"time", "session", "event", "type", "token", "direction"}
+    assert all("574-22-1234" not in str(value) for row in rows for value in row.values())

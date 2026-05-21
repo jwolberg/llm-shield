@@ -14,6 +14,7 @@ No API key required: with no OPENAI_API_KEY set it uses an offline mock LLM, so
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent / "secure-context-pipeline"))
 from tests.fixtures import load_sample  # noqa: E402
 
 from audit.audit_log import AuditLog  # noqa: E402
+from audit.jsonl_sink import JsonlAuditLog  # noqa: E402
 from core.models import TOKEN_RE  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
 from observability.console import render_audit_timeline  # noqa: E402
@@ -59,13 +61,20 @@ async def main() -> None:
     if using_mock:
         llm = MockLLMClient(_demo_responder)  # richer canned answer for the demo
 
+    # When AUDIT_LOG_PATH is set, persist the audit to JSONL so the Tier-2
+    # Streamlit ops console (a separate process) can read the same store.
+    audit_path = os.getenv("AUDIT_LOG_PATH")
+    if audit_path:
+        Path(audit_path).unlink(missing_ok=True)  # fresh store per run
+    audit = JsonlAuditLog(audit_path) if audit_path else AuditLog()
+
     detector = PresidioDetector()
     pipeline = SecurePipeline(
         store=SecureDocumentStore(),
         sessions=SessionManager(ttl_seconds=settings.session_ttl_seconds),
         detector=detector,
         llm=llm,
-        audit=(audit := AuditLog()),
+        audit=audit,
     )
 
     sample = load_sample()

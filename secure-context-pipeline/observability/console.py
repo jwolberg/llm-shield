@@ -23,6 +23,24 @@ def event_counts(events: list[AuditEvent]) -> dict[str, int]:
     return dict(Counter(event.event.value for event in events))
 
 
+def audit_display_rows(events: list[AuditEvent]) -> list[dict[str, str]]:
+    """View A rows for a tabular renderer (e.g. the Streamlit console).
+
+    Token ids + entity types + actions only — no raw values (the source
+    ``AuditEvent`` has no value field)."""
+    return [
+        {
+            "time": event.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+            "session": event.session_id[:8],
+            "event": event.event.value,
+            "type": event.entity_type or "",
+            "token": event.token or "",
+            "direction": event.direction.value if event.direction else "",
+        }
+        for event in events
+    ]
+
+
 def render_audit_timeline(
     events: list[AuditEvent],
     *,

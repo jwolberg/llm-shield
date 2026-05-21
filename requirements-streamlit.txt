@@ -1,0 +1,4 @@
+# Tier-2 ops console only (View A). Kept separate from the main image: the
+# console reads the audit JSONL and needs no detection/crypto stack.
+streamlit==1.47.1
+rich==13.8.1

@@ -28,6 +28,10 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.8",
 ]
+# Optional Tier-2 Streamlit ops console (View A). Not needed for the core demo.
+observability = [
+    "streamlit>=1.30",
+]
 
 [tool.setuptools.packages.find]
 where = ["secure-context-pipeline"]

@@ -1,0 +1,14 @@
+# Tier-2 Streamlit ops console (P5-T3, optional). Light image: the console only
+# reads the audit JSONL store and renders View A — no detection/crypto deps.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements-streamlit.txt ./
+RUN pip install --no-cache-dir -r requirements-streamlit.txt
+
+COPY secure-context-pipeline ./secure-context-pipeline
+
+EXPOSE 8501
+CMD ["streamlit", "run", "secure-context-pipeline/observability/streamlit_app.py", \
+     "--server.address=0.0.0.0", "--server.port=8501"]
