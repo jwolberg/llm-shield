@@ -26,6 +26,7 @@ from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
 from observability.console import render_audit_timeline  # noqa: E402
+from observability.inspector import render_transformation  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
@@ -58,10 +59,11 @@ async def main() -> None:
     if using_mock:
         llm = MockLLMClient(_demo_responder)  # richer canned answer for the demo
 
+    detector = PresidioDetector()
     pipeline = SecurePipeline(
         store=SecureDocumentStore(),
         sessions=SessionManager(ttl_seconds=settings.session_ttl_seconds),
-        detector=PresidioDetector(),
+        detector=detector,
         llm=llm,
         audit=(audit := AuditLog()),
     )
@@ -69,36 +71,36 @@ async def main() -> None:
     sample = load_sample()
     print(f"LLM backend: {'offline mock' if using_mock else settings.llm_model}")
 
-    _section("1. ORIGINAL DOCUMENT (inside the trust boundary)")
-    print(sample.document.strip())
-
     doc_id = await pipeline.upload(USER_ID, "clinic_legal_record.txt", sample.document.encode())
     session = await pipeline.login(USER_ID)
-    print(f"\nUploaded doc_id={doc_id}; logged in session={session.session_id[:8]}…")
+    print(f"Uploaded doc_id={doc_id}; logged in session={session.session_id[:8]}…")
     print(f"User query (contains PII): {sample.query!r}")
 
     answer = await pipeline.ask(session, doc_id, sample.query)
 
-    _section("2. PAYLOAD SENT TO THE LLM (must be 0-PII)")
-    print(answer.obfuscated_prompt)
+    # View B — privileged, in-boundary: the full transformation for this request.
+    _section("1. TRANSFORMATION — View B (privileged, in-boundary, never persisted)")
+    render_transformation(
+        original=sample.document.strip(),
+        spans=detector.detect(sample.document),
+        obfuscated_payload=answer.obfuscated_prompt,
+        obfuscated_response=answer.obfuscated_answer,
+        restored=answer.restored_answer,
+    )
     leaked = [v for v in sample.known_raw_values if v in answer.obfuscated_prompt]
-    print(f"\nRaw sensitive values present in outbound payload: {leaked or 'NONE ✓'}")
-
-    _section("3. LLM RESPONSE (tokenized) -> RESTORED FOR USER")
     tokens_left = "LEAK" if TOKEN_RE.search(answer.restored_answer) else "NONE ✓"
-    print(f"LLM returned : {answer.obfuscated_answer}")
-    print(f"User sees    : {answer.restored_answer}")
+    print(f"\nRaw sensitive values in outbound payload: {leaked or 'NONE ✓'}")
     print(f"Leftover tokens shown to user: {tokens_left}")
 
-    _section("4. AUDIT TRAIL — View A (what the compliance reviewer sees)")
-    events = await audit.query(session_id=session.session_id)
-    render_audit_timeline(events)
+    # View A — shareable: what the compliance reviewer can prove from logs alone.
+    _section("2. AUDIT TRAIL — View A (compliance reviewer; safe to share)")
+    render_audit_timeline(await audit.query(session_id=session.session_id))
     audit_blob = " ".join(str(e) for e in await audit.query())
     leaked_in_audit = [v for v in sample.known_raw_values if v in audit_blob]
     print(f"\nRaw values present in audit log: {leaked_in_audit or 'NONE ✓'}")
 
     await pipeline.logout(session)
-    _section("5. LOGOUT — session vault destroyed")
+    _section("3. LOGOUT — session vault destroyed")
     print("Vault purged; prior surrogate↔value mappings are now unrecoverable.")
 
 

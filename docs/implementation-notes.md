@@ -328,3 +328,19 @@ in the docs, deviations, and tradeoffs. Newest first.
   pure, testable helper.
 - **Dep:** `rich>=13.0` (pinned `rich==13.8.1` in requirements.txt). View B
   (in-process inspector, P5-T2) and the optional Streamlit Tier-2 (P5-T3) remain.
+
+### P5-T2 — View B: transformation inspector
+
+- **`observability/inspector.py` reads live in-boundary state, not logs**, so it
+  *can* show raw values — hence a clear "PRIVILEGED" banner, console-only output
+  (never persisted), and no vault access (it only shows this request's data the
+  process already holds; not a backdoor). This is the deliberate trust-level
+  contrast with View A.
+- **0-PII assertion is self-contained:** `payload_pii_leaks(payload, spans)`
+  checks that no *detected* raw value (span.value) appears in the outbound
+  payload — "verifiable by inspection" without needing an external list. Tests
+  cover both the clean (✓) and the injected-leak (✗) cases.
+- **Highlighting** uses `rich.Text.stylize(start, end)` over the detected spans.
+- **Demo reorganized to contrast the two views:** section 1 = View B (privileged
+  transformation), section 2 = View A (shareable audit timeline), section 3 =
+  logout — making the two-trust-level separation (PRD §7.9) visible.

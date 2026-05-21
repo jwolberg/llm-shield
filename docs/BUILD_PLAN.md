@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — all required tickets complete; finishing optional Phase 5.
 - Current phase: Phase 5 (observability console) — additive.
-- Current ticket: P5-T2 (View B transformation inspector) — optional; then P5-T3 (Streamlit, optional).
+- Current ticket: P5-T3 (optional Tier-2 Streamlit ops console) — last optional ticket.
 - Blockers: None
-- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Phase 5: P5-T1 (View A — `rich` audit timeline for the reviewer; reads audit log only). ruff clean, 132 tests pass.
+- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Phase 5: P5-T1 (View A audit timeline), P5-T2 (View B in-process transformation inspector). ruff clean, 136 tests pass.
 
 ---
 
@@ -238,7 +238,7 @@
   - Depends on: P3-T5
   - Acceptance criteria: reads live state not logs; respects trust separation (PRD §7.9 View B).
   - Commit: references P5-T2.
-  - Status: Todo
+  - Status: Complete
 - P5-T3 — (Optional, Tier 2) Streamlit ops console
   - Objective: small Streamlit service in docker-compose for **View A only** (read-only over audit store).
   - Modules / files: `observability/streamlit_app.py`, `docker-compose.yml`.
