@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 4 — Hardening, tests, README, reproducibility
-- Current ticket: P4-T2 (Zero-leakage + performance harness) — next.
+- Current ticket: P4-T3 (README — graded content) — next; then P4-T4 (docker-compose).
 - Blockers: None
-- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios — happy path, entity-type-not-found, vault miss, expired session, concurrent isolation). ruff clean, 123 tests pass.
+- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios), P4-T2 (100-run zero-leakage harness + 4 perf benchmarks). ruff clean, 128 tests pass.
 
 ---
 
@@ -201,7 +201,7 @@
   - Depends on: P4-T1
   - Acceptance criteria: zero leakage over 100 runs; `<15s`/`<2s`/`<5ms`/`<500ms` (PRD §10, challenge benchmarks).
   - Commit: references P4-T2.
-  - Status: Todo
+  - Status: Complete
 - P4-T3 — README (graded content)
   - Objective: assemble from `docs/readme-draft.md`: positioning, threat model, detection rationale, tokenization-vs-pseudonymization for ≥2 types, known gaps, next-day plan, setup guide.
   - Modules / files: `README.md`.

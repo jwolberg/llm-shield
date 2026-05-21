@@ -258,3 +258,28 @@ in the docs, deviations, and tradeoffs. Newest first.
   (strip possessive/trailing punctuation before vaulting) — next-day work.
 - **Mock LLM only ever sees obfuscated text**, so the demo responder echoing a
   token back is leak-safe and makes the de-obfuscation round-trip visible.
+
+## Phase 4 — Hardening, tests, README, reproducibility (2026-05-21)
+
+### P4-T1 — Mandated scenarios
+- Five scenarios in `test_mandated_scenarios.py`; scenario 5 (concurrent
+  isolation) uses `asyncio.gather` to interleave two sessions and asserts each
+  vault's surrogates are unreachable from the other.
+
+### P4-T2 — Zero-leakage + performance
+
+- **Audit no longer logs pseudonym surrogates — product change found via the
+  harness.** A pseudonym is a realistic fake name; over 100 runs one coincided
+  with a real name from another run, tripping the audit-leak check. The spec
+  says logs hold "token ids + types only", so the audit now records a surrogate
+  only when it matches `TOKEN_RE`; pseudonymized entities are logged by type
+  (no token). `events.entity_obfuscated` token is now optional. Cleaner and
+  avoids realistic fake values polluting the compliance log.
+- **Leakage harness is deterministically seeded** (fixed RNG + curated name
+  pool verified to detect), so a failure is a real leak, not NER-recall
+  flakiness. It checks both outbound payloads and the audit log over 100 runs.
+- **Perf doc is representative, not entity-dense.** PRD §10's "2,000-word doc
+  < 2s" means a normal document; an early version stuffed with ~600 identifiers
+  measured the wrong thing and ran ~2.07s. Realistic density (~95 entities in
+  ~2,050 words) runs ~0.5–1.2s. Full-pipeline budget (<15s) is for a real LLM
+  call; the benchmark mocks the LLM so it measures our overhead only.

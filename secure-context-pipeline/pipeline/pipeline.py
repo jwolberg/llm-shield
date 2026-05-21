@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from audit import events
-from core.models import Session
+from core.models import TOKEN_RE, Session
 from core.protocols import (
     AuditSinkProtocol,
     DetectorProtocol,
@@ -133,18 +133,22 @@ class SecurePipeline:
         )
         result = await pipeline.answer(context, query)
 
+        # Audit logs token ids + types only. A pseudonym surrogate is a realistic
+        # fake value (not a token id), so it is recorded by type without a token;
+        # injection/restoration events are token-specific.
         sid = session.session_id
         for transform in result.transformations:
+            token = transform.surrogate if TOKEN_RE.fullmatch(transform.surrogate) else None
             await self._audit.log(events.entity_detected(sid, transform.entity_type))
-            await self._audit.log(
-                events.entity_obfuscated(sid, transform.entity_type, transform.surrogate)
-            )
-            await self._audit.log(events.token_injected_to_llm(sid, transform.surrogate))
+            await self._audit.log(events.entity_obfuscated(sid, transform.entity_type, token))
+            if token is not None:
+                await self._audit.log(events.token_injected_to_llm(sid, token))
 
         restored = await self._deobfuscator.restore(result.obfuscated_answer, vault)
-        for surrogate in {t.surrogate for t in result.transformations}:
-            if surrogate in result.obfuscated_answer:
-                await self._audit.log(events.token_restored(sid, surrogate))
+        tokens = {t.surrogate for t in result.transformations if TOKEN_RE.fullmatch(t.surrogate)}
+        for token in tokens:
+            if token in result.obfuscated_answer:
+                await self._audit.log(events.token_restored(sid, token))
 
         return AnswerResult(
             obfuscated_prompt=result.outbound_prompt,

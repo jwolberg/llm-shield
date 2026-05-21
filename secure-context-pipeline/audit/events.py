@@ -15,7 +15,11 @@ def entity_detected(session_id: str, entity_type: str) -> AuditEvent:
     return AuditEvent.create(session_id, EventType.ENTITY_DETECTED, entity_type=entity_type)
 
 
-def entity_obfuscated(session_id: str, entity_type: str, token: str) -> AuditEvent:
+def entity_obfuscated(
+    session_id: str, entity_type: str, token: str | None = None
+) -> AuditEvent:
+    # ``token`` is omitted for pseudonymized entities (their surrogate is a
+    # realistic fake value, not a token id) — keeps the log to token ids + types.
     return AuditEvent.create(
         session_id, EventType.ENTITY_OBFUSCATED, entity_type=entity_type, token=token
     )
