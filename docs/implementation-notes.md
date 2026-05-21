@@ -17,6 +17,25 @@ in the docs, deviations, and tradeoffs. Newest first.
   values stay valid for the PDF source. `sample_pdf_path()` exposes it; the store
   encrypt-at-rest round-trip is covered for PDF too.
 
+### P6-T2 — 0-PII run manifest
+
+- **`observability/run_manifest.py`** defines the manifest dataclasses
+  (SourceDoc, EntityTag, FlowStep, RoundTrip, RunManifest) + `build_manifest` +
+  `write_manifest`/`read_manifest`. It's decoupled from the pipeline (takes
+  `(entity_type, category, surrogate)` tuples + a `forbidden_raw_values` set), so
+  it's unit-testable without the engine/vault.
+- **Persisting the obfuscated document is intentional and safe:** it's the exact
+  text destined for the external LLM (0-PII by the pre-send guard). The manifest
+  does NOT carry raw original/restored text — the round-trip is reduced to a
+  **verdict** (matches bool + entity/mismatch counts); the raw side-by-side stays
+  in the in-process View B.
+- **Tags carry token-id only for token surrogates** (TOKEN_RE); pseudonym
+  surrogates get `token=None` (position still recorded for highlighting, but the
+  fake name isn't persisted as a "token id" — consistent with the audit policy).
+- **Fail-closed:** `build_manifest` raises `ManifestLeakError` if any forbidden
+  raw value appears in the redacted doc or payload; a test confirms a built/
+  serialized manifest contains no raw values.
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project

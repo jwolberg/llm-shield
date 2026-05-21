@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
 - Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
-- Current ticket: P6-T2 (0-PII run manifest) — next.
+- Current ticket: P6-T3 (demo writes manifest in-boundary + round-trip verdict) — next.
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture + store PDF path). ruff clean, 144 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture), P6-T2 (0-PII run manifest — model + builder + reader + fail-closed guard). ruff clean, 150 tests pass.
 
 ---
 
@@ -287,7 +287,7 @@
     built manifest for known raw values and finds none; the verdict is correct on
     a match and a forced mismatch (spec §Scope/§Acceptance; PRD §7.7/§7.9; ARCH §5).
   - Commit: references P6-T2.
-  - Status: Todo
+  - Status: Complete
 - P6-T3 — Demo writes the manifest in-boundary + round-trip verdict
   - Objective: when a manifest path is set, the demo computes the round-trip
     (`deobfuscate(obfuscated_document) == original`), builds + writes the 0-PII
