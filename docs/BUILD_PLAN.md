@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress
-- Current phase: Phase 4 — Hardening, tests, README, reproducibility
-- Current ticket: P4-T4 (docker-compose + reproducibility) — next; final required ticket before optional Phase 5.
+- Overall status: In Progress — all required tickets complete; only optional Phase 5 remains.
+- Current phase: Phase 4 complete. Phase 5 (observability console) is optional/additive.
+- Current ticket: P5-T1 (View A audit timeline) — optional; build only if time/value warrants.
 - Blockers: None
-- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios), P4-T2 (100-run zero-leakage + perf), P4-T3 (README — 5 required sections + setup guide, at repo root). ruff clean, 128 tests pass.
+- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Reproducible via `docker-compose up` and `pip install -e . && python demo.py`. ruff clean, 128 tests pass.
 
 ---
 
@@ -215,7 +215,7 @@
   - Depends on: P3-T5
   - Acceptance criteria: reviewer can run via `docker-compose up` (challenge Submission, PRD §7.8).
   - Commit: references P4-T4.
-  - Status: Todo
+  - Status: Complete
 
 ### Phase 5 — Observability console (PRD M-obs, tiered — additive)
 **Goal**

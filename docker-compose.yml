@@ -1,0 +1,10 @@
+# `docker-compose up` builds the image and runs the end-to-end demo.
+# Works with no API key (offline mock LLM). To use a real model, set
+# OPENAI_API_KEY in your shell or a .env file beside this compose file.
+services:
+  demo:
+    build: .
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-openai}"
+      LLM_MODEL: "${LLM_MODEL:-gpt-5.4-nano}"

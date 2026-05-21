@@ -296,3 +296,17 @@ in the docs, deviations, and tradeoffs. Newest first.
   legal-financial types, partial-pseudonym restore, mock KMS, NER recall).
 - The Docker path is documented here; the `docker-compose.yml` file itself lands
   in P4-T4. `pip install -e .` verified (works with the `tests` package present).
+
+### P4-T4 — docker-compose + reproducibility
+
+- **`Dockerfile` on `python:3.11-slim`** installs a **pinned `requirements.txt`**
+  (versions captured from the tested env) then bakes in the spaCy model
+  (`spacy download en_core_web_sm`) so the image is self-contained. Source is
+  copied after deps for layer caching; `demo.py` adds the source root to
+  `sys.path` itself, so no in-container `pip install -e .` is needed.
+- **`docker-compose.yml`** runs the demo and passes `OPENAI_API_KEY` /
+  `LLM_MODEL` through with empty defaults, so `docker-compose up` works with **no
+  key** (offline mock LLM). `.dockerignore` keeps caches/.git/docs out of the
+  build context.
+- **Validated locally:** image builds and `docker-compose up` runs the full demo
+  end-to-end (had to start the Docker daemon first).
