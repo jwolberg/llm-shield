@@ -52,9 +52,12 @@ docker-compose up        # runs the demo, then serves the audit console
 ```
 
 This runs `python demo.py` in a pinned environment and starts the optional
-**Tier-2 ops console** (View A — the compliance reviewer's read-only audit
-timeline) at **http://localhost:8501** (refresh once the demo run finishes
-writing the audit store).
+**Tier-2 ops console** at **http://localhost:8501** (refresh once the demo run
+finishes writing the store). The console is a shareable, **0-PII** view with six
+sections — architecture, source document, flow, audit timeline (View A), the
+redacted document the LLM saw, and a round-trip verdict — read from the audit log
++ a 0-PII run manifest. The raw original↔restored side-by-side is **not** here;
+it stays in the in-process View B (the CLI demo).
 
 ### Development & tests
 
@@ -90,9 +93,10 @@ Optional Tier-2 audit console in dev (no Docker):
 
 ```bash
 pip install -e ".[observability]"                                    # adds streamlit
-AUDIT_LOG_PATH=audit.jsonl python demo.py                            # write the audit store
+# Write the audit store + 0-PII run manifest (manifest path derives from AUDIT_LOG_PATH):
+AUDIT_LOG_PATH=audit.jsonl python demo.py
 AUDIT_LOG_PATH=audit.jsonl streamlit run \
-  secure-context-pipeline/observability/streamlit_app.py             # serves View A at :8501
+  secure-context-pipeline/observability/streamlit_app.py             # serves the console at :8501
 ```
 
 ---
@@ -222,7 +226,7 @@ Mandated package layout under `secure-context-pipeline/`:
 | `pipeline/` | LLM adapter, session lifecycle, pre-send 0-PII guard, and the `SecurePipeline` orchestrator |
 | `deobfuscation/` | Restores tokens + pseudonyms in the response; scrubs unknown tokens |
 | `audit/` | Append-only, queryable audit log (token ids + types only); JSONL sink for the ops console |
-| `observability/` | View A — `rich` audit timeline (reviewer, shareable) + optional Streamlit console; View B — in-process transformation inspector (privileged) |
+| `observability/` | View A — `rich` audit timeline + shareable Streamlit console (six 0-PII sections, over the audit log + run manifest); View B — in-process transformation inspector (privileged, raw, never persisted) |
 | `core/` | Shared domain models + structural protocols |
 
 **Tech stack:** Python 3.10+, `asyncio`, `cryptography` (AES-256-GCM / Fernet),

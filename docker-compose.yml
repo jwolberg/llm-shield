@@ -9,17 +9,21 @@ services:
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       LLM_PROVIDER: "${LLM_PROVIDER:-openai}"
       LLM_MODEL: "${LLM_MODEL:-gpt-5.4-nano}"
-      AUDIT_LOG_PATH: /data/audit.jsonl  # persist audit so the console can read it
+      # Persist the audit log + 0-PII run manifest so the console can read them.
+      AUDIT_LOG_PATH: /data/audit.jsonl
+      RUN_MANIFEST_PATH: /data/run_manifest.json
     volumes:
       - audit-data:/data
 
-  # Optional Tier-2 ops console — read-only View A over the shared audit store.
+  # Optional Tier-2 ops console — read-only, shareable, 0-PII view over the
+  # audit store + run manifest on the shared volume.
   ops-console:
     build:
       context: .
       dockerfile: Dockerfile.streamlit
     environment:
       AUDIT_LOG_PATH: /data/audit.jsonl
+      RUN_MANIFEST_PATH: /data/run_manifest.json
     ports:
       - "8501:8501"
     volumes:

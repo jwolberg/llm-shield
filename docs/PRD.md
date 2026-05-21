@@ -287,6 +287,16 @@ a vault outside its owning session) and must never write raw values anywhere.
   docker-compose for **View A only** (read-only over the audit store). View B
   stays in-process. *(Pending your call — see §12.)*
 
+**Persistence boundary (Tier-2 expansion — see `docs/spec.md`, Phase 6).** The
+shareable Streamlit console may read a **0-PII run manifest** in addition to the
+audit log. The manifest is written *in-boundary* by the pipeline and carries only
+safe-to-share fields: source-document **metadata**, the **obfuscated** document +
+payload (already destined for the external LLM), entity tags (type + token id +
+offsets over the *obfuscated* text), flow statuses, and a round-trip **verdict**
+(boolean + counts). It must **never** contain raw original/restored text — that
+side-by-side is View B only, in-process, never persisted. Manifest building is
+fail-closed (it refuses to write if any raw value would be persisted).
+
 ---
 
 ## 8. Non-Functional Requirements (from brief)

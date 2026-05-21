@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
-- Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
-- Current ticket: P6-T5 (docker-compose manifest wiring + docs) — last Phase 6 ticket.
+- Overall status: **All tickets complete** (Phases 0–6).
+- Current phase: — (build complete)
+- Current ticket: — (none; all 27 tickets done)
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1..T4 — PDF fixture, 0-PII run manifest, in-boundary manifest write, and the expanded Streamlit console (six sections, AppTest-verified 0-PII). ruff clean, 155 tests pass.
+- Done: **Phases 0–6 complete** (P0-T1..P6-T5). The Streamlit ops console is expanded to six 0-PII sections over the audit log + run manifest; `docker-compose up` serves it. ruff clean, 155 tests pass.
 
 ---
 
@@ -319,7 +319,7 @@
   - Acceptance criteria: `docker-compose up` serves the expanded console reading
     the manifest from the shared volume; docs updated (spec §Validation Plan).
   - Commit: references P6-T5.
-  - Status: Todo
+  - Status: Complete
 
 ---
 
@@ -355,8 +355,10 @@
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **Start with: P6-T1 — PDF test fixture + store PDF path** (Phases 0–5 are complete).
-- Why first: it's the only independent Phase-6 ticket and unblocks the demo's source-document story; everything else in the phase depends on the 0-PII run manifest (P6-T2), which can follow immediately.
+- **None — all 27 tickets (Phases 0–6) are complete.** Reproducible via
+  `docker-compose up` (demo + expanded ops console) and `pip install -e . && python demo.py`.
+- Next work would be the documented next-day items (entity-value normalization,
+  tamper-evident audit, recall-eval harness) — out of current scope.
 
 ## Deferred / Out of Scope
 - Vector/semantic RAG, embeddings, vector DB (PRD §3 non-goals).

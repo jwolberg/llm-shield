@@ -76,6 +76,19 @@ in the docs, deviations, and tradeoffs. Newest first.
   and skips otherwise (the base suite needs no streamlit). It asserts all six
   section headers render, the verdict shows, and **no raw value** is on the page.
 
+### P6-T5 — docker-compose manifest wiring + docs
+
+- **Both compose services share `RUN_MANIFEST_PATH=/data/run_manifest.json`** on
+  the existing `audit-data` volume: the demo writes the manifest, the console
+  reads it. (`docker-compose up` runs the demo once, then serves the console;
+  refresh after the demo finishes writing.)
+- **Docs updated:** README (Docker + dev console instructions + observability
+  row) and a PRD §7.9 note formalizing the run-manifest persistence boundary
+  (0-PII manifest is shareable; raw original↔restored is View B only, never
+  persisted; manifest building is fail-closed).
+- **Validated:** rebuilt both images and `docker-compose up` serves the expanded
+  console reading the manifest from the shared volume.
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project
