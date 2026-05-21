@@ -29,10 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: Not Started
-- Current phase: Phase 0
-- Current ticket: P0-T1
+- Overall status: In Progress
+- Current phase: Phase 1 — Offline core
+- Current ticket: P1-T1 (Session Vault)
 - Blockers: None
+- Done: Phase 0 (P0-T1, P0-T2, P0-T3) — scaffold, typed models/protocols, config. ruff clean, 30 tests pass.
 
 ---
 
@@ -52,21 +53,21 @@
   - Depends on: —
   - Acceptance criteria: mandated layout exists (challenge Deliverables); `pytest` green; secrets via `.env` only (PRD §15 code-quality).
   - Commit: one commit on completion, message references P0-T1.
-  - Status: Todo
+  - Status: Complete
 - P0-T2 — Typed domain models & base interfaces
   - Objective: typed dataclasses/Protocols — `EntitySpan{type,category,confidence,start,end}`, `Token`, `AuditEvent`, `Session`, `ObfuscationStrategy` ABC, `VaultProtocol`, `DetectorProtocol`, `LLMClientProtocol`. No logic yet.
   - Modules / files: a `core/` or per-module `types.py`; `obfuscation/strategies/base.py`; `vault/`, `detection/`, `pipeline/` protocols.
   - Depends on: P0-T1
   - Acceptance criteria: fully type-annotated public interfaces (PRD §15); shapes match ARCH §3 contracts; mypy/ruff clean.
   - Commit: references P0-T2.
-  - Status: Todo
+  - Status: Complete
 - P0-T3 — Config: entity catalog + strategy map + settings
   - Objective: config-driven entity catalog (required min + extended, per PRD §7.2), per-entity strategy map (PRD §7.3), and app settings (LLM model, confidence threshold, session TTL). Adding an entity type = config only.
   - Modules / files: `detection/config.py`, `obfuscation/config.py`, `settings.py`.
   - Depends on: P0-T2
   - Acceptance criteria: new entity type via config only, zero changes to obfuscation/vault (PRD §7.2 extensibility; challenge NFR).
   - Commit: references P0-T3.
-  - Status: Todo
+  - Status: Complete
 
 ### Phase 1 — Offline core: detect → obfuscate → vault (PRD M1)
 **Goal**
