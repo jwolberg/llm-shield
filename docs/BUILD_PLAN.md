@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 3 — Store, sessions, audit, demo
-- Current ticket: P3-T3 (Audit log) — next. P3-T4 also independent; P3-T5 (e2e demo) needs T3+T4.
+- Current ticket: P3-T4 (Fixture documents) — next; then P3-T5 (e2e demo) which needs T4.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (secure document store), P3-T2 (session lifecycle — per-session vault, purge on logout/expiry, concurrent isolation). ruff clean, 103 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (store), P3-T2 (sessions), P3-T3 (append-only audit log — taxonomy, queryable, no raw values). ruff clean, 111 tests pass.
 
 ---
 
@@ -164,7 +164,7 @@
   - Depends on: P0-T2
   - Acceptance criteria: every obf/deobf event logged, no original values (challenge R7, PRD §7.7, §11); queryable for compliance.
   - Commit: references P3-T3.
-  - Status: Todo
+  - Status: Complete
 - P3-T4 — Fixture document(s)
   - Objective: author representative fixtures spanning all 4 categories (PII/PHI/legal/financial), incl. repeated entities + a query containing PII.
   - Modules / files: `tests/fixtures/`.

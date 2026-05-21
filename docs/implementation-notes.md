@@ -207,3 +207,16 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Logout is idempotent**; unknown/expired sessions raise `SessionError`
   (`SessionExpiredError` is a subclass). Concurrent isolation falls out of
   per-session vaults (verified by test). Pipeline wiring is P3-T5.
+
+### P3-T3 — Audit log
+
+- **No-raw-values is structural, not a runtime check.** `AuditEvent` (P0-T2) has
+  no field that could hold an original value, so the log *cannot* store one. A
+  test asserts the exact field set to lock this. The `token` field holds the
+  surrogate (token or pseudonym) — already the obfuscated form, never raw.
+- **Append-only by API:** `AuditLog` exposes only `log` (append) and `query`; no
+  update/delete. `query` returns a fresh list so callers can't mutate the trail.
+- **`query` filters by session_id / event / direction** for compliance lookups.
+- **`events.py` builders** make the PRD §7.7 taxonomy explicit and set the right
+  `EventType`/`Direction` (inject = OUTBOUND, restore = INBOUND). Engine/pipeline
+  emit these in P3-T5.
