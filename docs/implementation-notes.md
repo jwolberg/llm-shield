@@ -3,6 +3,20 @@
 Running log of decisions made during implementation that weren't fully specified
 in the docs, deviations, and tradeoffs. Newest first.
 
+## Phase 6 — Streamlit ops-console expansion (2026-05-21)
+
+### P6-T1 — PDF test fixture
+
+- **Generated `clinic_legal_record.pdf` from the TXT fixture with `fpdf2`** (a
+  one-time author-time tool, **not** a project/test dependency — the committed
+  PDF is read directly). The em-dash in the title was replaced with a hyphen
+  (latin-1 core-font limit; cosmetic, entities unaffected), and per-line `cell`
+  was used instead of `multi_cell` (the wrapper raised on width).
+- **Verified pypdf extraction preserves every `known_raw_value`** and the full
+  required-minimum still detects on the extracted text — so `load_sample()`
+  values stay valid for the PDF source. `sample_pdf_path()` exposes it; the store
+  encrypt-at-rest round-trip is covered for PDF too.
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project

@@ -52,3 +52,12 @@ def load_sample() -> SampleCase:
             "47-6291043",  # FIN TAX_ID
         ),
     )
+
+
+def sample_pdf_path() -> Path:
+    """PDF rendering of the sample record (same content as the .txt fixture).
+
+    Exercises the store's PDF text-extraction path; ``load_sample()`` values stay
+    valid because extraction preserves them.
+    """
+    return _DIR / "clinic_legal_record.pdf"

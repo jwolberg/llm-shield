@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
 - Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
-- Current ticket: P6-T1 (PDF test fixture) — next.
+- Current ticket: P6-T2 (0-PII run manifest) — next.
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Reproducible via `docker-compose up` and `pip install -e . && python demo.py`. ruff clean, 142 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture + store PDF path). ruff clean, 144 tests pass.
 
 ---
 
@@ -273,7 +273,7 @@
   - Acceptance criteria: PDF exists and the store extracts text from it; the demo
     can use it as the source document (spec §Source documents; PRD §7.1).
   - Commit: references P6-T1.
-  - Status: Todo
+  - Status: Complete
 - P6-T2 — 0-PII run manifest (model + builder + reader + fail-closed guard)
   - Objective: a 0-PII manifest written **in-boundary** carrying source metadata,
     the redacted/obfuscated document text + payload, entity tags (type + category

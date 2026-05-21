@@ -79,3 +79,12 @@ async def test_docx_upload_roundtrip_through_store() -> None:
     store = SecureDocumentStore()
     doc_id = await store.put("alice", "record.docx", buffer.getvalue())
     assert "574-22-1234" in await store.get("alice", doc_id)
+
+
+async def test_pdf_fixture_upload_roundtrip_through_store() -> None:
+    from tests.fixtures import sample_pdf_path
+
+    store = SecureDocumentStore()
+    doc_id = await store.put("alice", "record.pdf", sample_pdf_path().read_bytes())
+    extracted = await store.get("alice", doc_id)
+    assert "Margaret Chen" in extracted and "574-22-1234" in extracted

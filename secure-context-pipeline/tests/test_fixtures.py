@@ -4,7 +4,8 @@ import pytest
 from detection.config import REQUIRED_MINIMUM
 from detection.detector import PresidioDetector
 from obfuscation.engine.engine import ObfuscationEngine
-from tests.fixtures import load_sample
+from store.extract import extract_text
+from tests.fixtures import load_sample, sample_pdf_path
 from vault.vault import SessionVault
 
 
@@ -34,3 +35,11 @@ async def test_obfuscation_removes_all_known_raw_values(detector: PresidioDetect
     result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
     leaked = [value for value in sample.known_raw_values if value in result.text]
     assert leaked == [], f"raw values survived obfuscation: {leaked}"
+
+
+def test_pdf_fixture_extracts_and_covers_required_minimum(detector: PresidioDetector) -> None:
+    text = extract_text("clinic_legal_record.pdf", sample_pdf_path().read_bytes())
+    sample = load_sample()
+    assert [v for v in sample.known_raw_values if v not in text] == []  # values survive
+    found = {span.entity_type for span in detector.detect(text)}
+    assert REQUIRED_MINIMUM <= found, f"PDF source misses {REQUIRED_MINIMUM - found}"
