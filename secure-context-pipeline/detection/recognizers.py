@@ -1,0 +1,116 @@
+"""Custom Presidio recognizers + built-in label mapping (P1-T2).
+
+Presidio ships recognizers for generic PII (PERSON, EMAIL_ADDRESS, PHONE_NUMBER,
+US_SSN, ...). The domain-specific entities in our catalog (PRD §7.2) — medical
+record numbers, legal case ids, account/tax ids — have no built-in recognizer,
+so we add small ``PatternRecognizer``s here. Each custom recognizer's
+``supported_entity`` is set to *our* catalog name directly, so no remapping is
+needed for them; built-in Presidio labels are mapped in ``detector.py``.
+
+Scope (prototype): structured identifiers use regex + context words; DIAGNOSIS
+and MEDICATION use a small deny-list of common terms. This reliably covers the
+required-minimum types (challenge R2). Free-text legal/financial entities
+(SETTLEMENT_TERMS, CASE_STRATEGY, LAB_RESULT, TRANSACTION) are documented gaps —
+see docs/implementation-notes.md.
+"""
+from __future__ import annotations
+
+from presidio_analyzer import Pattern, PatternRecognizer
+
+# Presidio built-in entity label -> our catalog entity_type (PRD §7.2).
+# DATE_TIME is intentionally *not* mapped: spaCy tags relative refs ("today",
+# "pending") as DATE_TIME, so mapping it to DOB redacts noise. A precise DOB
+# pattern recognizer (below) handles explicit calendar dates instead.
+BUILTIN_LABEL_MAP: dict[str, str] = {
+    "PERSON": "NAME",
+    "EMAIL_ADDRESS": "EMAIL",
+    "PHONE_NUMBER": "PHONE",
+    "US_SSN": "SSN",
+    "US_ITIN": "TAX_ID",
+}
+
+# Explicit calendar-date formats treated as a date of birth (PRD §7.2). Context
+# words ("born", "dob") boost the score; the pattern alone is enough to redact.
+_DOB_MDY = r"\b(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])/(?:19|20)\d{2}\b"
+_DOB_ISO = r"\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b"
+_DOB_LONG = (
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+"
+    r"\d{1,2},?\s+(?:19|20)\d{2}\b"
+)
+_ACCT = r"\b(?:Acct|Account)\s*(?:No\.?|Number|#)?\s*[:#\-]?\s*\d{6,17}\b"
+
+# Built-in Presidio labels we ask the analyzer to return (others are ignored).
+BUILTIN_ENTITIES: tuple[str, ...] = tuple(BUILTIN_LABEL_MAP)
+
+
+def _recognizer(entity: str, patterns: list[Pattern], context: list[str]) -> PatternRecognizer:
+    return PatternRecognizer(supported_entity=entity, patterns=patterns, context=context)
+
+
+def build_custom_recognizers() -> list[PatternRecognizer]:
+    """Recognizers for catalog entities Presidio does not cover out of the box."""
+    return [
+        # Date of birth: explicit calendar dates only (see patterns above).
+        _recognizer(
+            "DOB",
+            [
+                Pattern("dob_mdy", _DOB_MDY, 0.6),
+                Pattern("dob_iso", _DOB_ISO, 0.6),
+                Pattern("dob_long", _DOB_LONG, 0.6),
+            ],
+            ["birth", "dob", "born", "date of birth"],
+        ),
+        # Medical record number: "MRN: 1234567", "MRN-1234567".
+        _recognizer(
+            "MRN",
+            [Pattern("mrn", r"\bMRN[:#\s-]{0,3}\d{5,10}\b", 0.85)],
+            ["mrn", "medical record"],
+        ),
+        # Federal/state legal case numbers: "1:23-cv-04567", "Case No. 2024-1234".
+        _recognizer(
+            "CASE_ID",
+            [
+                Pattern("case_federal", r"\b\d{1,2}:\d{2}-[a-z]{2,4}-\d{3,6}\b", 0.8),
+                Pattern("case_no", r"\bCase\s*(?:No\.?|Number|#)\s*[:\-]?\s*[\w\-]+\b", 0.75),
+            ],
+            ["case", "docket", "matter"],
+        ),
+        # Bank account numbers (context-gated to avoid matching arbitrary digits).
+        _recognizer(
+            "ACCOUNT_NUMBER",
+            [Pattern("acct", _ACCT, 0.8)],
+            ["account", "acct", "routing"],
+        ),
+        # EIN / employer tax id: "12-3456789".
+        _recognizer(
+            "TAX_ID",
+            [Pattern("ein", r"\b\d{2}-\d{7}\b", 0.6)],
+            ["ein", "tax", "employer"],
+        ),
+        # Insurance policy / member id: alphanumeric, context-gated.
+        _recognizer(
+            "INSURANCE_ID",
+            [Pattern("policy", r"\b[A-Z]{2,4}\d{6,12}\b", 0.5)],
+            ["policy", "insurance", "member", "subscriber"],
+        ),
+        # Common diagnoses (deny-list). Prototype scope; not exhaustive.
+        PatternRecognizer(
+            supported_entity="DIAGNOSIS",
+            deny_list=[
+                "diabetes", "hypertension", "asthma", "depression", "anxiety",
+                "cancer", "leukemia", "lymphoma", "HIV", "hepatitis",
+                "schizophrenia", "epilepsy", "COPD", "arthritis",
+            ],
+            context=["diagnosed", "diagnosis", "condition", "presents with"],
+        ),
+        # Common medications (deny-list). Prototype scope; not exhaustive.
+        PatternRecognizer(
+            supported_entity="MEDICATION",
+            deny_list=[
+                "metformin", "lisinopril", "atorvastatin", "amoxicillin",
+                "ibuprofen", "insulin", "prednisone", "albuterol",
+                "omeprazole", "sertraline", "warfarin",
+            ],
+            context=["prescribed", "medication", "dose", "mg", "taking"],
+        ),
+    ]

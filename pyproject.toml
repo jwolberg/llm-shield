@@ -12,6 +12,9 @@ dependencies = [
     "python-dotenv>=1.0",
     "cryptography>=42",
     "faker>=24.0",
+    "presidio-analyzer>=2.2",
+    "spacy>=3.7",
+    # Detection also needs a spaCy model: `python -m spacy download en_core_web_sm`.
 ]
 
 [project.optional-dependencies]

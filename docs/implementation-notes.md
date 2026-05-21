@@ -54,3 +54,36 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **`faker>=24.0` added** as the pseudonymization surrogate source (first runtime
   dep beyond cryptography/dotenv; per the "add deps in the ticket that needs
   them" rule).
+
+### P1-T2 — Detection (Presidio)
+
+- **spaCy `en_core_web_sm`** (not `lg`). Default Presidio model is `en_core_web_lg`
+  (~560MB); `sm` (~12MB) is fast and adequate for a prototype. Configurable via
+  `PresidioDetector(model_name=...)`. Tradeoff: lower NER recall on names; revisit
+  if name detection proves weak in the demo.
+- **Fail-safe lives in the engine, not the detector.** P1-T2 acceptance says
+  "low-confidence → redacted", but the detector deliberately returns **every**
+  detection with its score and does **not** pre-filter. Dropping a low-confidence
+  span in the detector would let that entity survive as **raw text** — the
+  opposite of fail-safe. Surfacing it lets the engine (P1-T4) redact anything
+  below the per-entity `min_confidence`. Clarification of where the action lands,
+  not a scope change.
+- **`DATE_TIME` is not mapped to DOB.** Initially mapped spaCy `DATE_TIME`→DOB for
+  broad coverage, but it tagged relative refs ("today", "pending") as DOB. Replaced
+  with a custom DOB `PatternRecognizer` for explicit calendar dates
+  (MM/DD/YYYY, ISO, "Month DD, YYYY"); cleaner output, no obvious gap for the demo.
+- **Presidio invalidates placeholder SSNs.** `123-45-6789` / `123456789` are
+  rejected by `UsSsnRecognizer` as known fakes; realistic values (e.g.
+  `574-22-1234`) detect fine. **Demo fixtures (P3-T4) must use realistic-looking
+  identifiers** or detection will silently miss them.
+- **DIAGNOSIS / MEDICATION via small deny-lists** (~14 / ~11 common terms);
+  structured IDs (MRN, CASE_ID, ACCOUNT_NUMBER, TAX_ID, INSURANCE_ID) via
+  regex + context recognizers. Covers the full required-minimum (challenge R2).
+  **Documented gaps** (free-text, out of prototype scope): `SETTLEMENT_TERMS`,
+  `CASE_STRATEGY`, `LAB_RESULT`, `TRANSACTION`, and `CLIENT_IDENTITY` (currently
+  overlaps PERSON→NAME; a legal-context discriminator is next-day work).
+- **Analyzer loaded lazily** (`cached_property`) so constructing a detector and
+  importing the module stay cheap; the spaCy load happens on first `detect`.
+- **Deps:** `presidio-analyzer>=2.2`, `spacy>=3.7`, plus the `en_core_web_sm`
+  model (downloaded via `python -m spacy download`, not a pip dep — wire into
+  Dockerfile/README at P4-T4).

@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 1 — Offline core
-- Current ticket: P1-T2 (Detection) — next; P1-T4 (engine) needs P1-T2 + P1-T3.
+- Current ticket: P1-T4 (Obfuscation engine) — next; deps P1-T2 + P1-T3 both done.
 - Blockers: None
-- Done: Phase 0 (P0-T1, P0-T2, P0-T3). Phase 1: P1-T1 (vault), P1-T3 (obfuscation strategies). P1-T3 built ahead of P1-T2 (deps allow it). ruff clean, 45 tests pass.
+- Done: Phase 0 (P0-T1, P0-T2, P0-T3). Phase 1: P1-T1 (vault), P1-T2 (Presidio detection), P1-T3 (obfuscation strategies). ruff clean, 53 tests pass.
 
 ---
 
@@ -90,7 +90,7 @@
   - Depends on: P0-T3
   - Acceptance criteria: all required types detected with labeled spans (challenge R2, PRD §11); type+category+confidence returned; low-confidence → redacted (PRD §8 fail-safe).
   - Commit: references P1-T2.
-  - Status: Todo
+  - Status: Complete
 - P1-T3 — Obfuscation strategies
   - Objective: `Tokenization` (`[CATEGORY_ENTITYTYPE_RANDOMID]`) and `Pseudonymization` (realistic surrogates) implementing the base class; pluggable, config-swappable.
   - Modules / files: `obfuscation/strategies/{tokenization.py,pseudonymization.py}`.

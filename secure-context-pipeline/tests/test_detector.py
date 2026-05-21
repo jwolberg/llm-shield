@@ -1,0 +1,67 @@
+"""P1-T2: Presidio detector — catalog typing, required-type coverage, fail-safe.
+
+The detector loads a spaCy model, so a module-scoped fixture shares one instance
+across the tests rather than reloading it each time.
+"""
+import pytest
+
+from core.models import Category, EntitySpan
+from core.protocols import DetectorProtocol
+from detection.detector import PresidioDetector
+
+# NB: Presidio invalidates well-known placeholder SSNs (e.g. 123-45-6789), so the
+# fixture uses a realistic-looking value.
+SAMPLE = (
+    "Patient SSN 574-22-1234, email jane.doe@example.com, phone 415-867-5309. "
+    "MRN: 1234567. Diagnosed with diabetes. Case No. 1:23-cv-04567 is pending. "
+    "Account Number: 000123456789."
+)
+
+
+@pytest.fixture(scope="module")
+def detector() -> PresidioDetector:
+    return PresidioDetector()
+
+
+def test_implements_detector_protocol(detector: PresidioDetector) -> None:
+    assert isinstance(detector, DetectorProtocol)
+
+
+def test_returns_entity_spans(detector: PresidioDetector) -> None:
+    spans = detector.detect(SAMPLE)
+    assert spans
+    assert all(isinstance(s, EntitySpan) for s in spans)
+
+
+def test_required_structured_types_detected(detector: PresidioDetector) -> None:
+    found = {s.entity_type for s in detector.detect(SAMPLE)}
+    expected = {"SSN", "EMAIL", "PHONE", "MRN", "DIAGNOSIS", "CASE_ID", "ACCOUNT_NUMBER"}
+    assert expected <= found, f"missing {expected - found}; got {found}"
+
+
+def test_name_detected(detector: PresidioDetector) -> None:
+    found = {s.entity_type for s in detector.detect("The defendant is John Smith.")}
+    assert "NAME" in found
+
+
+def test_dob_detected_via_date_mapping(detector: PresidioDetector) -> None:
+    found = {s.entity_type for s in detector.detect("Date of birth: 01/15/1980.")}
+    assert "DOB" in found
+
+
+def test_spans_carry_category_value_and_confidence(detector: PresidioDetector) -> None:
+    for span in detector.detect(SAMPLE):
+        assert span.category in Category
+        assert SAMPLE[span.start : span.end] == span.value
+        assert 0.0 <= span.confidence <= 1.0
+
+
+def test_spans_sorted_by_position(detector: PresidioDetector) -> None:
+    spans = detector.detect(SAMPLE)
+    assert [s.start for s in spans] == sorted(s.start for s in spans)
+
+
+def test_out_of_catalog_detections_are_ignored(detector: PresidioDetector) -> None:
+    # A bare URL is detectable by Presidio but is not in our catalog -> dropped.
+    found = {s.entity_type for s in detector.detect("See https://example.com today.")}
+    assert "URL" not in found
