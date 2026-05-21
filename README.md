@@ -56,11 +56,43 @@ This runs `python demo.py` in a pinned environment and starts the optional
 timeline) at **http://localhost:8501** (refresh once the demo run finishes
 writing the audit store).
 
-### Tests
+### Development & tests
+
+One-time dev setup (the detector tests need the spaCy model, same as the demo):
 
 ```bash
-pip install -e ".[dev]"
-pytest                   # 128 tests; includes a 100-run zero-leakage harness
+pip install -e ".[dev]"                     # package + pytest, ruff, mypy
+python -m spacy download en_core_web_sm      # required by the detector/perf/leakage tests
+```
+
+Run the suite and the linter from the **repo root** (pytest is configured in
+`pyproject.toml`, so it finds the tests and sets the import path automatically):
+
+```bash
+pytest                                       # full suite — 142 tests
+pytest -q                                    # quiet
+ruff check secure-context-pipeline demo.py   # lint
+```
+
+Useful subsets:
+
+```bash
+pytest secure-context-pipeline/tests/test_mandated_scenarios.py -v   # the 5 mandated scenarios
+pytest secure-context-pipeline/tests/test_leakage.py                 # 100-run zero-leakage harness
+pytest secure-context-pipeline/tests/test_perf.py                    # the 4 performance benchmarks
+pytest -k "vault or session"                                         # by keyword
+```
+
+> If `pytest`/`ruff` aren't on your PATH after install, use `python -m pytest` /
+> `python -m ruff` (some venv setups don't expose the console scripts).
+
+Optional Tier-2 audit console in dev (no Docker):
+
+```bash
+pip install -e ".[observability]"                                    # adds streamlit
+AUDIT_LOG_PATH=audit.jsonl python demo.py                            # write the audit store
+AUDIT_LOG_PATH=audit.jsonl streamlit run \
+  secure-context-pipeline/observability/streamlit_app.py             # serves View A at :8501
 ```
 
 ---
