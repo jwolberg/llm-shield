@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 4 — Hardening, tests, README, reproducibility
-- Current ticket: P4-T1 (Mandated test scenarios) — next.
+- Current ticket: P4-T2 (Zero-leakage + performance harness) — next.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). **Phase 3 complete** (P3-T1..T5) — SecurePipeline orchestrator + `demo.py` run the full upload→login→ask→restore→logout flow on the fixture with audit at each step. ruff clean, 117 tests pass.
+- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios — happy path, entity-type-not-found, vault miss, expired session, concurrent isolation). ruff clean, 123 tests pass.
 
 ---
 
@@ -194,7 +194,7 @@
   - Depends on: P3-T5
   - Acceptance criteria: all 5 scenarios covered (challenge + PRD §15 code-quality).
   - Commit: references P4-T1.
-  - Status: Todo
+  - Status: Complete
 - P4-T2 — Zero-leakage + performance harness
   - Objective: assert zero raw PII in outbound payloads/logs across **100 runs** on varied fixtures; benchmark tests for the 4 perf targets.
   - Modules / files: `tests/test_leakage.py`, `tests/test_perf.py`.
