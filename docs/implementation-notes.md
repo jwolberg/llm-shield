@@ -36,3 +36,21 @@ in the docs, deviations, and tradeoffs. Newest first.
   `AuditEvent` has no raw-value field by construction (PRD §7.7).
 - **`gpt-5.4-nano` is the configured model default** but is unverifiable against
   Jan-2026 knowledge — kept config-driven (`.env`) so a wrong ID is a one-line fix.
+
+## Phase 1 — Offline core (2026-05-21)
+
+- **P1-T3 built ahead of P1-T2.** P1-T3's real dependencies are P0-T2 + P1-T1
+  only (the strategies just generate surrogates; they don't need a detector), so
+  it was implemented before P1-T2 (Detection). The dependency-order *list* shows
+  P1-T2 first, but per-ticket deps allow this. P1-T4 (engine) still needs both.
+- **Tokenization `rid` = 2 random bytes (4 hex chars) by default.** Configurable
+  via `rid_bytes`. The strategy does **not** guarantee uniqueness — collision
+  checking on mint is the vault's job per the base-class contract (P1-T1), so a
+  short rid is fine and keeps tokens readable in the demo.
+- **Pseudonymization fallback = `faker.word()`** for any entity_type without an
+  explicit generator. In practice every entity mapped to `PSEUDONYMIZE`
+  (NAME, DOB, ADDRESS, EMAIL, PHONE, CLIENT_IDENTITY) has a generator; unmapped
+  types tokenize. The fallback is defensive only, never reached in normal flow.
+- **`faker>=24.0` added** as the pseudonymization surrogate source (first runtime
+  dep beyond cryptography/dotenv; per the "add deps in the ticket that needs
+  them" rule).

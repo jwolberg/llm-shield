@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 1 — Offline core
-- Current ticket: P1-T1 (Session Vault)
+- Current ticket: P1-T2 (Detection) — next; P1-T4 (engine) needs P1-T2 + P1-T3.
 - Blockers: None
-- Done: Phase 0 (P0-T1, P0-T2, P0-T3) — scaffold, typed models/protocols, config. ruff clean, 30 tests pass.
+- Done: Phase 0 (P0-T1, P0-T2, P0-T3). Phase 1: P1-T1 (vault), P1-T3 (obfuscation strategies). P1-T3 built ahead of P1-T2 (deps allow it). ruff clean, 45 tests pass.
 
 ---
 
@@ -83,7 +83,7 @@
   - Depends on: P0-T2
   - Acceptance criteria: deterministic in-session / random across (challenge R4, PRD §7.4); entries encrypted; `destroy()` makes restore impossible; lookup `<5ms/token` (PRD §10); Session A inaccessible to Session B (PRD §8 isolation).
   - Commit: references P1-T1.
-  - Status: Todo
+  - Status: Complete
 - P1-T2 — Detection (Presidio)
   - Objective: Presidio analyzer wired with recognizers for required + extended catalog; returns `EntitySpan{type,category,confidence}`; redact-entirely on low confidence.
   - Modules / files: `detection/` (`detector.py`, recognizers).
@@ -97,7 +97,7 @@
   - Depends on: P0-T2, P1-T1
   - Acceptance criteria: two strategies behind shared base, new one = zero harness change (challenge R3/NFR, PRD §7.3, §15); token format correct; pseudonyms preserve entity-type semantics.
   - Commit: references P1-T3.
-  - Status: Todo
+  - Status: Complete
 - P1-T4 — Obfuscation engine
   - Objective: orchestrate detect→per-type strategy selection→vault write→obfuscated text; apply redact fail-safe; consistent in-session tokens.
   - Modules / files: `obfuscation/engine/engine.py`.
