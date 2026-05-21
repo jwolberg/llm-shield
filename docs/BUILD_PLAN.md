@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: **All tickets complete** (Phases 0–5, including the optional Tier-2 console).
-- Current phase: — (build complete)
-- Current ticket: — (none; all 22 tickets done)
+- Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
+- Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
+- Current ticket: P6-T1 (PDF test fixture) — next.
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Reproducible via `docker-compose up` (demo + Tier-2 audit console) and `pip install -e . && python demo.py`. ruff clean, 142 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Reproducible via `docker-compose up` and `pip install -e . && python demo.py`. ruff clean, 142 tests pass.
 
 ---
 
@@ -247,6 +247,80 @@
   - Commit: references P5-T3.
   - Status: Complete
 
+### Phase 6 — Streamlit ops-console expansion (from `docs/spec.md` — additive)
+**Goal**
+- Turn the Tier-2 Streamlit console into a demo-grade page: architecture, source
+  document(s) incl. a PDF, request flow, audit log with tagged entities
+  emphasized, the redacted/obfuscated document, and a round-trip verdict — while
+  **preserving the PRD §7.9 trust separation**. `docs/spec.md` is the
+  authoritative hard requirement for this phase; PRD §7.9 / §9 + challenge govern
+  the cross-cutting invariants (never persist raw values; not a vault backdoor).
+
+**Exit Criteria**
+- Console renders all six sections from a **0-PII run manifest** + the audit log;
+  the rendered page contains **zero raw values** (test-proven); round-trip
+  correctness is shown as a verified verdict (raw original↔restored stays in the
+  in-process View B); a PDF fixture is extracted by the store; `docker-compose up`
+  serves the expanded console; ruff clean + full suite green.
+
+**Tickets**
+- P6-T1 — PDF test fixture + store PDF path
+  - Objective: add a PDF rendering of the clinic/legal record under fixtures and
+    a loader option; exercise the store's `_extract_pdf` so "source PDF docs used
+    for testing" is real.
+  - Modules / files: `tests/fixtures/clinic_legal_record.pdf`, `tests/fixtures/__init__.py`, `tests/test_fixtures.py`.
+  - Depends on: P3-T1 (store extraction).
+  - Acceptance criteria: PDF exists and the store extracts text from it; the demo
+    can use it as the source document (spec §Source documents; PRD §7.1).
+  - Commit: references P6-T1.
+  - Status: Todo
+- P6-T2 — 0-PII run manifest (model + builder + reader + fail-closed guard)
+  - Objective: a 0-PII manifest written **in-boundary** carrying source metadata,
+    the redacted/obfuscated document text + payload, entity tags (type + category
+    + token id + offsets over the **obfuscated** text), flow step statuses, and
+    the round-trip verdict (bool + entity/mismatch counts). Building is
+    fail-closed: assert 0-PII (reuse vault `find_leaks` / `payload_pii_leaks`)
+    before returning.
+  - Modules / files: `observability/run_manifest.py`, `tests/test_run_manifest.py`.
+  - Depends on: P1-T4 (transformations), P2-T2 (find_leaks/guard), P2-T3 (de-obf).
+  - Acceptance criteria: manifest carries the spec's 0-PII fields; a test greps a
+    built manifest for known raw values and finds none; the verdict is correct on
+    a match and a forced mismatch (spec §Scope/§Acceptance; PRD §7.7/§7.9; ARCH §5).
+  - Commit: references P6-T2.
+  - Status: Todo
+- P6-T3 — Demo writes the manifest in-boundary + round-trip verdict
+  - Objective: when a manifest path is set, the demo computes the round-trip
+    (`deobfuscate(obfuscated_document) == original`), builds + writes the 0-PII
+    manifest, and leaves the raw original↔restored side-by-side in the in-process
+    View B (`inspector.render_transformation`) — never persisted.
+  - Modules / files: `demo.py`.
+  - Depends on: P6-T2, P5-T2 (View B), P5-T3 (JSONL/path wiring).
+  - Acceptance criteria: demo writes a 0-PII manifest; round-trip verdict computed
+    and recorded; View B CLI output unchanged (spec §Implementation Outline; PRD §7.9).
+  - Commit: references P6-T3.
+  - Status: Todo
+- P6-T4 — Streamlit console expansion (six sections) + testable helpers
+  - Objective: extend the console with the six sections, reading the manifest +
+    audit JSONL; keep UI thin over pure, testable helpers (manifest load,
+    redacted-text highlight rows, flow rows) added to `observability/console.py`;
+    `streamlit` stays lazy-imported / optional.
+  - Modules / files: `observability/streamlit_app.py`, `observability/console.py`, `tests/test_console.py`.
+  - Depends on: P6-T2, P6-T3.
+  - Acceptance criteria: six section headers render; `AppTest` asserts **no raw
+    value** on the page + verdict shown; empty-manifest guidance; round-trip
+    mismatch shown prominently (spec §Acceptance/§Edge Cases; PRD §7.9 View A).
+  - Commit: references P6-T4.
+  - Status: Todo
+- P6-T5 — docker-compose manifest wiring + docs
+  - Objective: put the manifest on the shared volume so the console reads what the
+    demo wrote; document the expanded console + the View A/B persistence boundary.
+  - Modules / files: `docker-compose.yml`, `README.md`, `docs/PRD.md` (§7.9 note).
+  - Depends on: P6-T4, P4-T4 (docker).
+  - Acceptance criteria: `docker-compose up` serves the expanded console reading
+    the manifest from the shared volume; docs updated (spec §Validation Plan).
+  - Commit: references P6-T5.
+  - Status: Todo
+
 ---
 
 ## Dependency Order
@@ -272,12 +346,17 @@
 20. P5-T1
 21. P5-T2
 22. P5-T3 *(optional)*
+23. P6-T1
+24. P6-T2
+25. P6-T3
+26. P6-T4
+27. P6-T5
 
-*Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands.
+*Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **Start with: P0-T1 — Repo scaffold & tooling.**
-- Why first: every other ticket needs the mandated package layout, typed-interface conventions, and a green async test harness in place; it also locks the "secrets via `.env` only" and lint/type bars the rubric grades (PRD §15) before any logic is written.
+- **Start with: P6-T1 — PDF test fixture + store PDF path** (Phases 0–5 are complete).
+- Why first: it's the only independent Phase-6 ticket and unblocks the demo's source-document story; everything else in the phase depends on the 0-PII run manifest (P6-T2), which can follow immediately.
 
 ## Deferred / Out of Scope
 - Vector/semantic RAG, embeddings, vector DB (PRD §3 non-goals).
