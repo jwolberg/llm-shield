@@ -105,7 +105,7 @@ sensitive data was transmitted.
    [Obfuscation Engine] ── strategy per entity type; token map → Session Vault
         │
         ▼
-   [Obfuscated Context] ──────────────► External LLM (Anthropic/OpenAI)
+   [Obfuscated Context] ──────────────► External LLM (OpenAI · gpt-5.4-nano)
    [LLM Response w/ tokens] ◄──────────
         │
         ▼

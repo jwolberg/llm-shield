@@ -17,7 +17,7 @@
 - Provider = **OpenAI**, model **`gpt-5.4-nano`** (model ID in `.env`/config; behind an adapter so it's swappable; Anthropic also acceptable).
 
 ## Architecture Notes
-- **Stack:** Python 3.10+, `asyncio` everywhere; `cryptography` (AES-256-GCM/Fernet); Presidio (+spaCy); Anthropic async SDK; SQLCipher/encrypted-file; pytest + pytest-asyncio; Docker. (PRD §15 tech stack, ARCH §2)
+- **Stack:** Python 3.10+, `asyncio` everywhere; `cryptography` (AES-256-GCM/Fernet); Presidio (+spaCy); OpenAI async SDK (`gpt-5.4-nano`); SQLCipher/encrypted-file; pytest + pytest-asyncio; Docker. (PRD §15 tech stack, ARCH §2)
 - **Module layout (mandated):** `secure-context-pipeline/{store,detection,obfuscation/{strategies,engine},vault,pipeline,deobfuscation,audit,observability,tests}` + `docker-compose.yml` + `README.md`. (challenge Deliverables, ARCH §3)
 - **Cross-cutting invariants (ARCH §5 — every ticket must respect):**
   1. Raw values exist only inside the boundary.
