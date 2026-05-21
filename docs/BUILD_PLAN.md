@@ -30,10 +30,10 @@
 
 ## Current Status
 - Overall status: In Progress
-- Current phase: Phase 1 — Offline core
-- Current ticket: P1-T4 (Obfuscation engine) — next; deps P1-T2 + P1-T3 both done.
+- Current phase: Phase 2 — Round-trip with LLM
+- Current ticket: P2-T1 (LLM provider adapter) — next.
 - Blockers: None
-- Done: Phase 0 (P0-T1, P0-T2, P0-T3). Phase 1: P1-T1 (vault), P1-T2 (Presidio detection), P1-T3 (obfuscation strategies). ruff clean, 53 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** — P1-T1 (vault), P1-T2 (Presidio detection), P1-T3 (strategies), P1-T4 (obfuscation engine). Offline obfuscate→restore round-trip verified end-to-end. ruff clean, 62 tests pass.
 
 ---
 
@@ -104,7 +104,7 @@
   - Depends on: P1-T1, P1-T2, P1-T3
   - Acceptance criteria: principled strategy-per-type (PRD §7.3, DIAGNOSIS=tokenize); same entity→same token in session (challenge "Token Consistency"); 2,000-word obfuscation `<2s` (PRD §10).
   - Commit: references P1-T4.
-  - Status: Todo
+  - Status: Complete
 
 ### Phase 2 — Round-trip with LLM (PRD M2)
 **Goal**

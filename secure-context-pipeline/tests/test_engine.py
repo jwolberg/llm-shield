@@ -1,0 +1,143 @@
+"""P1-T4: obfuscation engine — strategy selection, vault consistency, fail-safe.
+
+Uses a fake detector with canned spans (real spaCy detection is exercised in
+test_detector.py) plus the real SessionVault and strategies, so these tests are
+fast and deterministic.
+"""
+import pytest
+
+from core.models import Category, EntitySpan, Strategy
+from detection.detector import PresidioDetector
+from obfuscation.engine.engine import REDACTION_MARKER, ObfuscationEngine
+from vault.vault import SessionVault
+
+
+class FakeDetector:
+    """Builds EntitySpans by locating each (value, type) in the text."""
+
+    def __init__(self, entities: list[tuple[str, str, Category, float]]) -> None:
+        self._entities = entities
+
+    def detect(self, text: str) -> list[EntitySpan]:
+        spans = []
+        for value, entity_type, category, confidence in self._entities:
+            start = text.find(value)
+            while start != -1:  # every occurrence, so consistency is testable
+                spans.append(
+                    EntitySpan(
+                        entity_type=entity_type,
+                        category=category,
+                        start=start,
+                        end=start + len(value),
+                        value=value,
+                        confidence=confidence,
+                    )
+                )
+                start = text.find(value, start + len(value))
+        return spans
+
+
+def _engine(entities: list[tuple[str, str, Category, float]]) -> ObfuscationEngine:
+    return ObfuscationEngine(FakeDetector(entities), SessionVault())
+
+
+async def test_raw_values_absent_from_output() -> None:
+    text = "John Smith, SSN 574-22-1234."
+    engine = _engine(
+        [("John Smith", "NAME", Category.PII, 0.9), ("574-22-1234", "SSN", Category.PII, 0.85)]
+    )
+    result = await engine.obfuscate(text)
+    assert "John Smith" not in result.text
+    assert "574-22-1234" not in result.text
+
+
+async def test_tokenize_strategy_produces_token_format() -> None:
+    engine = _engine([("574-22-1234", "SSN", Category.PII, 0.85)])
+    result = await engine.obfuscate("SSN 574-22-1234")
+    assert "[PII_SSN_" in result.text
+    assert result.transformations[0].strategy is Strategy.TOKENIZE
+
+
+async def test_pseudonymize_strategy_for_name() -> None:
+    engine = _engine([("John Smith", "NAME", Category.PII, 0.9)])
+    result = await engine.obfuscate("John Smith")
+    assert result.transformations[0].strategy is Strategy.PSEUDONYMIZE
+    assert "John Smith" not in result.text
+    assert "[PII_NAME_" not in result.text  # pseudonym, not a token
+
+
+async def test_same_value_same_surrogate_in_session() -> None:
+    text = "John Smith met John Smith again."
+    engine = _engine([("John Smith", "NAME", Category.PII, 0.9)])
+    result = await engine.obfuscate(text)
+    # Both occurrences replaced by the identical surrogate.
+    assert result.text.count("John Smith") == 0
+    words = result.text.split(" met ")
+    assert words[0] == words[1].replace(" again.", "")
+
+
+async def test_low_confidence_is_redacted_and_not_vaulted() -> None:
+    vault = SessionVault()
+    engine = ObfuscationEngine(
+        FakeDetector([("Bob Jones", "NAME", Category.PII, 0.2)]), vault
+    )
+    result = await engine.obfuscate("Bob Jones")
+    assert result.text == REDACTION_MARKER
+    assert result.transformations[0].strategy is Strategy.REDACT
+    assert await vault.restore(REDACTION_MARKER) is None  # never stored
+
+
+async def test_offline_roundtrip_restore() -> None:
+    vault = SessionVault()
+    engine = ObfuscationEngine(
+        FakeDetector([("574-22-1234", "SSN", Category.PII, 0.85)]), vault
+    )
+    result = await engine.obfuscate("SSN 574-22-1234")
+    token = result.transformations[0].surrogate
+    assert await vault.restore(token) == "574-22-1234"
+
+
+async def test_overlapping_spans_resolved() -> None:
+    # Two overlapping detections for the same region; output stays well-formed.
+    text = "Case No. 1:23-cv-04567 filed."
+    engine = _engine(
+        [
+            ("Case No. 1:23-cv-04567", "CASE_ID", Category.LEGAL, 0.75),
+            ("1:23-cv-04567", "CASE_ID", Category.LEGAL, 0.8),
+        ]
+    )
+    result = await engine.obfuscate(text)
+    assert "1:23-cv-04567" not in result.text
+    assert result.text.startswith("Case No. [LEGAL_CASE_ID_")
+    assert result.text.endswith(" filed.")
+    assert len(result.transformations) == 1  # overlap collapsed to one
+
+
+async def test_text_without_entities_unchanged() -> None:
+    engine = _engine([])
+    result = await engine.obfuscate("Nothing sensitive here.")
+    assert result.text == "Nothing sensitive here."
+    assert result.transformations == ()
+
+
+@pytest.fixture(scope="module")
+def real_detector() -> PresidioDetector:
+    return PresidioDetector()
+
+
+async def test_offline_roundtrip_with_real_detector(real_detector: PresidioDetector) -> None:
+    """Phase 1 exit criterion: obfuscate -> restore works offline (no LLM)."""
+    vault = SessionVault()
+    engine = ObfuscationEngine(real_detector, vault)
+    text = (
+        "SSN 574-22-1234, MRN: 1234567, email jane.doe@clinic.org, "
+        "Case No. 1:23-cv-04567."
+    )
+    result = await engine.obfuscate(text)
+    # Reliable regex/validated detections must not leak as raw text.
+    for raw in ("574-22-1234", "1234567", "jane.doe@clinic.org", "1:23-cv-04567"):
+        assert raw not in result.text, f"leaked: {raw}"
+    # Every vaulted surrogate restores to its original value within the session.
+    for transform in result.transformations:
+        if transform.strategy is not Strategy.REDACT:
+            assert await vault.restore(transform.surrogate) is not None

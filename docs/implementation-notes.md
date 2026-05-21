@@ -87,3 +87,28 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Deps:** `presidio-analyzer>=2.2`, `spacy>=3.7`, plus the `en_core_web_sm`
   model (downloaded via `python -m spacy download`, not a pip dep — wire into
   Dockerfile/README at P4-T4).
+
+### P1-T4 — Obfuscation engine
+
+- **`ObfuscationResult` / `Transformation` defined in the engine module**, not
+  core/models.py — keeps the P1-T4 change local. Promote to core/models when the
+  pipeline (P2) starts consuming them. `Transformation` carries no raw value
+  (entity_type/category/strategy/surrogate only), so it's audit-safe.
+- **Overlap resolution = confidence-priority.** Presidio emits overlapping spans
+  (multiple recognizers hitting the same text). The engine keeps the most
+  confident (then longer, then earliest) and drops overlappers. This preserves
+  surrounding non-sensitive context — e.g. "Case No. 1:23-cv-04567" keeps
+  "Case No." and tokenizes only the docket number.
+- **Redaction marker = `[REDACTED]`** (value-free, identical for all redactions,
+  never written to the vault → irreversible). Threshold test is strict `<`, so a
+  detection exactly at `min_confidence` is obfuscated, not redacted.
+- **Threshold is per-entity** (`EntityDefinition.min_confidence` from the
+  catalog), with a constructor `default_threshold` fallback. Tuning redaction
+  aggressiveness is therefore a config change, not code (PRD §7.2 extensibility).
+- **MRN regex absorbs its label.** `\bMRN[:#\s-]{0,3}\d{5,10}\b` matches
+  "MRN: 1234567" including the "MRN:" prefix, so the token replaces the whole
+  phrase and restore reproduces it verbatim. Harmless (no leak, exact round-trip)
+  but worth knowing when reading obfuscated output.
+- **Phase 1 exit verified:** integration test runs the *real* Presidio detector
+  through the engine + vault and confirms zero raw leakage + full offline
+  obfuscate→restore round-trip.

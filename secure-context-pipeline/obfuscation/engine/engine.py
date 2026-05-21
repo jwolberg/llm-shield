@@ -1,0 +1,110 @@
+"""Obfuscation engine (P1-T4) — orchestrates detect -> strategy -> vault -> text.
+
+Ties together the three Phase-1 components: the detector (P1-T2) finds entities,
+the strategy map (PRD §7.3) picks tokenize vs pseudonymize per entity type, and
+the session vault (P1-T1) mints/stores the surrogate so the same value yields the
+same surrogate within a session ("Token Consistency").
+
+Fail-safe (PRD §8, ARCH §5 rule 5): a detection whose confidence is below the
+entity's ``min_confidence`` is **redacted entirely** — replaced with an opaque,
+non-reversible marker and never written to the vault, so an uncertain detection
+can never leak as raw text.
+
+``ObfuscationResult``/``Transformation`` live here for now; they may move to
+core/models.py once the pipeline (P2) consumes them.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from core.models import Category, EntitySpan, Strategy
+from core.protocols import DetectorProtocol, VaultProtocol
+from detection.config import CATALOG_BY_NAME
+from obfuscation.config import strategy_for
+from obfuscation.strategies.base import ObfuscationStrategy
+from obfuscation.strategies.pseudonymization import Pseudonymization
+from obfuscation.strategies.tokenization import Tokenization
+
+#: Opaque, value-free, non-reversible replacement for low-confidence detections.
+REDACTION_MARKER = "[REDACTED]"
+
+
+@dataclass(frozen=True, slots=True)
+class Transformation:
+    """One applied substitution (for audit / inspection). Carries no raw value."""
+
+    entity_type: str
+    category: Category
+    strategy: Strategy
+    surrogate: str
+
+
+@dataclass(frozen=True, slots=True)
+class ObfuscationResult:
+    text: str
+    transformations: tuple[Transformation, ...]
+
+
+class ObfuscationEngine:
+    def __init__(
+        self,
+        detector: DetectorProtocol,
+        vault: VaultProtocol,
+        *,
+        strategies: dict[Strategy, ObfuscationStrategy] | None = None,
+        default_threshold: float = 0.5,
+    ) -> None:
+        self._detector = detector
+        self._vault = vault
+        self._strategies = strategies or {
+            Strategy.TOKENIZE: Tokenization(),
+            Strategy.PSEUDONYMIZE: Pseudonymization(),
+        }
+        self._default_threshold = default_threshold
+
+    def _threshold_for(self, entity_type: str) -> float:
+        definition = CATALOG_BY_NAME.get(entity_type)
+        return definition.min_confidence if definition else self._default_threshold
+
+    @staticmethod
+    def _select_non_overlapping(spans: Sequence[EntitySpan]) -> list[EntitySpan]:
+        # Presidio can emit overlapping detections from multiple recognizers.
+        # Resolve by trusting the most confident span (then the longer one), and
+        # drop any span that overlaps an already-chosen one. Preferring higher
+        # confidence preserves surrounding non-sensitive context in the output.
+        chosen: list[EntitySpan] = []
+        ordered = sorted(spans, key=lambda s: (-s.confidence, -(s.end - s.start), s.start))
+        for span in ordered:
+            if any(span.start < c.end and c.start < span.end for c in chosen):
+                continue
+            chosen.append(span)
+        chosen.sort(key=lambda s: s.start)
+        return chosen
+
+    async def obfuscate(self, text: str) -> ObfuscationResult:
+        spans = self._select_non_overlapping(self._detector.detect(text))
+        parts: list[str] = []
+        transformations: list[Transformation] = []
+        cursor = 0
+        for span in spans:
+            parts.append(text[cursor : span.start])
+            surrogate, strategy = await self._replacement(span)
+            parts.append(surrogate)
+            transformations.append(
+                Transformation(span.entity_type, span.category, strategy, surrogate)
+            )
+            cursor = span.end
+        parts.append(text[cursor:])
+        return ObfuscationResult("".join(parts), tuple(transformations))
+
+    async def _replacement(self, span: EntitySpan) -> tuple[str, Strategy]:
+        if span.confidence < self._threshold_for(span.entity_type):
+            return REDACTION_MARKER, Strategy.REDACT  # fail-safe: not vaulted
+        kind = strategy_for(span.entity_type)
+        strategy = self._strategies[kind]
+        surrogate = await self._vault.obfuscate(
+            span.value,
+            lambda: strategy.generate(span.value, span.entity_type, span.category),
+        )
+        return surrogate, kind
