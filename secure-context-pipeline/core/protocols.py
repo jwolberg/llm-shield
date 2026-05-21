@@ -1,0 +1,41 @@
+"""Structural interfaces (Protocols) for swappable components (ARCH §3).
+
+I/O-bound components (vault, store, LLM, audit) are async per the project's
+async-everywhere NFR (PRD §8). Detection is CPU-bound and stays synchronous; the
+pipeline offloads it to an executor rather than faking async (see
+docs/implementation-notes.md).
+"""
+from __future__ import annotations
+
+from typing import Protocol, runtime_checkable
+
+from core.models import AuditEvent, Category, EntitySpan, Token
+
+
+@runtime_checkable
+class DetectorProtocol(Protocol):
+    def detect(self, text: str) -> list[EntitySpan]: ...
+
+
+@runtime_checkable
+class VaultProtocol(Protocol):
+    async def obfuscate(self, value: str, entity_type: str, category: Category) -> Token: ...
+    async def restore(self, token: str) -> str | None: ...
+    async def destroy(self) -> None: ...
+
+
+@runtime_checkable
+class DocumentStoreProtocol(Protocol):
+    async def put(self, user_id: str, filename: str, data: bytes) -> str: ...
+    async def get(self, user_id: str, doc_id: str) -> str: ...
+
+
+@runtime_checkable
+class LLMClientProtocol(Protocol):
+    async def complete(self, system_prompt: str, user_prompt: str) -> str: ...
+
+
+@runtime_checkable
+class AuditSinkProtocol(Protocol):
+    async def log(self, event: AuditEvent) -> None: ...
+    async def query(self, *, session_id: str | None = None) -> list[AuditEvent]: ...

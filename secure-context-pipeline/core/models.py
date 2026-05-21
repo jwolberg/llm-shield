@@ -1,0 +1,130 @@
+"""Core domain models shared across the Secure Context Pipeline.
+
+Small, immutable, logic-free types that define the contracts components hand off
+to one another (see ARCHITECTURE.md §3). No raw sensitive value is ever placed
+on an audit/log type by design (PRD §7.7).
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import Enum
+
+
+class Category(str, Enum):
+    """Top-level sensitive-data category (challenge §4). Stable set."""
+
+    PII = "PII"
+    PHI = "PHI"
+    LEGAL = "LEGAL"
+    FIN = "FIN"
+
+
+class Strategy(str, Enum):
+    """Obfuscation strategy for a detected entity (PRD §7.3, §8 fail-safe)."""
+
+    TOKENIZE = "TOKENIZE"
+    PSEUDONYMIZE = "PSEUDONYMIZE"
+    REDACT = "REDACT"
+
+
+class EventType(str, Enum):
+    """Audit event taxonomy (PRD §7.7)."""
+
+    ENTITY_DETECTED = "ENTITY_DETECTED"
+    ENTITY_OBFUSCATED = "ENTITY_OBFUSCATED"
+    TOKEN_INJECTED_TO_LLM_CONTEXT = "TOKEN_INJECTED_TO_LLM_CONTEXT"
+    TOKEN_RESTORED = "TOKEN_RESTORED"
+    VAULT_DESTROYED = "VAULT_DESTROYED"
+
+
+class Direction(str, Enum):
+    INBOUND = "INBOUND"
+    OUTBOUND = "OUTBOUND"
+
+
+# Canonical token format: [CATEGORY_ENTITYTYPE_RANDOMID] (PRD §7.3).
+TOKEN_RE = re.compile(r"\[(PII|PHI|LEGAL|FIN)_([A-Z][A-Z_]*)_([0-9a-f]+)\]")
+
+
+@dataclass(frozen=True, slots=True)
+class EntitySpan:
+    """A detected sensitive entity in a source text.
+
+    ``value`` is the raw matched substring — it lives only in-process inside the
+    trust boundary and must never be logged or sent outbound.
+    """
+
+    entity_type: str
+    category: Category
+    start: int
+    end: int
+    value: str
+    confidence: float
+
+    def __post_init__(self) -> None:
+        if self.start < 0 or self.end < self.start:
+            raise ValueError(f"invalid span bounds ({self.start}, {self.end})")
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError(f"confidence out of range: {self.confidence}")
+
+
+@dataclass(frozen=True, slots=True)
+class Token:
+    """Tokenization placeholder, e.g. ``[PHI_NAME_a3f2]``.
+
+    Defines the *format* only. The random id carries no information about the
+    original value; minting + collision-checking is the vault's job
+    (PRD §7.3/§7.4).
+    """
+
+    category: Category
+    entity_type: str
+    rid: str
+
+    def render(self) -> str:
+        return f"[{self.category.value}_{self.entity_type}_{self.rid}]"
+
+    def __str__(self) -> str:
+        return self.render()
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEvent:
+    """A single compliance audit record. Carries NO raw values (PRD §7.7)."""
+
+    timestamp: datetime
+    session_id: str
+    event: EventType
+    entity_type: str | None = None
+    token: str | None = None
+    direction: Direction | None = None
+
+    @classmethod
+    def create(
+        cls,
+        session_id: str,
+        event: EventType,
+        *,
+        entity_type: str | None = None,
+        token: str | None = None,
+        direction: Direction | None = None,
+    ) -> AuditEvent:
+        return cls(
+            timestamp=datetime.now(timezone.utc),
+            session_id=session_id,
+            event=event,
+            entity_type=entity_type,
+            token=token,
+            direction=direction,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Session:
+    """An authenticated user session that scopes a vault (PRD §7.4)."""
+
+    session_id: str
+    user_id: str
+    created_at: datetime
