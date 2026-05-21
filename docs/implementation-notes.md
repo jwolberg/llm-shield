@@ -173,3 +173,24 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Round-trip verified:** obfuscate→deobfuscate returns the original text
   exactly (unit test), and the full pipeline round-trip (real detector → guard →
   mock LLM → deobfuscate) restores pseudonyms with no token leaking to the user.
+
+## Phase 3 — Store, sessions, audit, demo (2026-05-21)
+
+### P3-T1 — Secure Document Store
+
+- **AES-256-GCM, not Fernet, for documents.** The vault uses Fernet (AES-128),
+  which the build plan accepts; but PRD §7.1 says "AES-256 at rest", so the store
+  uses `AESGCM` (256-bit) directly for both document encryption and the KMS DEK
+  wrap. Genuine AES-256 for the graded at-rest requirement.
+- **Envelope encryption via mock KMS:** per-user 256-bit KEK never leaves the
+  KMS; each document gets its own DEK, wrapped by the user's KEK. Same shape as
+  AWS/Cloud KMS → swappable (PRD §7.1 "KMS-compatible").
+- **Two-layer per-user isolation:** an ownership check in the store (returns the
+  *same* error for "missing" and "not yours" so existence isn't leaked) plus the
+  cryptographic unwrap, which fails (`KmsError`) for any non-owner even given the
+  wrapped DEK.
+- **In-memory storage** for the prototype; the encrypt-at-rest + envelope design
+  is what a persistent SQLCipher/encrypted-file backend would reuse unchanged.
+- **PDF/DOCX parsers imported lazily** so the module + TXT path work without them;
+  deps `pypdf>=4.0`, `python-docx>=1.1`. TXT decodes utf-8 with `errors=replace`
+  (defensive against odd encodings on upload).

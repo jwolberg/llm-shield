@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 3 — Store, sessions, audit, demo
-- Current ticket: P3-T1 (Secure Document Store) — next. P3-T1/T3/T4 are mutually independent; P3-T5 (e2e demo) needs them all.
+- Current ticket: P3-T2 (Session lifecycle) — next. P3-T3/T4 also independent; P3-T5 (e2e demo) needs them all.
 - Blockers: None
-- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1 adapter, P2-T2 pipeline+guard, P2-T3 de-obfuscation). Full obfuscated round-trip verified end-to-end (real detector → guard → LLM → restore), no token leak to user. ruff clean, 86 tests pass.
+- Done: Phase 0 (P0-T1/T2/T3). **Phase 1 complete** (P1-T1..T4). **Phase 2 complete** (P2-T1..T3). Phase 3: P3-T1 (secure document store — AES-256-GCM at rest, per-user envelope via mock KMS). ruff clean, 96 tests pass.
 
 ---
 
@@ -150,7 +150,7 @@
   - Depends on: P0-T2
   - Acceptance criteria: encrypted at rest, per-user isolation, retrievable only with user key (challenge R1, PRD §7.1, §11); KMS-compatible design.
   - Commit: references P3-T1.
-  - Status: Todo
+  - Status: Complete
 - P3-T2 — Session lifecycle
   - Objective: login/logout in code; create per-session vault; **purge vault on logout/expiry**; concurrent sessions isolated.
   - Modules / files: `pipeline/session.py` (+ vault wiring).
