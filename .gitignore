@@ -60,3 +60,6 @@ docs/live-review-prep.md
 
 # --- Other-tool config (not part of the deliverable) ---
 .codex/
+
+# --- Generated artifacts (regenerate from source) ---
+docs/PRD.html

@@ -1,6 +1,6 @@
 # Architecture — Secure Context Pipeline (RAG-Shield)
 
-**Status:** Draft v0.1 (tracks PRD v0.3)
+**Status:** Draft v0.2 (tracks PRD v0.3)
 **Related:** `docs/challenge.md` (authoritative brief) · `docs/PRD.md` (scope &
 decisions) · `docs/live-review-prep.md` · `docs/readme-draft.md`
 
@@ -75,25 +75,31 @@ properties visible.
                                               External LLM (sees only obfuscated text)
 ```
 
-### Component responsibilities (mandated layout)
-- **`/store`** — encrypted upload + retrieval; per-user key; PDF/DOCX/TXT text
-  extraction.
-- **`/detection`** — Presidio-based detector; returns typed spans + confidence;
-  new entity types via config only.
-- **`/obfuscation/strategies`** — `tokenization` + `pseudonymization` behind a
-  shared base class (pluggable, config-swappable, zero harness change to add).
-- **`/obfuscation/engine`** — orchestrates detection → per-type strategy
-  selection → output; writes the token map.
-- **`/vault`** — session-scoped, encrypted token↔original map; isolation +
-  purge-on-logout; <5ms lookup.
-- **`/pipeline`** — end-to-end ingest→obfuscate→LLM→restore; LLM context
-  injection; pre-send zero-PII guard.
-- **`/deobfuscation`** — restore tokens (incl. inflected/paraphrased forms);
-  graceful handling of partial/unknown tokens.
-- **`/audit`** — append-only compliance event log; token IDs only. Events:
-  `ENTITY_DETECTED` / `ENTITY_OBFUSCATED` / `TOKEN_INJECTED_TO_LLM_CONTEXT` /
-  `TOKEN_RESTORED` / `VAULT_DESTROYED` + `direction` (PRD §7.7).
-- **`/observability`** *(additive)* — demo/ops console (§6).
+### Component boundaries & interfaces (mandated layout)
+*Per-component **responsibilities + acceptance live in PRD §7** and are not
+repeated here. Below is the module map and the data each component hands off.*
+
+- **`/store`** — in: file (PDF/DOCX/TXT) + user key → out: decrypted plaintext.
+  (PRD §7.1)
+- **`/detection`** — in: text → out: `list[EntitySpan{type, category,
+  confidence, start, end}]`. (PRD §7.2)
+- **`/obfuscation/strategies`** — `ObfuscationStrategy` base class; concretes
+  `Tokenization`, `Pseudonymization`. New strategy = new subclass, zero harness
+  change. (PRD §7.3)
+- **`/obfuscation/engine`** — in: text + spans + session vault → out: obfuscated
+  text; picks strategy per entity type; mints/looks-up tokens via the vault.
+  (PRD §7.3)
+- **`/vault`** — interface: `obfuscate(value, entity) -> token` (lookup-or-mint),
+  `restore(token) -> value`, `destroy()`; per-session key; value→token +
+  token→value indices. (PRD §7.4)
+- **`/pipeline`** — orchestrates store→detect→obfuscate(context **and** query)
+  →LLM→deobfuscate; owns the pre-send 0-PII guard; async throughout. (PRD §7.5)
+- **`/deobfuscation`** — in: LLM text + vault → out: restored text (exact +
+  inflected/attached; tokenless left untouched). (PRD §7.6)
+- **`/audit`** — append-only sink; `log(event)` interface; token IDs only.
+  (PRD §7.7)
+- **`/observability`** *(additive)* — View A reads `/audit`; View B reads
+  in-process state. (PRD §7.9, §6 above)
 - **`/tests`** — unit + integration; the 5 mandated scenarios.
 
 ### Strategy-per-entity map (locked)
@@ -164,8 +170,10 @@ values to any sink. (Full spec: PRD §7.9.)
 ---
 
 ## 8. Open Architectural Decisions (see PRD §12)
-- Vault backend (SQLCipher vs encrypted-file vs in-memory+encrypted) + exact
-  per-session key derivation.
-- Co-reference handling depth (best-effort vs documented gap).
-- Anthropic key source (provided vs own).
-- Observability console tier (1 only vs 1+2).
+- Vault **storage backend** (SQLCipher vs encrypted-file vs in-memory+encrypted).
+  Per-session key *derivation* is decided (PRD §7.4); only the backend is open.
+- Anthropic key source (provided test key vs own).
+- Observability console tier (Tier 1 only vs 1+2).
+
+*(Resolved since v0.1: co-reference / restoration scope → PRD §7.6 MVP rule;
+per-session key derivation → PRD §7.4.)*
