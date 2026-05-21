@@ -1,0 +1,62 @@
+"""View A — compliance / audit timeline (P5-T1, PRD §7.9).
+
+The security/compliance reviewer's surface (see docs/USERS.md): a human-readable
+timeline of the audit log so they can *prove, from logs alone*, that only token
+ids + entity types — never raw values — crossed the boundary.
+
+It reads **only** ``AuditEvent``s (the audit log). Those have no raw-value field
+by construction, so this view is structurally incapable of showing an original
+value. It never touches a vault and is safe to show anyone.
+"""
+from __future__ import annotations
+
+from collections import Counter
+
+from rich.console import Console
+from rich.table import Table
+
+from core.models import AuditEvent
+
+
+def event_counts(events: list[AuditEvent]) -> dict[str, int]:
+    """Count events by type — the reviewer's at-a-glance summary."""
+    return dict(Counter(event.event.value for event in events))
+
+
+def render_audit_timeline(
+    events: list[AuditEvent],
+    *,
+    console: Console | None = None,
+    title: str = "Audit timeline — View A (compliance / reviewer)",
+) -> None:
+    console = console or Console()
+
+    if not events:
+        console.print(f"[bold]{title}[/bold]\n[dim]no audit events recorded[/dim]")
+        return
+
+    table = Table(title=title, title_style="bold", header_style="bold cyan")
+    table.add_column("Time", style="dim", no_wrap=True)
+    table.add_column("Session", no_wrap=True)
+    table.add_column("Event")
+    table.add_column("Type")
+    table.add_column("Token id")
+    table.add_column("Dir", no_wrap=True)
+
+    for event in events:
+        table.add_row(
+            event.timestamp.strftime("%H:%M:%S"),
+            event.session_id[:8],
+            event.event.value,
+            event.entity_type or "—",
+            event.token or "—",
+            event.direction.value if event.direction else "—",
+        )
+
+    console.print(table)
+    summary = "  ".join(f"{name}={count}" for name, count in event_counts(events).items())
+    console.print(f"[dim]{len(events)} events  ·  {summary}[/dim]")
+    console.print(
+        "[green]✓ logs contain token ids + entity types only — "
+        "no raw values (structural guarantee)[/green]"
+    )

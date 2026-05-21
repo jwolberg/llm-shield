@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — all required tickets complete; only optional Phase 5 remains.
-- Current phase: Phase 4 complete. Phase 5 (observability console) is optional/additive.
-- Current ticket: P5-T1 (View A audit timeline) — optional; build only if time/value warrants.
+- Overall status: In Progress — all required tickets complete; finishing optional Phase 5.
+- Current phase: Phase 5 (observability console) — additive.
+- Current ticket: P5-T2 (View B transformation inspector) — optional; then P5-T3 (Streamlit, optional).
 - Blockers: None
-- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Reproducible via `docker-compose up` and `pip install -e . && python demo.py`. ruff clean, 128 tests pass.
+- Done: **Phases 0–4 complete** (P0-T1..P4-T4). Phase 5: P5-T1 (View A — `rich` audit timeline for the reviewer; reads audit log only). ruff clean, 132 tests pass.
 
 ---
 
@@ -231,7 +231,7 @@
   - Depends on: P3-T3
   - Acceptance criteria: no raw values; demonstrates HIPAA-auditor story (PRD §7.9 View A, live-review Q5).
   - Commit: references P5-T1.
-  - Status: Todo
+  - Status: Complete
 - P5-T2 — View B: transformation inspector (`rich`)
   - Objective: in-process view — original → detected spans → exact obfuscated payload (+ "0 PII" assertion) → restored output; never persisted; not a vault backdoor.
   - Modules / files: `observability/inspector.py`.

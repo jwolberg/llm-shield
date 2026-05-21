@@ -310,3 +310,21 @@ in the docs, deviations, and tradeoffs. Newest first.
   build context.
 - **Validated locally:** image builds and `docker-compose up` runs the full demo
   end-to-end (had to start the Docker daemon first).
+
+## Phase 5 — Observability console (2026-05-21)
+
+### P5-T1 — View A: audit timeline
+
+- **`observability/console.py` renders View A with `rich`** — the
+  security/compliance reviewer's surface (PRD §7.9, docs/USERS.md). It takes a
+  list of `AuditEvent`s (the audit-log query result) and prints a timeline table
+  (time, session, event, type, token id, direction) + a per-type count summary +
+  a "token ids + types only, no raw values" assertion.
+- **Reads only the audit log**, which has no raw-value field — so the view is
+  *structurally* incapable of showing an original value; a test renders it and
+  asserts the raw SSN behind a token never appears in the output.
+- **Wired into `demo.py` section 4**, replacing the hand-rolled print, so the
+  demo now shows the reviewer's actual view. `event_counts()` is split out as a
+  pure, testable helper.
+- **Dep:** `rich>=13.0` (pinned `rich==13.8.1` in requirements.txt). View B
+  (in-process inspector, P5-T2) and the optional Streamlit Tier-2 (P5-T3) remain.

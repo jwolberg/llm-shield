@@ -25,6 +25,7 @@ from tests.fixtures import load_sample  # noqa: E402
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
+from observability.console import render_audit_timeline  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
@@ -89,16 +90,9 @@ async def main() -> None:
     print(f"User sees    : {answer.restored_answer}")
     print(f"Leftover tokens shown to user: {tokens_left}")
 
-    _section("4. AUDIT TRAIL (token ids + types only — no raw values)")
-    for event in await audit.query(session_id=session.session_id):
-        bits = [event.event.value]
-        if event.entity_type:
-            bits.append(f"type={event.entity_type}")
-        if event.token:
-            bits.append(f"token={event.token}")
-        if event.direction:
-            bits.append(f"dir={event.direction.value}")
-        print("  " + "  ".join(bits))
+    _section("4. AUDIT TRAIL — View A (what the compliance reviewer sees)")
+    events = await audit.query(session_id=session.session_id)
+    render_audit_timeline(events)
     audit_blob = " ".join(str(e) for e in await audit.query())
     leaked_in_audit = [v for v in sample.known_raw_values if v in audit_blob]
     print(f"\nRaw values present in audit log: {leaked_in_audit or 'NONE ✓'}")
