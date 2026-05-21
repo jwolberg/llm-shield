@@ -21,7 +21,7 @@ from pathlib import Path
 # secure-context-pipeline is the source root (not an installed package).
 sys.path.insert(0, str(Path(__file__).parent / "secure-context-pipeline"))
 
-from tests.fixtures import load_sample  # noqa: E402
+from tests.fixtures import load_sample, sample_pdf_path  # noqa: E402
 
 from audit.audit_log import AuditLog  # noqa: E402
 from audit.jsonl_sink import JsonlAuditLog  # noqa: E402
@@ -33,6 +33,7 @@ from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
 from settings import AppSettings  # noqa: E402
+from store.extract import extract_text  # noqa: E402
 from store.store import SecureDocumentStore  # noqa: E402
 
 USER_ID = "demo-user"
@@ -62,11 +63,16 @@ async def main() -> None:
         llm = MockLLMClient(_demo_responder)  # richer canned answer for the demo
 
     # When AUDIT_LOG_PATH is set, persist the audit to JSONL so the Tier-2
-    # Streamlit ops console (a separate process) can read the same store.
+    # Streamlit ops console (a separate process) can read the same store; a 0-PII
+    # run manifest is written alongside it (RUN_MANIFEST_PATH, else derived).
     audit_path = os.getenv("AUDIT_LOG_PATH")
     if audit_path:
         Path(audit_path).unlink(missing_ok=True)  # fresh store per run
     audit = JsonlAuditLog(audit_path) if audit_path else AuditLog()
+
+    manifest_path = os.getenv("RUN_MANIFEST_PATH")
+    if not manifest_path and audit_path:
+        manifest_path = str(Path(audit_path).with_name("run_manifest.json"))
 
     detector = PresidioDetector()
     pipeline = SecurePipeline(
@@ -75,23 +81,29 @@ async def main() -> None:
         detector=detector,
         llm=llm,
         audit=audit,
+        manifest_path=manifest_path,
     )
 
     sample = load_sample()
     print(f"LLM backend: {'offline mock' if using_mock else settings.llm_model}")
 
-    doc_id = await pipeline.upload(USER_ID, "clinic_legal_record.txt", sample.document.encode())
+    # Use the PDF fixture as the source — exercises the store's PDF extraction.
+    source_filename = "clinic_legal_record.pdf"
+    pdf_bytes = sample_pdf_path().read_bytes()
+    processed_text = extract_text(source_filename, pdf_bytes)  # what the pipeline sees
+
+    doc_id = await pipeline.upload(USER_ID, source_filename, pdf_bytes)
     session = await pipeline.login(USER_ID)
-    print(f"Uploaded doc_id={doc_id}; logged in session={session.session_id[:8]}…")
+    print(f"Uploaded {source_filename} as doc_id={doc_id}; session={session.session_id[:8]}…")
     print(f"User query (contains PII): {sample.query!r}")
 
-    answer = await pipeline.ask(session, doc_id, sample.query)
+    answer = await pipeline.ask(session, doc_id, sample.query, source_filename=source_filename)
 
     # View B — privileged, in-boundary: the full transformation for this request.
     _section("1. TRANSFORMATION — View B (privileged, in-boundary, never persisted)")
     render_transformation(
-        original=sample.document.strip(),
-        spans=detector.detect(sample.document),
+        original=processed_text.strip(),
+        spans=detector.detect(processed_text),
         obfuscated_payload=answer.obfuscated_prompt,
         obfuscated_response=answer.obfuscated_answer,
         restored=answer.restored_answer,

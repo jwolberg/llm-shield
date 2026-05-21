@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — Phases 0–5 complete; **Phase 6 (console expansion) planned, not started.**
 - Current phase: Phase 6 — Streamlit ops-console expansion (from `docs/spec.md`).
-- Current ticket: P6-T3 (demo writes manifest in-boundary + round-trip verdict) — next.
+- Current ticket: P6-T4 (Streamlit console expansion — six sections) — next.
 - Blockers: None
-- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture), P6-T2 (0-PII run manifest — model + builder + reader + fail-closed guard). ruff clean, 150 tests pass.
+- Done: **Phases 0–5 complete** (P0-T1..P5-T3). Phase 6: P6-T1 (PDF fixture), P6-T2 (0-PII run manifest), P6-T3 (SecurePipeline writes the manifest in-boundary + round-trip verdict; demo processes the PDF). ruff clean, 151 tests pass.
 
 ---
 
@@ -298,7 +298,7 @@
   - Acceptance criteria: demo writes a 0-PII manifest; round-trip verdict computed
     and recorded; View B CLI output unchanged (spec §Implementation Outline; PRD §7.9).
   - Commit: references P6-T3.
-  - Status: Todo
+  - Status: Complete
 - P6-T4 — Streamlit console expansion (six sections) + testable helpers
   - Objective: extend the console with the six sections, reading the manifest +
     audit JSONL; keep UI thin over pure, testable helpers (manifest load,

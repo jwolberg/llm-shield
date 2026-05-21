@@ -36,6 +36,29 @@ in the docs, deviations, and tradeoffs. Newest first.
   raw value appears in the redacted doc or payload; a test confirms a built/
   serialized manifest contains no raw values.
 
+### P6-T3 — Manifest written in-boundary
+
+- **`SecurePipeline.ask` builds + writes the manifest** when `manifest_path` is
+  set — the natural in-boundary spot (it holds the vault, original context,
+  transformations, obfuscated context, and de-obfuscator). The **round-trip
+  verdict** is computed there: `deobfuscate(obfuscated_context) == original`
+  (matches True for the fixture; redactions would make it lossy by design).
+- **The fail-closed guard is made real:** `ask` decrypts the vault's surrogates
+  (in-boundary) to pass the actual raw values as `forbidden_raw_values`, so
+  `build_manifest`'s guard verifies against the true secret set, not an empty list.
+- **`pipeline.py` now imports `observability.run_manifest`** — `run_manifest`
+  pulls in only `core.models` (no `rich`/`streamlit`), so the core pipeline stays
+  free of the observability UI deps.
+- **Demo processes the PDF fixture** end-to-end (exercises the store's PDF path);
+  View B uses the *extracted* text so highlights/spans match what was processed.
+  Manifest path derives from `AUDIT_LOG_PATH` (or explicit `RUN_MANIFEST_PATH`).
+  Verified: a demo run writes a manifest with `round_trip.matches=True` and zero
+  raw values on disk.
+- **Perf test de-flaked:** `test_obfuscate_2000_word_doc_under_2s` now warms the
+  detector before timing, so the one-time spaCy load isn't counted — it
+  occasionally pushed the cold first-call over 2.0s under full-suite load
+  (steady-state obfuscation is ~0.5s).
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project

@@ -11,6 +11,7 @@ wiring are Phase 3 (P3-T5). This module is the core flow those build on.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from audit import events
 from core.models import TOKEN_RE, Session
@@ -23,6 +24,13 @@ from core.protocols import (
 )
 from deobfuscation.deobfuscator import Deobfuscator
 from obfuscation.engine.engine import ObfuscationEngine, Transformation
+from observability.run_manifest import (
+    FlowStep,
+    RoundTrip,
+    SourceDoc,
+    build_manifest,
+    write_manifest,
+)
 from pipeline.presend_check import assert_no_raw_values
 from pipeline.session import SessionManager
 
@@ -106,6 +114,7 @@ class SecurePipeline:
         audit: AuditSinkProtocol,
         deobfuscator: Deobfuscator | None = None,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+        manifest_path: str | Path | None = None,
     ) -> None:
         self._store = store
         self._sessions = sessions
@@ -114,6 +123,7 @@ class SecurePipeline:
         self._audit = audit
         self._deobfuscator = deobfuscator or Deobfuscator()
         self._system_prompt = system_prompt
+        self._manifest_path = manifest_path  # write a 0-PII run manifest when set
 
     async def upload(self, user_id: str, filename: str, data: bytes) -> str:
         return await self._store.put(user_id, filename, data)
@@ -121,7 +131,9 @@ class SecurePipeline:
     async def login(self, user_id: str) -> Session:
         return await self._sessions.login(user_id)
 
-    async def ask(self, session: Session, doc_id: str, query: str) -> AnswerResult:
+    async def ask(
+        self, session: Session, doc_id: str, query: str, *, source_filename: str = "document"
+    ) -> AnswerResult:
         context = await self._store.get(session.user_id, doc_id)
         vault = await self._sessions.vault_for(session.session_id)
 
@@ -150,11 +162,67 @@ class SecurePipeline:
             if token in result.obfuscated_answer:
                 await self._audit.log(events.token_restored(sid, token))
 
+        if self._manifest_path is not None:
+            await self._write_manifest(session, context, result, source_filename, vault)
+
         return AnswerResult(
             obfuscated_prompt=result.outbound_prompt,
             obfuscated_answer=result.obfuscated_answer,
             restored_answer=restored,
         )
+
+    async def _write_manifest(
+        self,
+        session: Session,
+        context: str,
+        result: PipelineResult,
+        source_filename: str,
+        vault: VaultProtocol,
+    ) -> None:
+        """Build + write the 0-PII run manifest, in-boundary (P6-T3)."""
+        # Round-trip verdict: de-obfuscate the obfuscated document and compare to
+        # the original. Only the verdict + counts are persisted — never the raw
+        # original/restored text (that side-by-side stays in the in-process View B).
+        restored_document = await self._deobfuscator.restore(result.obfuscated_context, vault)
+        matches = restored_document == context
+
+        # Forbidden values = everything the vault can decrypt (in-boundary), so the
+        # manifest builder's fail-closed guard is meaningful, not a no-op.
+        forbidden = [
+            value
+            for surrogate in await vault.known_surrogates()
+            if (value := await vault.restore(surrogate)) is not None
+        ]
+        surrogates = [
+            (t.entity_type, t.category.value, t.surrogate) for t in result.transformations
+        ]
+        flow = [
+            FlowStep("detect + obfuscate", f"{len(result.transformations)} entities tagged", True),
+            FlowStep("pre-send guard", "0 PII in payload", True),
+            FlowStep("LLM call", "obfuscated context + query sent", True),
+            FlowStep("de-obfuscate", "tokens restored in response", True),
+            FlowStep("round-trip", "restored == original" if matches else "MISMATCH", matches),
+        ]
+        manifest = build_manifest(
+            session_id=session.session_id,
+            source=SourceDoc(
+                filename=source_filename,
+                kind=Path(source_filename).suffix or ".txt",
+                chars=len(context),
+                words=len(context.split()),
+            ),
+            redacted_document=result.obfuscated_context,
+            outbound_payload=result.outbound_prompt,
+            surrogates=surrogates,
+            round_trip=RoundTrip(
+                matches=matches,
+                entity_count=len({t.surrogate for t in result.transformations}),
+                mismatch_count=0 if matches else 1,
+            ),
+            flow=flow,
+            forbidden_raw_values=forbidden,
+        )
+        write_manifest(manifest, self._manifest_path)
 
     async def logout(self, session: Session) -> None:
         await self._audit.log(events.vault_destroyed(session.session_id))

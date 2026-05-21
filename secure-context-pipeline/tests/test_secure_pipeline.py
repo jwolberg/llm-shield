@@ -4,6 +4,7 @@ import pytest
 from audit.audit_log import AuditLog
 from core.models import TOKEN_RE, EventType
 from detection.detector import PresidioDetector
+from observability.run_manifest import read_manifest
 from pipeline.llm_client import MockLLMClient
 from pipeline.pipeline import SecurePipeline
 from pipeline.session import SessionError, SessionManager
@@ -63,3 +64,29 @@ async def test_logout_purges_vault_and_blocks_further_use(detector: PresidioDete
     assert len(await audit.query(event=EventType.VAULT_DESTROYED)) == 1
     with pytest.raises(SessionError):
         await pipeline.ask(session, doc_id, "Who is on file?")  # vault gone
+
+
+async def test_ask_writes_0pii_manifest_with_round_trip_verdict(
+    detector: PresidioDetector, tmp_path
+) -> None:
+    sample = load_sample()
+    manifest_path = tmp_path / "run_manifest.json"
+    pipeline = SecurePipeline(
+        store=SecureDocumentStore(),
+        sessions=SessionManager(),
+        detector=detector,
+        llm=MockLLMClient(_echo_first_token),
+        audit=AuditLog(),
+        manifest_path=manifest_path,
+    )
+    doc_id = await pipeline.upload("alice", "record.txt", sample.document.encode())
+    session = await pipeline.login("alice")
+    await pipeline.ask(session, doc_id, sample.query, source_filename="record.txt")
+
+    manifest = read_manifest(manifest_path)
+    assert manifest is not None
+    assert manifest.round_trip.matches is True and manifest.round_trip.mismatch_count == 0
+    assert manifest.tags and manifest.source.filename == "record.txt"
+    # The persisted manifest contains no raw value.
+    blob = manifest_path.read_text()
+    assert [v for v in sample.known_raw_values if v in blob] == []
