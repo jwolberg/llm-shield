@@ -283,3 +283,16 @@ in the docs, deviations, and tradeoffs. Newest first.
   measured the wrong thing and ran ~2.07s. Realistic density (~95 entities in
   ~2,050 words) runs ~0.5–1.2s. Full-pipeline budget (<15s) is for a real LLM
   call; the benchmark mocks the LLM so it measures our overhead only.
+
+### P4-T3 — README
+
+- **README at the repo root**, not the package dir, because `demo.py`,
+  `pyproject.toml`, and (next) `docker-compose.yml` live there — so the setup
+  guide (`pip install -e .` → `spacy download` → `python demo.py`) is coherent
+  for someone cloning the repo. Assembled from `docs/readme-draft.md`.
+- **Content reconciled to what was actually built** (not aspirational): threat
+  table marks implemented (✅) vs partial (⚠️); Known gaps lists the real
+  build-time discoveries (possessive token-reuse, undetected ADDRESS/free-text
+  legal-financial types, partial-pseudonym restore, mock KMS, NER recall).
+- The Docker path is documented here; the `docker-compose.yml` file itself lands
+  in P4-T4. `pip install -e .` verified (works with the `tests` package present).

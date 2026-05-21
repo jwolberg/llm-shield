@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress
 - Current phase: Phase 4 — Hardening, tests, README, reproducibility
-- Current ticket: P4-T3 (README — graded content) — next; then P4-T4 (docker-compose).
+- Current ticket: P4-T4 (docker-compose + reproducibility) — next; final required ticket before optional Phase 5.
 - Blockers: None
-- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios), P4-T2 (100-run zero-leakage harness + 4 perf benchmarks). ruff clean, 128 tests pass.
+- Done: Phase 0–3 complete (P0-T1..P3-T5). Phase 4: P4-T1 (5 mandated scenarios), P4-T2 (100-run zero-leakage + perf), P4-T3 (README — 5 required sections + setup guide, at repo root). ruff clean, 128 tests pass.
 
 ---
 
@@ -208,7 +208,7 @@
   - Depends on: P3-T5
   - Acceptance criteria: all 5 required README sections + working setup guide (challenge README Requirements + Submission).
   - Commit: references P4-T3.
-  - Status: Todo
+  - Status: Complete
 - P4-T4 — docker-compose + reproducibility
   - Objective: `docker-compose.yml` stands up the demo reproducibly; document `pip install + python demo.py` path; pin deps + spaCy model download.
   - Modules / files: `docker-compose.yml`, `Dockerfile`.

@@ -1,0 +1,192 @@
+# RAG-Shield — Secure Context Pipeline
+
+A **reversible de-identification gateway** that sits between a sensitive document
+store and an external LLM. It detects PII/PHI/legal/financial entities, obfuscates
+them (tokenization + pseudonymization) behind a **session-scoped, encrypted,
+reversible vault**, sends only obfuscated context **and** query to the model, then
+restores the answer for the user — auditing every transformation. **Raw values
+never cross the trust boundary in a reconstructable form.**
+
+> **Positioning.** This is a *compliance-aligned prototype* of the core technical
+> controls — secure AI **middleware**, not a RAG chatbot, and explicitly **not** a
+> fully HIPAA/SOC 2/ABA-compliant production system. Scope is an 8–10h take-home.
+
+```
+upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
+                                                                   ↓
+        user answer ← de-obfuscate ← (tokenized response) ────────┘
+                         (every step audited; vault purged on logout)
+```
+
+---
+
+## Quick start
+
+Requires **Python 3.10+**.
+
+```bash
+# 1. Install the package and its dependencies
+pip install -e .
+
+# 2. Download the spaCy model used by the detector
+python -m spacy download en_core_web_sm
+
+# 3. Run the end-to-end demo on the bundled fixture
+python demo.py
+```
+
+`python demo.py` runs the full round-trip — upload → login → query → restored
+answer → logout — on `secure-context-pipeline/tests/fixtures/clinic_legal_record.txt`
+and prints: the original document, the **provably 0-PII payload sent to the LLM**,
+the restored answer, the audit trail (token ids + types only), and the
+post-logout state.
+
+**No API key is required:** with no `OPENAI_API_KEY` set, the demo uses an offline
+mock LLM so it runs out of the box. To call a real model, copy `.env.example` to
+`.env` and set `OPENAI_API_KEY` (model id is config-driven via `LLM_MODEL`).
+
+### Docker (reproducible)
+
+```bash
+docker-compose up        # runs python demo.py in a pinned environment
+```
+
+### Tests
+
+```bash
+pip install -e ".[dev]"
+pytest                   # 128 tests; includes a 100-run zero-leakage harness
+```
+
+---
+
+## 1. Threat model — what attacks does the design resist?
+
+The central claim: *contractual zero-retention is not a control; the technical
+guarantee is that raw PII/PHI/privileged content never crosses the trust boundary
+in a reconstructable form.*
+
+| Attack | Resisted | How |
+|---|---|---|
+| **Provider data exposure** (LLM/intermediary reads raw PII) | ✅ | Only obfuscated context + query leave the boundary; tokens are meaningless without the vault |
+| **Network interception** of the outbound call | ✅ | No recognizable raw value in transit — a **fail-closed pre-send guard** blocks the request if any obfuscated value survives — over TLS |
+| **Vault compromise across sessions** | ✅ | Per-session encryption key; Session A's vault is cryptographically inaccessible to Session B |
+| **Cross-session linkage / frequency analysis** | ✅ | Tokens are random (CSPRNG) and non-deterministic across sessions; mappings are destroyed on logout |
+| **Log / audit leakage** | ✅ | The audit log is structurally incapable of holding a raw value (`AuditEvent` has no value field); it records token ids + entity types only |
+| **Re-identification of high-risk identifiers** | ✅ | SSN / MRN / ACCOUNT_NUMBER / CASE_ID / DIAGNOSIS are tokenized (opaque), never pseudonymized |
+| **Data at rest** in the document store | ✅ | AES-256-GCM with per-user envelope encryption via a (mock) KMS; retrievable only by the owning user |
+| **Detection gap** (an undetected entity passes through) | ⚠️ partial | Layered detectors + redact-on-low-confidence; **NER recall is the residual limit** (see Known gaps) |
+| **Within-session inference** on pseudonymized quasi-identifiers | ⚠️ partial | Documented; mitigations (generalization / k-anonymity) are next-day work |
+
+The fail-safe principle runs throughout: a low-confidence detection is **redacted
+entirely** rather than risk passing through, and an unresolved token in a response
+is scrubbed rather than shown to the user.
+
+---
+
+## 2. Entity detection approach and why
+
+**Microsoft Presidio** (spaCy NER + pattern recognizers + custom recognizers,
+with confidence scores), using the lightweight `en_core_web_sm` model.
+
+Why Presidio — and it is partly a *security* argument:
+
+- **Runs locally, inside the boundary.** Cloud detection (e.g. AWS Comprehend) or
+  LLM-based detection would **send the very PII we are protecting to a third
+  party** — self-defeating. Local NER keeps detection in-boundary.
+- **Hybrid accuracy.** Pattern/regex recognizers nail structured identifiers
+  (SSN, MRN, account/case ids); spaCy NER catches free-text `NAME`. Custom
+  recognizers cover the domain catalog. Confidence scores drive the
+  redact-on-low-confidence fail-safe.
+- **Extensibility for free.** Adding an entity type is a config/recognizer change
+  — **zero changes to the obfuscation engine or vault**.
+
+The detector reliably covers the full **required-minimum** catalog (NAME, SSN,
+DOB, EMAIL, PHONE, MRN, DIAGNOSIS, ACCOUNT_NUMBER, CASE_ID), plus MEDICATION,
+TAX_ID, INSURANCE_ID. **Tradeoff:** local NER is CPU-bound (a scaling
+consideration), and recall on novel/free-text formats is the known limit.
+
+---
+
+## 3. Tokenization vs. pseudonymization
+
+The detector emits an entity; a config-driven strategy map decides how to
+obfuscate it. Both strategies sit behind one base class and are swappable via
+config with no business-logic change.
+
+| Entity | Strategy | Reasoning | Tradeoff accepted |
+|---|---|---|---|
+| **`NAME`** | **Pseudonymize** → realistic fake name | The LLM needs a plausible referent to reason about people and relationships; a fake name preserves the grammatical and semantic role | Within-session inference risk on rare names (mitigated by cross-session non-determinism) |
+| **`SSN`** | **Tokenize** → `[PII_SSN_a3f2]` | A pure identifier with no semantic value to the model; a fake SSN adds zero reasoning benefit and only re-identification risk | The model cannot "see" the number — but it never needs to |
+| **`DIAGNOSIS`** | **Tokenize** | Pseudonymizing to a *different real* diagnosis would make the model reason about the **wrong condition** (clinically unsafe), and pseudonymized PHI is high re-id risk | Reduced clinical-reasoning fidelity — accepted for safety and correctness |
+
+**Principle:** *pseudonymize when the entity's realistic shape aids LLM reasoning
+and re-id risk is tolerable; tokenize when the value is a pure identifier or the
+re-id / correctness risk outweighs the reasoning benefit.* Tokens are
+deterministic within a session (same value → same token) and non-deterministic
+across sessions; pseudonyms preserve entity-type semantics (a fake name stays a
+plausible name).
+
+---
+
+## 4. Known gaps
+
+- **Detection recall.** Undetected entities are silent leaks; the audit proves we
+  obfuscated *detected* entities, not that we detected *everything*. Free-text
+  legal/financial types (`SETTLEMENT_TERMS`, `CASE_STRATEGY`, `LAB_RESULT`,
+  `TRANSACTION`) and `ADDRESS` are not detected in this prototype, and
+  `CLIENT_IDENTITY` overlaps `NAME`.
+- **Inflection / possessive at detection time.** `Margaret Chen's` in a query is a
+  different detected string than `Margaret Chen` in the document, so it mints a
+  separate surrogate and the LLM can't link them. No leak, and restore is still
+  correct; a fix needs entity-value normalization.
+- **Partial-pseudonym restoration.** If the model echoes only part of a pseudonym
+  (a first name), it isn't restored; very short surrogates could in theory collide
+  with unrelated substrings.
+- **Within-session inference** on pseudonymized quasi-identifiers is not mitigated
+  (no generalization / k-anonymity yet).
+- **Mock KMS.** KMS-compatible envelope design, but not a real HSM/KMS; no key
+  rotation.
+- **Audit completeness.** No tamper-evidence / outbound-payload digest yet.
+- **No authn/authz or HTTP API.** Sessions are modeled in code for the demo.
+- **Model id unverified.** The configured `gpt-5.4-nano` is config-driven (`.env`)
+  so a wrong id is a one-line fix; tests/CI never need a live key.
+
+---
+
+## 5. What I'd build next with an additional day
+
+- Real **KMS/HSM** integration + key rotation + short-TTL ephemeral vault store.
+- **Tamper-evident audit** (hash-chained / signed) + a logged outbound-payload
+  digest — closes the "prove zero-leakage to an auditor" gap.
+- **Recall evaluation harness** on a labeled PII/PHI dataset to *quantify* the
+  detection gap instead of hand-waving it.
+- **Entity-value normalization** (possessives, inflections, co-reference) so token
+  reuse survives grammatical variation.
+- **Quasi-identifier generalization / k-anonymity** to blunt within-session
+  inference on pseudonyms.
+- Detection as a **process-pool / worker service** for large documents (the
+  CPU-bound scaling story), and an HTTP API with real authentication.
+- A **read-only observability console** (audit timeline + transformation
+  inspector) that never decrypts a vault outside its session.
+
+---
+
+## Architecture
+
+Mandated package layout under `secure-context-pipeline/`:
+
+| Module | Responsibility |
+|---|---|
+| `store/` | Secure document store — text extraction (TXT/PDF/DOCX) + AES-256-GCM at rest via per-user KMS envelope |
+| `detection/` | Presidio detector + custom recognizers; config-driven entity catalog |
+| `obfuscation/` | Strategies (`tokenization`, `pseudonymization`) + engine (detect → strategy → vault → text, with redact fail-safe) |
+| `vault/` | Session-scoped, encrypted, reversible surrogate↔value vault |
+| `pipeline/` | LLM adapter, session lifecycle, pre-send 0-PII guard, and the `SecurePipeline` orchestrator |
+| `deobfuscation/` | Restores tokens + pseudonyms in the response; scrubs unknown tokens |
+| `audit/` | Append-only, queryable audit log (token ids + types only) |
+| `core/` | Shared domain models + structural protocols |
+
+**Tech stack:** Python 3.10+, `asyncio`, `cryptography` (AES-256-GCM / Fernet),
+Presidio + spaCy, OpenAI async SDK (provider behind an adapter), `faker`,
+`pytest` + `pytest-asyncio`.
