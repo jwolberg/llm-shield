@@ -93,6 +93,15 @@ class SessionVault:
                 leaks.append(surrogate)
         return leaks
 
+    async def known_surrogates(self) -> list[str]:
+        """The obfuscated forms minted this session (tokens + pseudonyms).
+
+        Lets the deobfuscator (P2-T3) find surrogates in an LLM response. These
+        are the *replacement* values, not raw values, so exposing them is safe.
+        Empty after ``destroy()``.
+        """
+        return list(self._ciphertext_by_surrogate.keys())
+
     async def destroy(self) -> None:
         self._fernet = None
         self._fingerprint_key = None

@@ -27,6 +27,9 @@ class VaultProtocol(Protocol):
     # Pre-send guard support: surrogates whose raw value appears in `text`
     # (token ids only, never raw values). Empty == nothing leaked.
     async def find_leaks(self, text: str) -> list[str]: ...
+    # De-obfuscation support: the obfuscated forms this vault knows (tokens +
+    # pseudonyms), so the deobfuscator can locate them in an LLM response.
+    async def known_surrogates(self) -> list[str]: ...
     async def destroy(self) -> None: ...
 
 

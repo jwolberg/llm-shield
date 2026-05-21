@@ -155,3 +155,21 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Possible false-positive blocks** on very short raw values (e.g. a 3-letter
   name that is also a substring elsewhere). Acceptable for a security gateway
   (fail-closed); noted as a known edge.
+
+### P2-T3 — De-obfuscation engine
+
+- **Restores tokens AND pseudonyms** by replacing every vault-known surrogate
+  with its raw value (added `SessionVault.known_surrogates` → also widened
+  `VaultProtocol`; conformance fake updated). Replacement is plain substring,
+  longest-surrogate-first, which also handles **attached/inflected** forms
+  (`[PII_NAME_x]'s` → `Jane Doe's`; pseudonym + possessive likewise).
+- **Unknown-token fail-safe:** after restoring known surrogates, any remaining
+  `TOKEN_RE` match (vault miss / LLM hallucination / destroyed vault) is scrubbed
+  to `[redacted]` so a raw token never reaches the user (challenge R6).
+- **Known limitations** (documented, prototype scope): a pseudonym the model only
+  partially echoes (just a first name) won't match; a very short surrogate could
+  collide with an unrelated substring. Production would use boundary-aware /
+  alignment-based restoration.
+- **Round-trip verified:** obfuscate→deobfuscate returns the original text
+  exactly (unit test), and the full pipeline round-trip (real detector → guard →
+  mock LLM → deobfuscate) restores pseudonyms with no token leaking to the user.
