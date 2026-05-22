@@ -99,12 +99,20 @@ def main() -> None:
     doc_id = st.selectbox("Choose a stored document", list(labels), format_func=lambda d: labels[d])
     query = st.text_input("Question", value="What is on file for this client?")
 
-    if st.button("Obfuscate & run"):
+    llm = _demo_llm()
+    llm_label = (
+        "offline mock (no OPENAI_API_KEY set)"
+        if isinstance(llm, MockLLMClient)
+        else f"{AppSettings.from_env().llm_model} (live)"
+    )
+    st.caption(f"LLM target: {llm_label}")
+
+    if st.button("Obfuscate → call LLM → restore"):
         pipeline = SecurePipeline(
             store=state.store,
             sessions=state.sessions,
             detector=detector,
-            llm=_demo_llm(),
+            llm=llm,
             audit=state.audit,
         )
         original = asyncio.run(state.store.get(USER_ID, doc_id))
@@ -122,29 +130,39 @@ def main() -> None:
                 "in the obfuscated payload (likely an entity the detector missed), so "
                 "**nothing was sent to the LLM**. Try a different document or report the gap."
             )
+        except Exception as exc:  # surface provider/model errors instead of crashing
+            state.result = None
+            st.error(
+                f"⚠️ LLM call failed — {type(exc).__name__}: {exc}. "
+                "Check OPENAI_API_KEY and LLM_MODEL, or unset the key to use the offline mock."
+            )
 
     if state.result is not None:
         filename, original, answer = state.result
         spans = detector.detect(original)
 
-        st.subheader(f"Transformation — {filename}")
-        st.caption("Original document (detected entities highlighted; privileged view):")
+        st.subheader(f"Round-trip — {filename}")
+
+        st.caption("**1. Original document** — detected entities highlighted (privileged view):")
         body = segments_to_html(highlighted_segments(original, _tags(spans)))
         st.markdown(
             f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
             unsafe_allow_html=True,
         )
 
-        leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
-        st.caption("Exact payload sent to the LLM:")
+        st.caption("**2. Obfuscated payload sent to the LLM** — provably 0-PII:")
         st.code(answer.obfuscated_prompt)
+        leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
         if leaks:
             st.error(f"✗ raw value(s) in payload: {leaks}")
         else:
             st.success("✓ 0 PII in payload — no detected raw value present")
 
-        st.caption("Restored answer (what the user sees):")
-        st.write(answer.restored_answer)
+        st.caption("**3. LLM response** — what the model returned, still tokenized:")
+        st.code(answer.obfuscated_answer)
+
+        st.caption("**4. Restored answer** — de-obfuscated, what the user sees:")
+        st.info(answer.restored_answer)
 
         st.subheader("Audit (this session)")
         st.dataframe(audit_display_rows(asyncio.run(state.audit.query())), use_container_width=True)

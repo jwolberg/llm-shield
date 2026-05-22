@@ -52,5 +52,11 @@ def test_lists_stored_doc_then_obfuscates_with_no_payload_leak() -> None:
     assert any("0 PII" in s.value for s in at.success)
     payload = " ".join(c.value for c in at.code)
     assert "574-22-1234" not in payload
+    # ...the full round-trip is shown: payload + tokenized LLM response (two code
+    # blocks), then a restored answer with no leftover tokens...
+    assert len(at.code) >= 2
+    restored = " ".join(i.value for i in at.info)
+    assert restored
+    assert "[PII_" not in restored and "[PHI_" not in restored  # tokens were restored
     # ...and the audit table rendered for this session.
     assert at.dataframe
