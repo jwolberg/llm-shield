@@ -12,11 +12,13 @@ Two complementary checks:
    realistic synthetic PII and would trip a detector, which is why this check is
    vault-backed rather than a detector re-run.
 
-2. ``assert_no_detected_entities`` — an *independent re-detection backstop*
-   (added per docs/review-findings.md): re-runs the detector on the outbound
-   payload and blocks any detected entity that is not an intentional surrogate.
-   This catches a *detected-but-unobfuscated* entity that check (1) cannot see
-   (because such a value was never minted into the vault).
+2. ``assert_detected_values_obfuscated`` — an *independent re-detection backstop*
+   (added per docs/review-findings.md): re-runs the detector on the **source**
+   and blocks if any detected raw value survives verbatim in the outbound
+   payload. This catches a *detected-but-unobfuscated* entity that check (1)
+   cannot see (because such a value was never minted into the vault), and it is
+   deterministic — it never consults the detector's (noisy) detections on the
+   transformed output, only whether a *source* value survived.
 
 **Known limitation (state it in review):** check (2) re-uses the same detector,
 so it shares the detector's blind spot — it cannot catch an entity the detector
@@ -25,6 +27,8 @@ the true fix is better recall plus an *independent* detection mechanism. These
 checks are defense in depth, not a completeness guarantee.
 """
 from __future__ import annotations
+
+import asyncio
 
 from core.protocols import DetectorProtocol, VaultProtocol
 
@@ -62,30 +66,31 @@ async def assert_no_raw_values(text: str, vault: VaultProtocol) -> None:
         raise PreSendCheckError(leaks)
 
 
-def _covered_by_surrogate(value: str, surrogates: list[str]) -> bool:
-    """A detected span is allowed only if it is (part of) an intentional surrogate.
-
-    Bidirectional containment so a partial detection of a multi-word pseudonym
-    (e.g. only the first name) and a detection spanning a surrogate are both
-    treated as covered.
-    """
-    return any(s and (value in s or s in value) for s in surrogates)
-
-
-async def assert_no_detected_entities(
-    text: str, detector: DetectorProtocol, known_surrogates: list[str]
+async def assert_detected_values_obfuscated(
+    source: str,
+    payload: str,
+    detector: DetectorProtocol,
+    visible_types: frozenset[str] = frozenset(),
 ) -> None:
-    """Independent fail-closed backstop: block if the detector finds an entity in
-    the outbound ``text`` that is not an intentional surrogate.
+    """Independent fail-closed backstop: re-detect entities on ``source`` and
+    block if any detected raw value survives verbatim in ``payload``.
 
-    Pseudonyms are deliberately realistic and re-detect as entities, so they are
-    allow-listed via ``known_surrogates``. See the module docstring for the
-    detector-recall limitation this does *not* overcome.
+    Computed without consulting the vault, so it catches a detected entity the
+    obfuscation step failed to remove — a different failure mode than
+    ``assert_no_raw_values``. Deterministic: the detector runs on the fixed
+    source, never on the (pseudonym-bearing, noisily re-detected) output. Entity
+    types in ``visible_types`` are intentionally kept and not flagged.
+
+    Shares the detector's blind spot: a value the detector never recognizes is
+    not caught here either, so "zero PII in transit" remains bounded by recall.
     """
-    leaked_types = [
-        span.entity_type
-        for span in detector.detect(text)
-        if not _covered_by_surrogate(span.value, known_surrogates)
-    ]
+    spans = await asyncio.to_thread(detector.detect, source)  # CPU-bound; off the loop
+    leaked_types = sorted(
+        {
+            span.entity_type
+            for span in spans
+            if span.entity_type not in visible_types and span.value and span.value in payload
+        }
+    )
     if leaked_types:
         raise PreSendDetectionError(leaked_types)

@@ -31,7 +31,7 @@ from observability.run_manifest import (
     build_manifest,
     write_manifest,
 )
-from pipeline.presend_check import assert_no_detected_entities, assert_no_raw_values
+from pipeline.presend_check import assert_detected_values_obfuscated, assert_no_raw_values
 from pipeline.session import SessionManager
 
 #: The LLM sees only tokens; instruct it to preserve them verbatim so the
@@ -79,12 +79,12 @@ class Pipeline:
         # Fail-closed: nothing leaves the boundary until both guards pass.
         # (1) vault-backed: no obfuscated raw value survives in the payload.
         await assert_no_raw_values(f"{self._system_prompt}\n{user_prompt}", self._vault)
-        # (2) independent backstop: the detector finds no unprotected entity in
-        # the obfuscated context+query (the system prompt is static, no user PII).
-        await assert_no_detected_entities(
+        # (2) independent backstop: nothing the detector finds in the raw
+        # context+query survives verbatim in the obfuscated payload.
+        await assert_detected_values_obfuscated(
+            f"{context}\n{query}",
             f"{obf_context.text}\n{obf_query.text}",
             self._detector,
-            await self._vault.known_surrogates(),
         )
 
         answer = await self._llm.complete(self._system_prompt, user_prompt)

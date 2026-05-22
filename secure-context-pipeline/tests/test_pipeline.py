@@ -10,7 +10,7 @@ from pipeline.pipeline import Pipeline
 from pipeline.presend_check import (
     PreSendCheckError,
     PreSendDetectionError,
-    assert_no_detected_entities,
+    assert_detected_values_obfuscated,
     assert_no_raw_values,
 )
 from vault.vault import SessionVault
@@ -67,22 +67,31 @@ async def test_guard_error_reports_tokens_not_raw_values() -> None:
 
 # --- re-detection backstop (unit) ------------------------------------------
 
-async def test_backstop_blocks_unprotected_detected_entity() -> None:
+async def test_backstop_blocks_when_detected_value_survives() -> None:
+    # Detected in the source AND still present verbatim in the payload -> block.
     detector = FakeDetector([("Jane Roe", "NAME", Category.PII, 0.9)])
     with pytest.raises(PreSendDetectionError):
-        await assert_no_detected_entities("Patient Jane Roe.", detector, [])
+        await assert_detected_values_obfuscated("Patient Jane Roe.", "Patient Jane Roe.", detector)
 
 
-async def test_backstop_allows_known_surrogate() -> None:
-    # A pseudonym re-detects as a NAME, but it is an intentional surrogate.
-    detector = FakeDetector([("Amanda Morgan", "NAME", Category.PII, 0.9)])
-    await assert_no_detected_entities("Patient Amanda Morgan.", detector, ["Amanda Morgan"])
+async def test_backstop_passes_when_detected_value_obfuscated() -> None:
+    # Detected in the source but absent from the payload (obfuscated) -> pass.
+    detector = FakeDetector([("Jane Roe", "NAME", Category.PII, 0.9)])
+    await assert_detected_values_obfuscated("Patient Jane Roe.", "Patient [PII_NAME_x].", detector)
+
+
+async def test_backstop_skips_visible_types() -> None:
+    detector = FakeDetector([("diabetes", "DIAGNOSIS", Category.PHI, 0.9)])
+    # A visible type kept verbatim must not be flagged.
+    await assert_detected_values_obfuscated(
+        "Has diabetes.", "Has diabetes.", detector, visible_types=frozenset({"DIAGNOSIS"})
+    )
 
 
 async def test_backstop_error_reports_types_not_values() -> None:
     detector = FakeDetector([("Jane Roe", "NAME", Category.PII, 0.9)])
     with pytest.raises(PreSendDetectionError) as exc:
-        await assert_no_detected_entities("Jane Roe", detector, [])
+        await assert_detected_values_obfuscated("Jane Roe", "Jane Roe", detector)
     assert exc.value.leaked_types == ["NAME"]
     assert "Jane Roe" not in str(exc.value)  # types only, never raw values
 
