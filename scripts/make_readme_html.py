@@ -29,7 +29,8 @@ _CSS = """
   pre { background: #f6f8fa; padding: 1rem; border-radius: 6px; overflow: auto; }
   pre code { background: none; padding: 0; }
   table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-  th, td { border: 1px solid #d0d7de; padding: .45rem .6rem; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #d0d7de; padding: .45rem .6rem;
+           text-align: left; vertical-align: top; }
   th { background: #f6f8fa; }
   blockquote { color: #57606a; border-left: .25em solid #d0d7de; padding: 0 1em; margin: 0; }
 </style>
