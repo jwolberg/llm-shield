@@ -40,6 +40,28 @@ from vault.vault import SessionVault  # noqa: E402
 
 USER_ID = "operator"
 
+# Domain-appropriate canned questions per persona (USERS.md). Keeps the demo
+# realistic and shows the model reasoning over obfuscated context; free-text
+# stays available via the "Other" option.
+PERSONA_QUESTIONS: dict[str, list[str]] = {
+    "Physician (PHI)": [
+        "What is the patient's current diagnosis and medications?",
+        "How old is the patient, and what's their MRN?",
+        "Summarize this patient's history in 2-3 sentences.",
+    ],
+    "Attorney (legal)": [
+        "Who is the client and what is the case number?",
+        "Summarize the settlement terms on record.",
+        "What's the current status of this matter?",
+    ],
+    "Financial advisor (FIN)": [
+        "Who is the account holder and what's the account number?",
+        "Summarize this client's account activity.",
+        "Any large or unusual transactions to review?",
+    ],
+}
+_OTHER_QUESTION = "Other (type your own)…"
+
 
 @st.cache_resource
 def _detector() -> PresidioDetector:
@@ -113,7 +135,13 @@ def main() -> None:
 
     labels = {doc.doc_id: doc.filename for doc in docs}
     doc_id = st.selectbox("Choose a stored document", list(labels), format_func=lambda d: labels[d])
-    query = st.text_input("Question", value="What is on file for this client?")
+    persona = st.selectbox("Persona", list(PERSONA_QUESTIONS))
+    chosen = st.selectbox("Question", PERSONA_QUESTIONS[persona] + [_OTHER_QUESTION])
+    query = (
+        st.text_input("Your question", value="What is on file for this client?")
+        if chosen == _OTHER_QUESTION
+        else chosen
+    )
 
     llm = _demo_llm()
     llm_label = (

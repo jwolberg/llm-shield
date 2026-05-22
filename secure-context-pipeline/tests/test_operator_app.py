@@ -45,6 +45,9 @@ def test_lists_stored_doc_then_obfuscates_with_no_payload_leak() -> None:
     at = _seeded_app().run()
     assert not at.exception
     assert "record.txt" in at.selectbox[0].options
+    # Persona selector + domain-question dropdown render (doc, persona, question).
+    assert len(at.selectbox) >= 3
+    assert any("Physician" in opt for opt in at.selectbox[1].options)
 
     at.button[0].click().run()
     assert not at.exception
