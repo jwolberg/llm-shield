@@ -37,6 +37,16 @@ class FakeDetector:
         return spans
 
 
+class _FixedPseudonyms:
+    """Deterministic pseudonym strategy so surrogate collisions are reproducible."""
+
+    def __init__(self, mapping: dict[str, str]) -> None:
+        self._mapping = mapping
+
+    def generate(self, value: str, entity_type: str, category: Category) -> str:
+        return self._mapping[value]
+
+
 def _engine(entities: list[tuple[str, str, Category, float]]) -> ObfuscationEngine:
     return ObfuscationEngine(FakeDetector(entities), SessionVault())
 
@@ -175,6 +185,24 @@ async def test_sweep_respects_word_boundaries() -> None:
         "Chen lives near Chenango Lake."
     )
     assert "Chenango" in result.text  # not corrupted by the sweep
+
+
+async def test_surrogate_value_collision_keeps_entities_distinct() -> None:
+    # Regression: entity A's surrogate equals entity B's raw value. The sweep
+    # must NOT re-replace the inserted surrogate (which collapsed two distinct
+    # people into one), and the full round-trip must reproduce the original.
+    from deobfuscation.deobfuscator import Deobfuscator
+
+    vault = SessionVault()
+    engine = ObfuscationEngine(
+        FakeDetector([("Bob", "NAME", Category.PII, 0.9), ("Carol", "NAME", Category.PII, 0.9)]),
+        vault,
+        strategies={Strategy.PSEUDONYMIZE: _FixedPseudonyms({"Bob": "Carol", "Carol": "Dave"})},
+    )
+    result = await engine.obfuscate("Bob met Carol.")
+    assert result.text == "Carol met Dave."  # inserted "Carol" not re-swept to "Dave"
+    restored = await Deobfuscator().restore(result.text, vault)
+    assert restored == "Bob met Carol."  # both entities restored distinctly
 
 
 async def test_text_without_entities_unchanged() -> None:

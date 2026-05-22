@@ -81,6 +81,26 @@ async def test_destroyed_vault_scrubs_all_tokens() -> None:
     assert TOKEN_RE.search(out) is None
 
 
+async def test_restore_is_single_pass_no_cascade() -> None:
+    # Regression: one surrogate restores to a raw value that equals ANOTHER
+    # surrogate. A cascading loop of str.replace would restore it twice and leak
+    # the second raw value into the output.
+    vault = SessionVault()
+    await vault.obfuscate("Bob", lambda: "Amanda Morgan")  # "Amanda Morgan" -> "Bob"
+    await vault.obfuscate("SECRET_SSN", lambda: "Bob")  # "Bob" -> "SECRET_SSN"
+    out = await Deobfuscator().restore("Contact Amanda Morgan today.", vault)
+    assert out == "Contact Bob today."
+    assert "SECRET_SSN" not in out
+
+
+async def test_restore_respects_word_boundaries() -> None:
+    # Regression: a short pseudonym must not be rewritten inside an unrelated word.
+    vault = SessionVault()
+    await vault.obfuscate("Real Person", lambda: "Sam")  # surrogate "Sam" -> "Real Person"
+    out = await Deobfuscator().restore("The Samsung belongs to Sam.", vault)
+    assert out == "The Samsung belongs to Real Person."
+
+
 async def test_full_obfuscate_deobfuscate_roundtrip() -> None:
     vault = SessionVault()
     engine = ObfuscationEngine(

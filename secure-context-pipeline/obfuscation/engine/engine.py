@@ -100,22 +100,31 @@ class ObfuscationEngine:
         # Visible types are left in place (kept as facts), so they are not
         # substituted, transformed, or audited as obfuscations.
         spans = [s for s in spans if s.entity_type not in self._visible_types]
-        parts: list[str] = []
+        # First pass: mint a surrogate per span and build the value->surrogate map
+        # for the consistency sweep.
         transformations: list[Transformation] = []
         swept: dict[str, str] = {}  # raw value -> replacement, for the consistency sweep
-        cursor = 0
+        replacements: list[tuple[int, int, str]] = []  # (start, end, surrogate)
         for span in spans:
-            parts.append(text[cursor : span.start])
             surrogate, strategy = await self._replacement(span)
-            parts.append(surrogate)
             transformations.append(
                 Transformation(span.entity_type, span.category, strategy, surrogate)
             )
+            replacements.append((span.start, span.end, surrogate))
             if strategy is not Strategy.REDACT:
                 swept[span.value] = surrogate  # reversible surrogate to reuse
-            cursor = span.end
-        parts.append(text[cursor:])
-        return ObfuscationResult(self._sweep("".join(parts), swept), tuple(transformations))
+        # Second pass: assemble, applying the consistency sweep ONLY to the
+        # original gap text between spans — never to an inserted surrogate, which
+        # could equal another entity's raw value and be wrongly re-replaced
+        # (collapsing two distinct entities into one).
+        out: list[str] = []
+        cursor = 0
+        for start, end, surrogate in replacements:
+            out.append(self._sweep(text[cursor:start], swept))
+            out.append(surrogate)
+            cursor = end
+        out.append(self._sweep(text[cursor:], swept))
+        return ObfuscationResult("".join(out), tuple(transformations))
 
     @staticmethod
     def _sweep(text: str, replacements: dict[str, str]) -> str:
