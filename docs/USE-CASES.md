@@ -147,3 +147,41 @@ a `GENERALIZE` strategy and a policy layer would plug in. Items 3 and 5 are the
 most security-significant (privileged content + minimizing what's sent at all);
 items 1 and 4 are the biggest "usefulness" wins. See also README "Known gaps" and
 PRD §7.3 (strategy map).
+
+---
+
+## Recommended handling (roadmap)
+
+Not all six belong in an 8–10h prototype. Triage:
+
+**Build now (high value, low risk).**
+- **#4 typed redaction fallback — DONE.** `[REDACTED]` → `[REDACTED_<CATEGORY>]`
+  (e.g. `[REDACTED_PHI]`), so a low-confidence redaction keeps its role instead of
+  becoming a useless blank. (`obfuscation/engine/engine.py:redaction_marker`.)
+- **#1 `GENERALIZE` strategy — NEXT (spec first).** The big "usefulness" lever:
+  `DOB → age band`, `amount → range`, `address → region`. Spec must decide
+  *one-way* (lossy, nothing to restore) vs. *hybrid token + descriptor*
+  (restorable, richer, slightly more quasi-identifying). Plugs into the strategy
+  base class + map.
+
+**Decide, then config (policy call, near-zero code).**
+- **#2 identifying-vs-meaningful toggle — DONE (mechanism).** `VISIBLE_ENTITY_TYPES`
+  (default empty = conservative) lets a deployment keep clinical/financial *facts*
+  visible (e.g. `DIAGNOSIS`/`MEDICATION`/`LAB_RESULT`) while identity stays hidden.
+  The *default policy* (treat a bare diagnosis as PHI, or as non-identifying
+  context?) is a **compliance-owner decision**, intentionally left conservative.
+
+**Minimal-now-or-defer (most security-significant, larger).**
+- **#3 privileged-content policy.** A minimal version — detect privileged-section
+  markers ("ATTORNEY WORK PRODUCT", "CASE STRATEGY") and **block the external
+  call** for those sections — is worth building if the legal use case is a priority
+  demo. Full routing (local model / approval / abstraction) is production.
+
+**Roadmap / production (don't build for the prototype).**
+- **#5 compute-locally, expose-derived-facts** — partly possible today (a caller
+  can pre-compute and inject derived facts); a real framework is next-day.
+- **#6 task-aware obfuscation** — a "task profile" config layer over the strategy
+  map; defer.
+
+**Sequence:** #4 (done) → #2 toggle (done) → **#1 GENERALIZE (spec → build)** →
+#3 minimal block (if legal is a priority) → #5/#6 roadmap.

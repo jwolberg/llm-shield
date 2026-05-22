@@ -8,7 +8,7 @@ import pytest
 
 from core.models import Category, EntitySpan, Strategy
 from detection.detector import PresidioDetector
-from obfuscation.engine.engine import REDACTION_MARKER, ObfuscationEngine
+from obfuscation.engine.engine import ObfuscationEngine, redaction_marker
 from vault.vault import SessionVault
 
 
@@ -76,15 +76,35 @@ async def test_same_value_same_surrogate_in_session() -> None:
     assert words[0] == words[1].replace(" again.", "")
 
 
-async def test_low_confidence_is_redacted_and_not_vaulted() -> None:
+async def test_low_confidence_is_redacted_with_typed_marker_and_not_vaulted() -> None:
     vault = SessionVault()
     engine = ObfuscationEngine(
         FakeDetector([("Bob Jones", "NAME", Category.PII, 0.2)]), vault
     )
     result = await engine.obfuscate("Bob Jones")
-    assert result.text == REDACTION_MARKER
+    assert result.text == redaction_marker(Category.PII) == "[REDACTED_PII]"  # #4 typed
     assert result.transformations[0].strategy is Strategy.REDACT
-    assert await vault.restore(REDACTION_MARKER) is None  # never stored
+    assert await vault.restore(result.text) is None  # never stored
+
+
+async def test_visible_types_are_left_in_place() -> None:
+    # #2: a "visible" entity type is kept as a fact (not obfuscated), while other
+    # entities in the same text are still obfuscated.
+    text = "Patient has diabetes; SSN 574-22-1234."
+    engine = ObfuscationEngine(
+        FakeDetector(
+            [
+                ("diabetes", "DIAGNOSIS", Category.PHI, 0.9),
+                ("574-22-1234", "SSN", Category.PII, 0.9),
+            ]
+        ),
+        SessionVault(),
+        visible_types=frozenset({"DIAGNOSIS"}),
+    )
+    result = await engine.obfuscate(text)
+    assert "diabetes" in result.text  # kept visible (the clinical fact)
+    assert "574-22-1234" not in result.text  # identity still obfuscated
+    assert all(t.entity_type != "DIAGNOSIS" for t in result.transformations)  # not transformed
 
 
 async def test_offline_roundtrip_restore() -> None:

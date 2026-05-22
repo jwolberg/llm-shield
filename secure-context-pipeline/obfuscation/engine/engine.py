@@ -21,13 +21,20 @@ from dataclasses import dataclass
 from core.models import Category, EntitySpan, Strategy
 from core.protocols import DetectorProtocol, VaultProtocol
 from detection.config import CATALOG_BY_NAME
-from obfuscation.config import strategy_for
+from obfuscation.config import VISIBLE_ENTITY_TYPES, strategy_for
 from obfuscation.strategies.base import ObfuscationStrategy
 from obfuscation.strategies.pseudonymization import Pseudonymization
 from obfuscation.strategies.tokenization import Tokenization
 
-#: Opaque, value-free, non-reversible replacement for low-confidence detections.
-REDACTION_MARKER = "[REDACTED]"
+
+def redaction_marker(category: Category) -> str:
+    """Typed, value-free, non-reversible marker for a low-confidence detection.
+
+    Carries the *category* (never the raw value), so the LLM and the user keep
+    some context — better than a bare blank (docs/USE-CASES.md #4). Not a vault
+    token; never restored.
+    """
+    return f"[REDACTED_{category.value}]"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +61,7 @@ class ObfuscationEngine:
         *,
         strategies: dict[Strategy, ObfuscationStrategy] | None = None,
         default_threshold: float = 0.5,
+        visible_types: frozenset[str] | None = None,
     ) -> None:
         self._detector = detector
         self._vault = vault
@@ -62,6 +70,8 @@ class ObfuscationEngine:
             Strategy.PSEUDONYMIZE: Pseudonymization(),
         }
         self._default_threshold = default_threshold
+        # Entity types left visible (not obfuscated) — "hide identity, keep facts".
+        self._visible_types = VISIBLE_ENTITY_TYPES if visible_types is None else visible_types
 
     def _threshold_for(self, entity_type: str) -> float:
         definition = CATALOG_BY_NAME.get(entity_type)
@@ -84,6 +94,9 @@ class ObfuscationEngine:
 
     async def obfuscate(self, text: str) -> ObfuscationResult:
         spans = self._select_non_overlapping(self._detector.detect(text))
+        # Visible types are left in place (kept as facts), so they are not
+        # substituted, transformed, or audited as obfuscations.
+        spans = [s for s in spans if s.entity_type not in self._visible_types]
         parts: list[str] = []
         transformations: list[Transformation] = []
         cursor = 0
@@ -100,7 +113,8 @@ class ObfuscationEngine:
 
     async def _replacement(self, span: EntitySpan) -> tuple[str, Strategy]:
         if span.confidence < self._threshold_for(span.entity_type):
-            return REDACTION_MARKER, Strategy.REDACT  # fail-safe: not vaulted
+            # Fail-safe: typed marker (keeps category context), not vaulted.
+            return redaction_marker(span.category), Strategy.REDACT
         kind = strategy_for(span.entity_type)
         strategy = self._strategies[kind]
         surrogate = await self._vault.obfuscate(

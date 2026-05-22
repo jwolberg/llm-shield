@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: **All tickets complete** (Phases 0–7).
-- Current phase: — (build complete)
-- Current ticket: — (none; all 30 tickets done)
+- Overall status: In Progress — Phases 0–7 complete; **Phase 8 (semantic obfuscation) in progress.**
+- Current phase: Phase 8 — Semantic obfuscation (USE-CASES.md open issues).
+- Current ticket: P8-T3 (GENERALIZE strategy) — spec'd in docs/spec.md, then build.
 - Blockers: None
-- Done: **Phases 0–7 complete** (P0-T1..P7-T3). Phase 7 added an interactive privileged operator console (upload→encrypted store→dropdown→obfuscate, challenge R1), separate from the shareable audit console. ruff clean, 158 tests pass.
+- Done: **Phases 0–7 complete** (P0-T1..P7-T3). Phase 8: P8-T1 (typed redaction fallback), P8-T2 (visible-types toggle). ruff clean, 161 tests pass.
 
 ---
 
@@ -367,6 +367,45 @@
   - Commit: references P7-T3.
   - Status: Complete
 
+### Phase 8 — Semantic obfuscation (from `docs/USE-CASES.md` open issues — additive)
+**Goal**
+- Move from "redact identifiers" toward "hide identity, preserve meaning": keep
+  context useful to the LLM (PRD §1, USE-CASES.md). Triage of the 6 open issues
+  in USE-CASES.md "Recommended handling".
+
+**Exit Criteria**
+- Low-confidence redactions keep category context; clinical/financial *facts* can
+  be kept visible by config; identity-bearing attributes can be generalized
+  (age/range/region) rather than only tokenized. No regression; ruff + suite green.
+
+**Tickets**
+- P8-T1 — Typed redaction fallback (issue #4)
+  - Objective: replace bare `[REDACTED]` with `[REDACTED_<CATEGORY>]` so a
+    low-confidence redaction keeps its role.
+  - Modules / files: `obfuscation/engine/engine.py`, `tests/test_engine.py`.
+  - Depends on: P1-T4.
+  - Acceptance criteria: marker carries category, never the raw value; not vaulted (USE-CASES.md #4).
+  - Commit: references P8-T1.
+  - Status: Complete
+- P8-T2 — Visible-types toggle (issue #2)
+  - Objective: `VISIBLE_ENTITY_TYPES` config (default empty) lets a deployment keep
+    facts (DIAGNOSIS/MEDICATION/LAB_RESULT) visible while identity stays obfuscated.
+  - Modules / files: `obfuscation/config.py`, `obfuscation/engine/engine.py`, `tests/test_engine.py`.
+  - Depends on: P1-T4.
+  - Acceptance criteria: default unchanged (everything obfuscated); a configured
+    visible type is left in place, not transformed/audited (USE-CASES.md #2).
+  - Commit: references P8-T2.
+  - Status: Complete
+- P8-T3 — `GENERALIZE` strategy (issue #1)
+  - Objective: a third strategy (DOB→age band, amount→range, address→region) behind
+    the strategy base class; map appropriate types to it.
+  - Modules / files: `obfuscation/strategies/generalization.py`, `obfuscation/config.py`, `core/models.py` (Strategy enum), tests; **see `docs/spec.md`**.
+  - Depends on: P1-T3, P1-T4.
+  - Acceptance criteria: per `docs/spec.md` (incl. the one-way vs. hybrid-reversibility decision); PRD §7.3.
+  - Commit: references P8-T3.
+  - Status: Todo
+- Deferred (USE-CASES.md): #3 privileged-content policy (minimal block possible later), #5 compute-locally pattern, #6 task-aware obfuscation.
+
 ---
 
 ## Dependency Order
@@ -400,14 +439,16 @@
 28. P7-T1
 29. P7-T2
 30. P7-T3
+31. P8-T1
+32. P8-T2
+33. P8-T3
 
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **None — all 30 tickets (Phases 0–7) are complete.** Run paths: `docker-compose up`
-  (demo + shareable console), `pip install -e . && python demo.py` (CLI demo), and
-  `streamlit run secure-context-pipeline/observability/operator_app.py` (interactive
-  operator console).
+- **P8-T3 — `GENERALIZE` strategy** (P8-T1/T2 done). Spec in `docs/spec.md`, then
+  build. Other run paths complete: `docker-compose up`, `python demo.py`, and the
+  operator console (`streamlit run …/operator_app.py`).
 - Next work would be the documented next-day items — out of current scope.
 
 ## Deferred / Out of Scope

@@ -127,6 +127,24 @@ in the docs, deviations, and tradeoffs. Newest first.
   env vars (it's self-contained and in-memory). README updated; the shareable
   console's light image is unchanged. Headless start verified.
 
+## Phase 8 — Semantic obfuscation (2026-05-21)
+
+### P8-T1 / P8-T2 — typed redaction + visible-types toggle
+
+- **#4 typed redaction:** `redaction_marker(category)` → `[REDACTED_PHI]` instead
+  of a bare `[REDACTED]`, so a low-confidence redaction keeps category context for
+  the LLM/user. Still value-free, never vaulted, and not a `TOKEN_RE` token (so the
+  deobfuscator leaves it as-is). Removed the old `REDACTION_MARKER` constant.
+- **#2 visible-types toggle:** `obfuscation/config.VISIBLE_ENTITY_TYPES` (default
+  **empty** — conservative, all tests unchanged). The engine skips substituting/
+  transforming/auditing those types, leaving the *fact* in place. The default
+  policy (is a bare diagnosis identifying PHI, or context?) is intentionally a
+  compliance-owner decision, not hard-coded — flipping `DIAGNOSIS`/`MEDICATION`/
+  `LAB_RESULT` to visible is one config edit.
+- **Decision rationale & roadmap** for all 6 open issues recorded in
+  `docs/USE-CASES.md` "Recommended handling"; #1 (`GENERALIZE`) goes through
+  `/spec` next (P8-T3); #3/#5/#6 deferred.
+
 ### Detection-recall improvement (triggered by a real lab-report upload)
 
 - A user-uploaded lab report leaked several **in-scope** entities. Diagnosis (ran

@@ -38,6 +38,20 @@ STRATEGY_BY_ENTITY: dict[str, Strategy] = {
 # than risk leaking a realistic pseudonym (PRD §8).
 DEFAULT_STRATEGY: Strategy = Strategy.TOKENIZE
 
+# Entity types intentionally left VISIBLE — not obfuscated. The principle is
+# "hide identity, keep facts": a bare clinical/financial fact (e.g. a diagnosis)
+# is the meaning the LLM needs and isn't uniquely identifying on its own, whereas
+# names/SSNs/MRNs are. Default is **empty** (obfuscate everything — conservative,
+# matches HIPAA's treatment of diagnoses as PHI); a deployment's compliance owner
+# may add e.g. {"DIAGNOSIS", "MEDICATION", "LAB_RESULT"}. See docs/USE-CASES.md #2.
+# Note: pseudonymizing a diagnosis is unsafe (it would change the condition), so
+# the real choice per fact-type is tokenize (hide) vs. visible (keep).
+VISIBLE_ENTITY_TYPES: frozenset[str] = frozenset()
+
 
 def strategy_for(entity_type: str) -> Strategy:
     return STRATEGY_BY_ENTITY.get(entity_type, DEFAULT_STRATEGY)
+
+
+def is_visible(entity_type: str) -> bool:
+    return entity_type in VISIBLE_ENTITY_TYPES
