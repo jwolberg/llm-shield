@@ -134,6 +134,20 @@ async def test_pipeline_returns_llm_answer() -> None:
     assert result.obfuscated_answer == "the answer"
 
 
+async def test_backstop_runs_per_segment_not_concatenation() -> None:
+    # spaCy-style context sensitivity: "Report" reads as a NAME only in the
+    # combined context+query, not in the query alone. The engine obfuscates per
+    # segment, so the backstop must too — else it false-positive blocks a clean
+    # send. (Detecting the concatenation would flag "Report" and raise.)
+    context = "Patient on file."
+    query = "Report on the patient."
+    detector = FakeDetector(
+        [("Report", "NAME", Category.PII, 0.9)], only_in={f"{context}\n{query}"}
+    )
+    result = await _pipeline(detector, SessionVault(), MockLLMClient()).answer(context, query)
+    assert "Report on the patient." in result.outbound_prompt  # passed through, no block
+
+
 async def test_guard_blocks_when_query_value_not_obfuscated() -> None:
     # Detector finds the name in the context but misses it in the query, so the
     # raw value would reach the LLM -> fail-closed guard must block the send.

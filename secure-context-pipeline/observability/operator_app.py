@@ -96,17 +96,19 @@ def _demo_llm():
 
 
 async def _surviving_values(original: str, query: str, detector) -> list[tuple[str, str]]:
-    """Privileged diagnostic for a pre-send block: which detected raw values
-    survive obfuscation. Reproduces obfuscation with a fresh vault (a surviving
-    value is one the engine didn't replace — independent of which surrogates are
-    minted), then reports detected spans whose value still appears in the payload.
+    """Privileged diagnostic for a pre-send block: which detected identifier
+    values survive obfuscation. Reproduces obfuscation with a fresh vault and
+    detects PER SEGMENT (matching the gate), excluding visible clinical facts
+    (which are kept by policy), so it reports only genuine leak causes.
     """
     engine = ObfuscationEngine(detector, SessionVault())
-    obf_context = await engine.obfuscate(original)
-    obf_query = await engine.obfuscate(query)
-    payload = f"{obf_context.text}\n{obf_query.text}"
-    spans = detector.detect(f"{original}\n{query}")
-    return sorted({(s.entity_type, s.value) for s in spans if s.value and s.value in payload})
+    survivors: set[tuple[str, str]] = set()
+    for source in (original, query):
+        obf = await engine.obfuscate(source)
+        for s in detector.detect(source):
+            if s.entity_type not in VISIBLE_ENTITY_TYPES and s.value and s.value in obf.text:
+                survivors.add((s.entity_type, s.value))
+    return sorted(survivors)
 
 
 def main() -> None:
