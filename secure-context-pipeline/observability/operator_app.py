@@ -219,9 +219,9 @@ def main() -> None:
         st.code(answer.obfuscated_prompt)
         leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
         if leaks:
-            st.error(f"✗ raw value(s) in payload: {leaks}")
+            st.error(f"✗ identifier(s) present in payload: {leaks}")
         else:
-            st.success("✓ 0 PII in payload — no detected raw value present")
+            st.success("✓ 0 identifier PII in payload (clinical facts visible by policy)")
 
         st.caption("**3. LLM response** — what the model returned, still tokenized:")
         st.code(answer.obfuscated_answer)

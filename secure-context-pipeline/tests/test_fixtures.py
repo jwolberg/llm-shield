@@ -38,6 +38,15 @@ async def test_obfuscation_removes_all_identifiers(detector: PresidioDetector) -
     assert leaked == [], f"identifiers survived obfuscation: {leaked}"
 
 
+async def test_clinical_facts_visible_by_default(detector: PresidioDetector) -> None:
+    # Phase 9: de-identified clinical facts (not HIPAA identifiers) stay visible
+    # for LLM reasoning, while identity is still removed.
+    sample = load_sample()
+    result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
+    assert "diabetes" in result.text and "metformin" in result.text  # facts kept
+    assert "Margaret Chen" not in result.text  # identity still obfuscated
+
+
 def test_pdf_fixture_extracts_and_covers_required_minimum(detector: PresidioDetector) -> None:
     text = extract_text("clinic_legal_record.pdf", sample_pdf_path().read_bytes())
     sample = load_sample()

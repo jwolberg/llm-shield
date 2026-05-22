@@ -39,14 +39,24 @@ STRATEGY_BY_ENTITY: dict[str, Strategy] = {
 DEFAULT_STRATEGY: Strategy = Strategy.TOKENIZE
 
 # Entity types intentionally left VISIBLE — not obfuscated. The principle is
-# "hide identity, keep facts": a bare clinical/financial fact (e.g. a diagnosis)
-# is the meaning the LLM needs and isn't uniquely identifying on its own, whereas
-# names/SSNs/MRNs are. Default is **empty** (obfuscate everything — conservative,
-# matches HIPAA's treatment of diagnoses as PHI); a deployment's compliance owner
-# may add e.g. {"DIAGNOSIS", "MEDICATION", "LAB_RESULT"}. See docs/USE-CASES.md #2.
-# Note: pseudonymizing a diagnosis is unsafe (it would change the condition), so
-# the real choice per fact-type is tokenize (hide) vs. visible (keep).
-VISIBLE_ENTITY_TYPES: frozenset[str] = frozenset()
+# "hide identity, keep facts": clinical facts (diagnosis, medication, lab result)
+# are the meaning the LLM needs and are NOT among HIPAA's 18 Safe Harbor
+# identifiers (45 CFR §164.514(b)). Once identity is removed they are
+# de-identified, so tokenizing them only destroys reasoning value for ~zero
+# re-identification gain. The default therefore keeps clinical facts visible
+# while every identifier (NAME/DOB/MRN/SSN/ADDRESS/EMAIL/PHONE/account/case ids)
+# stays obfuscated — realizing "useful for reasoning, useless for re-identification"
+# (Phase 9; docs/USE-CASES.md #2). Identifiers embedded in clinical narrative are
+# still detected and obfuscated; only the clinical *term* is left in place.
+#
+# Caveats a deployment's compliance owner may act on (this set is config):
+#   - rare condition + age/region can still re-identify (Safe Harbor "no actual
+#     knowledge") — tokenize ultra-rare diagnoses if so;
+#   - 42 CFR Part 2 (substance use) and HIV / behavioral-health carry heightened
+#     protection — a cautious deployment may keep those tokenized.
+# Pseudonymizing a clinical fact is never appropriate (it would assert a *wrong*
+# condition); the per-type choice is tokenize (hide) vs. visible (keep).
+VISIBLE_ENTITY_TYPES: frozenset[str] = frozenset({"DIAGNOSIS", "MEDICATION", "LAB_RESULT"})
 
 
 def strategy_for(entity_type: str) -> Strategy:

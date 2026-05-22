@@ -41,7 +41,7 @@ def test_inspector_marks_privileged_and_shows_journey() -> None:
 
 
 def test_inspector_asserts_zero_pii_on_clean_payload() -> None:
-    assert "0 PII in payload" in _render(CLEAN_PAYLOAD)
+    assert "0 identifier PII in payload" in _render(CLEAN_PAYLOAD)
 
 
 def test_inspector_flags_leak_when_raw_value_in_payload() -> None:
