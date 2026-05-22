@@ -28,6 +28,7 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.8",
     "fpdf2>=2.7",  # regenerate the PDF fixture: scripts/make_fixture_pdf.py
+    "markdown>=3.4",  # regenerate README.html: scripts/make_readme_html.py
 ]
 # Optional Tier-2 Streamlit ops console (View A). Not needed for the core demo.
 observability = [

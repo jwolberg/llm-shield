@@ -64,6 +64,7 @@ docs/live-review-prep.md
 
 # --- Generated artifacts (regenerate from source) ---
 docs/PRD.html
+README.html
 
 # --- Runtime artifacts (audit store + Phase 6 run manifest) ---
 audit.jsonl
