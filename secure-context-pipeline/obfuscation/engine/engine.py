@@ -23,6 +23,7 @@ from core.protocols import DetectorProtocol, VaultProtocol
 from detection.config import CATALOG_BY_NAME
 from obfuscation.config import VISIBLE_ENTITY_TYPES, strategy_for
 from obfuscation.strategies.base import ObfuscationStrategy
+from obfuscation.strategies.generalization import Generalization
 from obfuscation.strategies.pseudonymization import Pseudonymization
 from obfuscation.strategies.tokenization import Tokenization
 
@@ -68,6 +69,7 @@ class ObfuscationEngine:
         self._strategies = strategies or {
             Strategy.TOKENIZE: Tokenization(),
             Strategy.PSEUDONYMIZE: Pseudonymization(),
+            Strategy.GENERALIZE: Generalization(),
         }
         self._default_threshold = default_threshold
         # Entity types left visible (not obfuscated) — "hide identity, keep facts".
@@ -116,6 +118,18 @@ class ObfuscationEngine:
             # Fail-safe: typed marker (keeps category context), not vaulted.
             return redaction_marker(span.category), Strategy.REDACT
         kind = strategy_for(span.entity_type)
+        if kind is Strategy.GENERALIZE:
+            # Reversible token (vaulted) + a generalized descriptor (LLM context).
+            token = await self._vault.obfuscate(
+                span.value,
+                lambda: self._strategies[Strategy.TOKENIZE].generate(
+                    span.value, span.entity_type, span.category
+                ),
+            )
+            descriptor = self._strategies[Strategy.GENERALIZE].generate(
+                span.value, span.entity_type, span.category
+            )
+            return f"{descriptor} {token}", Strategy.GENERALIZE
         strategy = self._strategies[kind]
         surrogate = await self._vault.obfuscate(
             span.value,

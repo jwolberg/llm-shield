@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — Phases 0–7 complete; **Phase 8 (semantic obfuscation) in progress.**
-- Current phase: Phase 8 — Semantic obfuscation (USE-CASES.md open issues).
-- Current ticket: P8-T3 (GENERALIZE strategy) — spec'd in docs/spec.md, then build.
+- Overall status: **All tickets complete** (Phases 0–8); #3/#5/#6 deferred by decision.
+- Current phase: — (build complete)
+- Current ticket: — (none)
 - Blockers: None
-- Done: **Phases 0–7 complete** (P0-T1..P7-T3). Phase 8: P8-T1 (typed redaction fallback), P8-T2 (visible-types toggle). ruff clean, 161 tests pass.
+- Done: **Phases 0–8 complete** (P0-T1..P8-T3). Phase 8: P8-T1 (typed redaction), P8-T2 (visible-types toggle), P8-T3 (reversible GENERALIZE — DOB→age, ADDRESS→region + reversible token; round-trip verdict redefined). ruff clean, 168 tests pass.
 
 ---
 
@@ -403,7 +403,7 @@
   - Depends on: P1-T3, P1-T4.
   - Acceptance criteria: per `docs/spec.md` (incl. the one-way vs. hybrid-reversibility decision); PRD §7.3.
   - Commit: references P8-T3.
-  - Status: Todo
+  - Status: Complete
 - Deferred (USE-CASES.md): #3 privileged-content policy (minimal block possible later), #5 compute-locally pattern, #6 task-aware obfuscation.
 
 ---

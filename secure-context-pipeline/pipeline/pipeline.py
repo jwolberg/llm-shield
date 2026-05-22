@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from audit import events
-from core.models import TOKEN_RE, Session
+from core.models import TOKEN_RE, Session, Strategy
 from core.protocols import (
     AuditSinkProtocol,
     DetectorProtocol,
@@ -150,14 +150,19 @@ class SecurePipeline:
         # injection/restoration events are token-specific.
         sid = session.session_id
         for transform in result.transformations:
-            token = transform.surrogate if TOKEN_RE.fullmatch(transform.surrogate) else None
+            match = TOKEN_RE.search(transform.surrogate)  # GENERALIZE embeds a token
+            token = match.group(0) if match else None
             await self._audit.log(events.entity_detected(sid, transform.entity_type))
             await self._audit.log(events.entity_obfuscated(sid, transform.entity_type, token))
             if token is not None:
                 await self._audit.log(events.token_injected_to_llm(sid, token))
 
         restored = await self._deobfuscator.restore(result.obfuscated_answer, vault)
-        tokens = {t.surrogate for t in result.transformations if TOKEN_RE.fullmatch(t.surrogate)}
+        tokens = {
+            m.group(0)
+            for t in result.transformations
+            if (m := TOKEN_RE.search(t.surrogate))
+        }
         for token in tokens:
             if token in result.obfuscated_answer:
                 await self._audit.log(events.token_restored(sid, token))
@@ -179,12 +184,24 @@ class SecurePipeline:
         source_filename: str,
         vault: VaultProtocol,
     ) -> None:
-        """Build + write the 0-PII run manifest, in-boundary (P6-T3)."""
-        # Round-trip verdict: de-obfuscate the obfuscated document and compare to
-        # the original. Only the verdict + counts are persisted — never the raw
-        # original/restored text (that side-by-side stays in the in-process View B).
-        restored_document = await self._deobfuscator.restore(result.obfuscated_context, vault)
-        matches = restored_document == context
+        """Build + write the 0-PII run manifest, in-boundary (P6-T3 / P8-T3)."""
+        # Round-trip verdict = reversibility: every non-redacted entity must restore
+        # to its value via its surrogate (or, for a GENERALIZE span, the token
+        # embedded in "descriptor token"). Generalized spans are reversible; REDACT
+        # spans are intentionally not. Only the verdict + counts are persisted —
+        # never the raw text (that side-by-side stays in the in-process View B).
+        reversible = restored_ok = generalized = 0
+        for transform in result.transformations:
+            if transform.strategy is Strategy.REDACT:
+                continue
+            if transform.strategy is Strategy.GENERALIZE:
+                generalized += 1
+            match = TOKEN_RE.search(transform.surrogate)
+            key = match.group(0) if match else transform.surrogate
+            reversible += 1
+            if await vault.restore(key) is not None:
+                restored_ok += 1
+        matches = restored_ok == reversible
 
         # Forbidden values = everything the vault can decrypt (in-boundary), so the
         # manifest builder's fail-closed guard is meaningful, not a no-op.
@@ -201,7 +218,12 @@ class SecurePipeline:
             FlowStep("pre-send guard", "0 PII in payload", True),
             FlowStep("LLM call", "obfuscated context + query sent", True),
             FlowStep("de-obfuscate", "tokens restored in response", True),
-            FlowStep("round-trip", "restored == original" if matches else "MISMATCH", matches),
+            FlowStep(
+                "round-trip",
+                f"{restored_ok}/{reversible} reversible entities restore"
+                + (f" ({generalized} generalized)" if generalized else ""),
+                matches,
+            ),
         ]
         manifest = build_manifest(
             session_id=session.session_id,
@@ -216,8 +238,9 @@ class SecurePipeline:
             surrogates=surrogates,
             round_trip=RoundTrip(
                 matches=matches,
-                entity_count=len({t.surrogate for t in result.transformations}),
-                mismatch_count=0 if matches else 1,
+                entity_count=reversible,
+                mismatch_count=reversible - restored_ok,
+                generalized_count=generalized,
             ),
             flow=flow,
             forbidden_raw_values=forbidden,

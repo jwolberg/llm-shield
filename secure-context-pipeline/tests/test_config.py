@@ -16,8 +16,9 @@ def test_every_catalog_entity_has_explicit_strategy() -> None:
 
 
 def test_strategy_values_are_valid() -> None:
+    valid = {Strategy.TOKENIZE, Strategy.PSEUDONYMIZE, Strategy.GENERALIZE}
     for entity in ENTITY_CATALOG:
-        assert strategy_for(entity.name) in (Strategy.TOKENIZE, Strategy.PSEUDONYMIZE)
+        assert strategy_for(entity.name) in valid
 
 
 def test_diagnosis_is_tokenized() -> None:

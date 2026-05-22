@@ -59,9 +59,10 @@ class FlowStep:
 
 @dataclass(frozen=True, slots=True)
 class RoundTrip:
-    matches: bool
+    matches: bool  # every reversible entity restores to its value
     entity_count: int
     mismatch_count: int
+    generalized_count: int = 0  # entities replaced by descriptor + reversible token
 
 
 @dataclass(frozen=True, slots=True)

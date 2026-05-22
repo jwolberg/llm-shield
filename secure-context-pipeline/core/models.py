@@ -26,6 +26,7 @@ class Strategy(str, Enum):
 
     TOKENIZE = "TOKENIZE"
     PSEUDONYMIZE = "PSEUDONYMIZE"
+    GENERALIZE = "GENERALIZE"
     REDACT = "REDACT"
 
 

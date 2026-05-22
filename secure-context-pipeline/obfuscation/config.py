@@ -12,8 +12,8 @@ from core.models import Strategy
 STRATEGY_BY_ENTITY: dict[str, Strategy] = {
     # PII
     "NAME": Strategy.PSEUDONYMIZE,
-    "DOB": Strategy.PSEUDONYMIZE,
-    "ADDRESS": Strategy.PSEUDONYMIZE,
+    "DOB": Strategy.GENERALIZE,  # -> "a 46-year-old" + reversible token (USE-CASES.md #1)
+    "ADDRESS": Strategy.GENERALIZE,  # -> "a residential address in <state>" + token
     "EMAIL": Strategy.PSEUDONYMIZE,
     "PHONE": Strategy.PSEUDONYMIZE,
     "SSN": Strategy.TOKENIZE,

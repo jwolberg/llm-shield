@@ -45,9 +45,10 @@
     `"an individual"` (never echo the raw date).
   - `ADDRESS` → `"a residential address in {region}"` where region is a US state
     name/abbreviation found in the value; else `"a residential address"`.
-- **Engine support**: `GENERALIZE` is a **non-vaulted, one-way** path (like
-  `REDACT`) — the engine computes the descriptor and does **not** call
-  `vault.obfuscate` (no token, no restore entry).
+- **Engine support**: for a `GENERALIZE` entity the engine mints a **reversible
+  token** via the vault (tokenize mint) AND computes the descriptor, returning
+  `"{descriptor} {token}"` as the replacement. The token is vaulted (reversible);
+  the descriptor is not.
 - **Strategy map** (`obfuscation/config.py`): `DOB → GENERALIZE`,
   `ADDRESS → GENERALIZE`.
 - **Round-trip verdict update** (the ripple, see below).
@@ -63,22 +64,24 @@
 
 ## Constraints
 
-### Decision — reversibility (resolved): **Option A, one-way.**
-A generalized descriptor (`"a 46-year-old"`) is **lossy** (can't reconstruct the
-DOB) and **not unique** (many people are 46), so it cannot be a vault key. MVP:
-the descriptor is **not vaulted and not restored** — it stands in the user-facing
-answer as-is (the user reads "a 46-year-old", which is correct and sufficient).
-Option B (emit a restorable token *and* a descriptor) is recorded as a follow-up.
+### Decision — reversibility (resolved): **Option B — descriptor + reversible token.**
+The pipeline must stay reversible (challenge: references restored before the user
+sees them). So a generalized attribute is replaced by a **generalized descriptor
+plus a vault-backed token**: `DOB 03/14/1979 → "a 46-year-old [PII_DOB_a3f2]"`.
+The **token** carries reversibility (it's vaulted value↔token, restored by the
+existing de-obfuscator); the **descriptor** is added LLM context and is not
+vaulted. Every generalized value remains recoverable via its token.
 
-### Consequence — round-trip is intentionally lossy for generalized types.
-`deobfuscate(obfuscate(doc))` will **no longer equal** the original wherever a
-value was generalized (DOB/ADDRESS), **by design**. This affects:
-- the offline round-trip checks (some assert byte-exact equality), and
-- the P6 run-manifest **round-trip verdict** (`SecurePipeline._write_manifest`
-  computes `restored_document == context`).
-The verdict must be redefined: **"all *reversible* (tokenized/pseudonymized)
-entities restored exactly"** — generalized spans are expected not to restore.
-`RoundTrip` gains a `generalized_count`; `matches` ignores generalized spans.
+### Consequence — round-trip verdict moves off byte-exact (by design).
+On restore, the token → the exact value, but the descriptor text remains
+("a 46-year-old 03/14/1979"), so `deobfuscate(obfuscate(doc))` is **not
+byte-identical** to the original where a value was generalized. That's fine —
+every entity is still reversible. The P6 run-manifest verdict
+(`SecurePipeline._write_manifest`, currently `restored_document == context`) is
+**redefined to the truer reversibility check**: *every non-redacted entity's
+surrogate (or its embedded token, for generalized spans) restores to a value*.
+`RoundTrip` gains `generalized_count`; `matches` = all reversible entities
+restore. (`REDACT` spans are intentionally excluded — they're not reversible.)
 
 ### Other constraints
 - **0-PII output is a hard strategy invariant:** `Generalization.generate` must
@@ -106,11 +109,12 @@ entities restored exactly"** — generalized spans are expected not to restore.
 - [ ] `DOB` and `ADDRESS` map to `GENERALIZE`; obfuscating them yields a
       generalized descriptor (`"a N-year-old"`, `"a residential address in X"`).
 - [ ] The descriptor contains **no part of the raw value** (unit test).
-- [ ] Generalized spans are **not vaulted** and **not restored**; de-obfuscation
-      leaves them as-is.
-- [ ] Round-trip verdict redefined: reversible entities restore exactly;
-      `RoundTrip.generalized_count` reports generalized spans; `matches` ignores
-      them. The fixture demo still shows `matches=True`.
+- [ ] A generalized span emits `"{descriptor} {token}"`; the **token is vaulted
+      and restores** to the exact value (de-obfuscator unchanged); the descriptor
+      remains as added context.
+- [ ] Round-trip verdict redefined: every non-redacted entity's surrogate (or
+      embedded token) restores; `RoundTrip.generalized_count` reports generalized
+      spans; the fixture demo still shows `matches=True`.
 - [ ] Zero-leakage harness + fixture tests still pass (generalization removes the
       raw DOB/address, so they don't leak).
 - [ ] ruff clean; full suite green.

@@ -145,6 +145,25 @@ in the docs, deviations, and tradeoffs. Newest first.
   `docs/USE-CASES.md` "Recommended handling"; #1 (`GENERALIZE`) goes through
   `/spec` next (P8-T3); #3/#5/#6 deferred.
 
+### P8-T3 — reversible GENERALIZE strategy (issue #1, Option B1)
+
+- **User requirement: the pipeline must stay reversible.** So generalization is
+  **descriptor + reversible token** (Option B1, not one-way): a `GENERALIZE`
+  entity becomes `"{descriptor} {token}"`, e.g. `DOB 03/14/1979 →
+  "a 47-year-old [PII_DOB_5a63]"`. The **token** is vaulted (restores to the exact
+  value via the existing de-obfuscator); the **descriptor** is added LLM context.
+  `DOB → age`, `ADDRESS → region` (state). 0-PII: a unit test asserts the
+  descriptor never contains any part of the raw value.
+- **Engine** special-cases `GENERALIZE`: mints a reversible token (tokenize mint)
+  *and* a descriptor (`Generalization.generate` returns the descriptor only).
+- **Round-trip verdict redefined** (the agreed consequence): byte-exact no longer
+  holds (the descriptor remains after restore), so the manifest verdict is now the
+  truer **reversibility** check — *every non-redacted entity's surrogate (or the
+  token embedded in a generalized surrogate) restores to a value*. `RoundTrip`
+  gains `generalized_count`. Audit/round-trip use `TOKEN_RE.search` (not
+  `fullmatch`) to find the embedded token. Demo verdict stays `matches=True`
+  (`generalized_count=1`).
+
 ### Detection-recall improvement (triggered by a real lab-report upload)
 
 - A user-uploaded lab report leaked several **in-scope** entities. Diagnosis (ran

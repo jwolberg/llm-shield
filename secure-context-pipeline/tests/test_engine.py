@@ -87,6 +87,21 @@ async def test_low_confidence_is_redacted_with_typed_marker_and_not_vaulted() ->
     assert await vault.restore(result.text) is None  # never stored
 
 
+async def test_generalize_emits_descriptor_plus_reversible_token() -> None:
+    # #1/B1: DOB -> "a N-year-old [PII_DOB_xx]" — context for the LLM, and the
+    # embedded token restores to the exact value (reversible).
+    from core.models import TOKEN_RE
+
+    vault = SessionVault()
+    engine = ObfuscationEngine(FakeDetector([("03/14/1979", "DOB", Category.PII, 0.9)]), vault)
+    result = await engine.obfuscate("DOB 03/14/1979.")
+    assert "year-old" in result.text  # generalized descriptor present
+    assert "03/14/1979" not in result.text  # raw value hidden (0-PII)
+    assert result.transformations[0].strategy is Strategy.GENERALIZE
+    token = TOKEN_RE.search(result.text).group(0)
+    assert await vault.restore(token) == "03/14/1979"  # reversible
+
+
 async def test_visible_types_are_left_in_place() -> None:
     # #2: a "visible" entity type is kept as a fact (not obfuscated), while other
     # entities in the same text are still obfuscated.
