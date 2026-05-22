@@ -60,6 +60,7 @@ docs/live-review-prep.md
 
 # --- Other-tool config (not part of the deliverable) ---
 .codex/
+.compound-engineering/*.local.yaml
 
 # --- Generated artifacts (regenerate from source) ---
 docs/PRD.html
