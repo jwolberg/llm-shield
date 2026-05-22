@@ -64,6 +64,10 @@ NO_MANIFEST_MSG = (
     "secure-context-pipeline/observability/streamlit_app.py`)."
 )
 
+# Audit table height: ~20 visible rows (+ header) at Streamlit's ~35px row height.
+_AUDIT_ROWS_VISIBLE = 20
+_AUDIT_TABLE_HEIGHT = (_AUDIT_ROWS_VISIBLE + 1) * 35 + 3
+
 TAB_LABELS = (
     "1 · Architecture",
     "2 · Source",
@@ -116,7 +120,12 @@ def main() -> None:
             columns = st.columns(len(counts) or 1)
             for column, (name, count) in zip(columns, counts.items(), strict=False):
                 column.metric(name, count)
-            st.dataframe(audit_display_rows(events), use_container_width=True)
+            # Show ~20 rows tall; remaining events scroll (none are hidden).
+            st.dataframe(
+                audit_display_rows(events),
+                use_container_width=True,
+                height=_AUDIT_TABLE_HEIGHT,
+            )
         else:
             st.info("No audit events found.")
 
