@@ -76,6 +76,35 @@ def test_spans_sorted_by_position(detector: PresidioDetector) -> None:
     assert [s.start for s in spans] == sorted(s.start for s in spans)
 
 
+def test_settlement_amount_detected_in_legal_context(detector: PresidioDetector) -> None:
+    spans = detector.detect("The settlement was $4.2 million, paid in full.")
+    assert "SETTLEMENT_TERMS" in {s.entity_type for s in spans}
+
+
+def test_transaction_amount_detected_in_financial_context(detector: PresidioDetector) -> None:
+    spans = detector.detect("A wire transfer of $50,000 cleared the account.")
+    assert "TRANSACTION" in {s.entity_type for s in spans}
+
+
+def test_lab_result_detected_by_unit_and_named_test(detector: PresidioDetector) -> None:
+    found = {s.entity_type for s in detector.detect("Lab panel: glucose 180 mg/dL; A1C 7.2%.")}
+    assert "LAB_RESULT" in found, f"got {found}"
+
+
+def test_expanded_diagnosis_and_medication_terms_detected(detector: PresidioDetector) -> None:
+    found = {
+        s.entity_type
+        for s in detector.detect("Diagnosed with pneumonia; medication includes gabapentin.")
+    }
+    assert {"DIAGNOSIS", "MEDICATION"} <= found, f"got {found}"
+
+
+def test_bare_number_is_not_a_lab_result(detector: PresidioDetector) -> None:
+    # Precision: an arbitrary number must not be tagged LAB_RESULT.
+    spans = detector.detect("The room number is 180 on the second floor.")
+    assert "LAB_RESULT" not in {s.entity_type for s in spans}
+
+
 def test_out_of_catalog_detections_are_ignored(detector: PresidioDetector) -> None:
     # A bare URL is detectable by Presidio but is not in our catalog -> dropped.
     found = {s.entity_type for s in detector.detect("See https://example.com today.")}

@@ -8,10 +8,13 @@ so we add small ``PatternRecognizer``s here. Each custom recognizer's
 needed for them; built-in Presidio labels are mapped in ``detector.py``.
 
 Scope (prototype): structured identifiers use regex + context words; DIAGNOSIS
-and MEDICATION use a small deny-list of common terms. This reliably covers the
-required-minimum types (challenge R2). Free-text legal/financial entities
-(SETTLEMENT_TERMS, CASE_STRATEGY, LAB_RESULT, TRANSACTION) are documented gaps —
-see docs/implementation-notes.md.
+and MEDICATION use a deny-list of common terms. Monetary entities
+(SETTLEMENT_TERMS, TRANSACTION) and clinical values (LAB_RESULT) are detected by
+amount/unit patterns gated on legal/financial/clinical context. Remaining
+free-text gaps — CASE_STRATEGY and non-monetary SETTLEMENT_TERMS (e.g. "dismiss
+all claims") — have no deterministic pattern and are documented in
+docs/implementation-notes.md. Recall is a security control: an entity not
+detected here is not obfuscated downstream (see docs/review-findings.md).
 """
 from __future__ import annotations
 
@@ -53,6 +56,18 @@ _ADDRESS = (
 # case-sensitively (capitalized words both sides) so it doesn't fire on prose
 # like "illness, likely".
 _NAME_LASTFIRST = r"\b[A-Z][A-Za-z'’.-]+,[ \t]+[A-Z][A-Za-z'’.-]+(?:[ \t]+[A-Z][A-Za-z'’.-]+)?\b"
+# Monetary amounts: "$4,200,000", "$4.2M", "$50,000.00", "$500". Used for both
+# SETTLEMENT_TERMS (legal) and TRANSACTION (fin), routed by context words.
+_MONEY = r"\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?\s?(?:[Mm]illion|[Bb]illion|thousand|[KkMmBb])?\b"
+# Clinical lab values. Unambiguous units (mg/dL, mmol/L, ...) on their own; named
+# tests (A1C, WBC, glucose, ...) plus a number for the unitless/percent cases.
+_LAB_UNIT = (
+    r"\b\d{1,4}(?:\.\d+)?\s?(?:mg/dL|mg/dl|mmol/L|g/dL|U/L|mEq/L|ng/mL|IU/L|cells/(?:mcL|uL))\b"
+)
+_LAB_NAMED = (
+    r"\b(?:A1C|HbA1c|WBC|RBC|LDL|HDL|glucose|cholesterol|triglycerides|creatinine|"
+    r"hemoglobin|hematocrit|platelets?)\b\s*(?:of|:|=)?\s*\d{1,4}(?:\.\d+)?\s?%?"
+)
 
 # Built-in Presidio labels we ask the analyzer to return (others are ignored).
 BUILTIN_ENTITIES: tuple[str, ...] = tuple(BUILTIN_LABEL_MAP)
@@ -120,6 +135,29 @@ def build_custom_recognizers() -> list[PatternRecognizer]:
             [Pattern("policy", r"\b[A-Z]{2,4}\d{6,12}\b", 0.5)],
             ["policy", "insurance", "member", "subscriber"],
         ),
+        # Settlement amounts (LEGAL): a monetary amount in a settlement/legal
+        # context. Non-monetary terms ("dismiss all claims") remain a free-text gap.
+        _recognizer(
+            "SETTLEMENT_TERMS",
+            [Pattern("settlement_money", _MONEY, 0.5)],
+            ["settlement", "settle", "damages", "award", "compensation", "payout", "judgment"],
+        ),
+        # Transaction amounts (FIN): a monetary amount in a financial context.
+        _recognizer(
+            "TRANSACTION",
+            [Pattern("transaction_money", _MONEY, 0.5)],
+            ["transaction", "deposit", "withdrawal", "transfer", "payment", "wire", "balance"],
+        ),
+        # Clinical lab results (PHI): a value with a clinical unit, or a named
+        # test plus a value (high precision — won't fire on arbitrary numbers).
+        _recognizer(
+            "LAB_RESULT",
+            [
+                Pattern("lab_unit", _LAB_UNIT, 0.6),
+                Pattern("lab_named", _LAB_NAMED, 0.6),
+            ],
+            ["lab", "result", "level", "panel", "value", "reference range"],
+        ),
         # Common diagnoses (deny-list). Prototype scope; not exhaustive.
         PatternRecognizer(
             supported_entity="DIAGNOSIS",
@@ -127,6 +165,9 @@ def build_custom_recognizers() -> list[PatternRecognizer]:
                 "diabetes", "hypertension", "asthma", "depression", "anxiety",
                 "cancer", "leukemia", "lymphoma", "HIV", "hepatitis",
                 "schizophrenia", "epilepsy", "COPD", "arthritis",
+                "pneumonia", "influenza", "migraine", "obesity", "anemia",
+                "stroke", "tuberculosis", "psoriasis", "lupus", "fibromyalgia",
+                "osteoporosis", "GERD", "PTSD", "ADHD", "bipolar disorder",
             ],
             context=["diagnosed", "diagnosis", "condition", "presents with"],
         ),
@@ -137,6 +178,9 @@ def build_custom_recognizers() -> list[PatternRecognizer]:
                 "metformin", "lisinopril", "atorvastatin", "amoxicillin",
                 "ibuprofen", "insulin", "prednisone", "albuterol",
                 "omeprazole", "sertraline", "warfarin",
+                "atenolol", "metoprolol", "amlodipine", "gabapentin", "losartan",
+                "levothyroxine", "simvastatin", "tramadol", "fluoxetine",
+                "citalopram", "naproxen", "hydrochlorothiazide", "oxycodone",
             ],
             context=["prescribed", "medication", "dose", "mg", "taking"],
         ),

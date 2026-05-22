@@ -602,3 +602,36 @@ conformance, security, and correctness reviewers). Full findings in
 - **Left open (Low, out of this pass):** GENERALIZE descriptor dangling after
   restore; case-sensitive guard match; pseudonym/source collision check; dead
   `is_visible()`.
+
+## Detector-recall work (2026-05-22)
+
+Follow-up to the post-build review's Critical finding (recall bounds the
+guarantee). Closed the catalogued-but-undetectable gaps with deterministic,
+high-precision recognizers (detection/recognizers.py):
+
+- **SETTLEMENT_TERMS / TRANSACTION:** monetary-amount pattern, context-gated
+  (legal vs financial context words) so a `$`-amount is routed to the right
+  type. Both share the `_MONEY` regex; the detector returns both candidate
+  spans and the engine's non-overlap selector keeps one (both TOKENIZE, so the
+  label is cosmetic).
+- **LAB_RESULT:** value+clinical-unit (`mg/dL`, `mmol/L`, …) and named-test
+  (`A1C 7.2%`, `glucose 180`) patterns — precise enough not to fire on
+  arbitrary numbers (regression test: a bare room number is not a lab result).
+- **Expanded DIAGNOSIS/MEDICATION deny-lists** with common terms.
+
+**Tradeoff accepted:** monetary detection leans toward recall — an amount in a
+sensitive doc is treated as sensitive. Incidental amounts may be tokenized; safe
+(reversible), at a small cost to "useful for reasoning". Documented, not silent.
+
+**Verified end-to-end:** the security review's leak scenario ("$4.2M settlement",
+lab values) is now obfuscated through the engine; previously it sailed through.
+
+**Residual gaps (honest, still open):**
+- Deny-list DIAGNOSIS/MEDICATION still miss terms not listed (e.g. "sarcoidosis").
+  A deny-list is not exhaustive by nature — true fix is a medical NER/ontology.
+- CASE_STRATEGY and non-monetary SETTLEMENT_TERMS ("dismiss all claims") are
+  free text with no deterministic pattern — left as documented gaps.
+- A minor cosmetic artifact: overlapping lab patterns can leave a dangling unit
+  ("[token]mg/dL") after the value is tokenized; the sensitive number is removed.
+- The fundamental limit stands: recall bounds "zero PII in transit". The real
+  next step is an independent detection mechanism (medical/LLM-based NER).
