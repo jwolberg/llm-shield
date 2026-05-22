@@ -88,6 +88,8 @@ async def test_ask_writes_0pii_manifest_with_round_trip_verdict(
     assert manifest is not None
     assert manifest.round_trip.matches is True and manifest.round_trip.mismatch_count == 0
     assert manifest.tags and manifest.source.filename == "record.txt"
+    # Per-stage timing recorded (powers the console's Round-trip timing view).
+    assert any(s.duration_ms is not None for s in manifest.flow)
     # The persisted manifest contains no identifier (clinical facts are visible).
     blob = manifest_path.read_text()
     assert [v for v in sample.known_identifiers if v in blob] == []

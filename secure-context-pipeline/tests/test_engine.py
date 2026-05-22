@@ -80,10 +80,12 @@ async def test_same_value_same_surrogate_in_session() -> None:
     text = "John Smith met John Smith again."
     engine = _engine([("John Smith", "NAME", Category.PII, 0.9)])
     result = await engine.obfuscate(text)
-    # Both occurrences replaced by the identical surrogate.
-    assert result.text.count("John Smith") == 0
-    words = result.text.split(" met ")
-    assert words[0] == words[1].replace(" again.", "")
+    # Both occurrences replaced by the identical surrogate (assert on the
+    # transformations, not a fragile string split — a random pseudonym could
+    # itself contain " met "/" again.").
+    assert "John Smith" not in result.text
+    surrogates = {t.surrogate for t in result.transformations}
+    assert len(surrogates) == 1  # one consistent surrogate for both occurrences
 
 
 async def test_low_confidence_is_redacted_with_typed_marker_and_not_vaulted() -> None:

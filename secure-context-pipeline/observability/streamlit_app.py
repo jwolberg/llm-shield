@@ -32,19 +32,56 @@ from observability.console import (  # noqa: E402
 from observability.run_manifest import read_manifest  # noqa: E402
 
 ARCHITECTURE_MD = """
-**Secure context pipeline** — raw values never cross the trust boundary in a
-reconstructable form:
+### Overview
 
-```
-upload → store(AES-256) → session vault → detect → obfuscate
-       → pre-send 0-PII guard → LLM → de-obfuscate → restore
-```
+**RAG-Shield** is a **reversible de-identification gateway**. It lets professionals
+(physicians, attorneys, advisors) use a powerful **external** LLM on their most
+sensitive documents while guaranteeing — *technically*, not by contract — that raw
+identifiers **never cross the trust boundary in a reconstructable form**. It
+detects PII/PHI/legal/financial entities, obfuscates them behind a session-scoped
+reversible vault, sends only obfuscated context + query to the model, then restores
+the answer for the user — auditing every step.
 
-- **Detect → obfuscate**: PII/PHI/legal/financial entities are tokenized or
-  pseudonymized; surrogates are minted/stored in a per-session encrypted vault.
-- **Pre-send guard**: fail-closed check that no raw value is in the outbound payload.
-- **De-obfuscate**: tokens/pseudonyms restored for the user; unknown tokens scrubbed.
-- **Audit**: every step logged with token ids + types only.
+### This is middleware, not a chatbot
+
+RAG-Shield is a **drop-in security layer that sits *between* a document store and
+any external LLM** — not a RAG application. Documents in → a correct, restored
+answer out, with every transformation audited. The LLM is a swappable backend
+behind an adapter; the value is the *boundary*, not the model.
+"""
+
+# Vertical pipeline + observability diagram (monospace).
+ARCHITECTURE_DIAGRAM = """\
+TRUST BOUNDARY  (your infrastructure — raw values never leave reconstructable)
+──────────────────────────────────────────────────────────────────────────────
+   Upload  (PDF / DOCX / TXT)
+        │
+        ▼
+   Secure Store          AES-256-GCM at rest · per-user key (mock KMS)
+        │
+        ▼
+   Session Vault         per-session key · reversible · purged on logout
+        │
+        ▼
+   Detect                Presidio / spaCy → typed entity spans + confidence
+        │
+        ▼
+   Obfuscate             tokenize · pseudonymize · generalize · redact
+        │                (clinical facts kept VISIBLE — HIPAA Safe Harbor)
+        ▼
+   Pre-send 0-PII guard  fail-closed: vault check + independent re-detect
+        │
+        ▼ ── obfuscated context + query ─────────────►  EXTERNAL LLM
+        │                                                    │
+   De-obfuscate  ◄──────────── tokenized response ───────────┘
+        │                restore values · scrub unknown tokens
+        ▼
+   Restored answer  →  user
+──────────────────────────────────────────────────────────────────────────────
+OBSERVABILITY  (0-PII, read-only)
+   • Audit log      every step → token ids + entity types only   ◄─ THIS CONSOLE (View A)
+   • Run manifest   redacted doc + per-stage flow + round-trip verdict  (powers this console)
+   • View B (CLI)   in-process original↔restored inspector — never persisted
 """
 
 
@@ -97,6 +134,7 @@ def main() -> None:
 
     with architecture:
         st.markdown(ARCHITECTURE_MD)
+        st.code(ARCHITECTURE_DIAGRAM, language="text")
 
     with source:
         if manifest is None:
@@ -114,7 +152,19 @@ def main() -> None:
             st.dataframe(flow_rows(manifest.flow), use_container_width=True)
 
     with audit:
-        st.caption("Tagged entities (type + token id) — what the compliance reviewer can prove.")
+        st.markdown(
+            "**What you're looking at:** a chronological, append-only record of every "
+            "transformation in the run — the compliance reviewer's evidence. Each row "
+            "carries **token ids + entity types + direction only**; there is **no "
+            "raw-value column anywhere**."
+        )
+        st.markdown(
+            "**Lifecycle** (top→bottom): `ENTITY_DETECTED` → `ENTITY_OBFUSCATED` → "
+            "`TOKEN_INJECTED_TO_LLM_CONTEXT` (OUTBOUND) → `TOKEN_RESTORED` (INBOUND) → "
+            "`VAULT_DESTROYED`. Empty *token*/*direction* cells are expected: detection "
+            "records only a type, pseudonyms have no token id, and only the two "
+            "cross-boundary events carry a direction."
+        )
         if events:
             counts = event_counts(events)
             columns = st.columns(len(counts) or 1)
@@ -125,6 +175,13 @@ def main() -> None:
                 audit_display_rows(events),
                 use_container_width=True,
                 height=_AUDIT_TABLE_HEIGHT,
+            )
+            st.success(
+                "**How we know it's correct:** the `AuditEvent` type has *no field* for a "
+                "raw value, so the log is **structurally incapable** of holding one — and "
+                "the lifecycle above shows each detected entity was obfuscated *before* the "
+                "OUTBOUND injection and restored only on the INBOUND return, with the vault "
+                "destroyed at the end."
             )
         else:
             st.info("No audit events found.")
@@ -155,6 +212,19 @@ def main() -> None:
                     f"✗ round-trip MISMATCH — {verdict.mismatch_count} mismatch(es) "
                     f"across {verdict.entity_count} entities"
                 )
+
+            timed = [s for s in manifest.flow if s.duration_ms is not None]
+            if timed:
+                st.markdown("**Time per stage** (this run):")
+                rows = [{"stage": s.name, "ms": round(s.duration_ms, 1)} for s in timed]
+                total = sum(s.duration_ms for s in timed)
+                rows.append({"stage": "total (excl. store + audit)", "ms": round(total, 1)})
+                st.dataframe(rows, use_container_width=True)
+                st.caption(
+                    "Benchmarks (docs/challenge.md): obfuscation <2s, full round-trip <15s. "
+                    "The LLM call dominates with a live model and is ~0 with the offline mock."
+                )
+
             st.caption(
                 "The raw original↔restored side-by-side is shown only in the in-process "
                 "View B (CLI) — never persisted here."

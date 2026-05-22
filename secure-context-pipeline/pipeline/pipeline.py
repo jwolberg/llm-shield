@@ -10,7 +10,8 @@ wiring are Phase 3 (P3-T5). This module is the core flow those build on.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from audit import events
@@ -53,6 +54,7 @@ class PipelineResult:
     outbound_prompt: str  # exactly what was sent to the LLM (0-PII, inspectable)
     obfuscated_answer: str  # raw LLM output; still tokenized until P2-T3
     transformations: tuple[Transformation, ...] = ()  # context + query obfuscations
+    timings_ms: dict[str, float] = field(default_factory=dict)  # per-stage wall-clock
 
 
 class Pipeline:
@@ -72,8 +74,10 @@ class Pipeline:
         self._system_prompt = system_prompt
 
     async def answer(self, context: str, query: str) -> PipelineResult:
+        t0 = time.perf_counter()
         obf_context = await self._engine.obfuscate(context)
         obf_query = await self._engine.obfuscate(query)  # same vault -> shared tokens
+        t_obf = time.perf_counter()
         user_prompt = f"Context:\n{obf_context.text}\n\nQuestion: {obf_query.text}"
 
         # Fail-closed: nothing leaves the boundary until both guards pass.
@@ -91,14 +95,21 @@ class Pipeline:
         await assert_detected_values_obfuscated(
             query, obf_query.text, self._detector, self._engine.visible_types
         )
+        t_guard = time.perf_counter()
 
         answer = await self._llm.complete(self._system_prompt, user_prompt)
+        t_llm = time.perf_counter()
         return PipelineResult(
             obfuscated_context=obf_context.text,
             obfuscated_query=obf_query.text,
             outbound_prompt=user_prompt,
             obfuscated_answer=answer,
             transformations=obf_context.transformations + obf_query.transformations,
+            timings_ms={
+                "detect + obfuscate": (t_obf - t0) * 1000,
+                "pre-send guard": (t_guard - t_obf) * 1000,
+                "LLM call": (t_llm - t_guard) * 1000,
+            },
         )
 
 
@@ -171,7 +182,9 @@ class SecurePipeline:
             if token is not None:
                 await self._audit.log(events.token_injected_to_llm(sid, token))
 
+        t_deobf = time.perf_counter()
         restored = await self._deobfuscator.restore(result.obfuscated_answer, vault)
+        deobf_ms = (time.perf_counter() - t_deobf) * 1000
         tokens = {
             m.group(0)
             for t in result.transformations
@@ -182,7 +195,7 @@ class SecurePipeline:
                 await self._audit.log(events.token_restored(sid, token))
 
         if self._manifest_path is not None:
-            await self._write_manifest(session, context, result, source_filename, vault)
+            await self._write_manifest(session, context, result, source_filename, vault, deobf_ms)
 
         return AnswerResult(
             obfuscated_prompt=result.outbound_prompt,
@@ -197,6 +210,7 @@ class SecurePipeline:
         result: PipelineResult,
         source_filename: str,
         vault: VaultProtocol,
+        deobf_ms: float | None = None,
     ) -> None:
         """Build + write the 0-PII run manifest, in-boundary (P6-T3 / P8-T3)."""
         # Round-trip verdict = reversibility: every non-redacted entity must restore
@@ -227,11 +241,17 @@ class SecurePipeline:
         surrogates = [
             (t.entity_type, t.category.value, t.surrogate) for t in result.transformations
         ]
+        t = result.timings_ms
         flow = [
-            FlowStep("detect + obfuscate", f"{len(result.transformations)} entities tagged", True),
-            FlowStep("pre-send guard", "0 PII in payload", True),
-            FlowStep("LLM call", "obfuscated context + query sent", True),
-            FlowStep("de-obfuscate", "tokens restored in response", True),
+            FlowStep(
+                "detect + obfuscate",
+                f"{len(result.transformations)} entities tagged",
+                True,
+                t.get("detect + obfuscate"),
+            ),
+            FlowStep("pre-send guard", "0 PII in payload", True, t.get("pre-send guard")),
+            FlowStep("LLM call", "obfuscated context + query sent", True, t.get("LLM call")),
+            FlowStep("de-obfuscate", "tokens restored in response", True, deobf_ms),
             FlowStep(
                 "round-trip",
                 f"{restored_ok}/{reversible} reversible entities restore"

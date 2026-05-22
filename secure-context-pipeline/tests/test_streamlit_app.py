@@ -61,8 +61,8 @@ async def test_console_renders_six_sections_with_no_raw_values(tmp_path, monkeyp
     for name in ("Architecture", "Source", "Flow", "Audit", "Redacted", "Round-trip"):
         assert name in labels, f"missing section tab: {name}"
 
-    # Round-trip verdict shown.
-    assert at.success and "matches the original" in at.success[0].value
+    # Round-trip verdict shown (order-independent: the Audit tab also emits a success).
+    assert any("matches the original" in s.value for s in at.success)
 
     # No raw value anywhere on the page.
     kinds = ("title", "header", "markdown", "caption", "success", "error", "info", "warning")

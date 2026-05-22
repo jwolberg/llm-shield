@@ -55,6 +55,7 @@ class FlowStep:
     name: str
     detail: str
     ok: bool
+    duration_ms: float | None = None  # wall-clock for the stage; None for non-timed steps
 
 
 @dataclass(frozen=True, slots=True)
