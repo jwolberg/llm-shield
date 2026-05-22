@@ -15,6 +15,8 @@ see docs/implementation-notes.md.
 """
 from __future__ import annotations
 
+import re
+
 from presidio_analyzer import Pattern, PatternRecognizer
 
 # Presidio built-in entity label -> our catalog entity_type (PRD §7.2).
@@ -38,6 +40,19 @@ _DOB_LONG = (
     r"\d{1,2},?\s+(?:19|20)\d{2}\b"
 )
 _ACCT = r"\b(?:Acct|Account)\s*(?:No\.?|Number|#)?\s*[:#\-]?\s*\d{6,17}\b"
+# MRN after the "MRN" label in any format incl. dashed/alphanumeric
+# ("MRN: 4471902", "MRN-2026-04518").
+_MRN = r"\bMRN[-:#\s]{0,4}[A-Z0-9][A-Z0-9-]{4,18}\b"
+# Street address: "2842 N. Broadway St", "10 Downing Street".
+_ADDRESS = (
+    r"\b\d{1,6}\s+(?:[NSEW]\.?\s+)?[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)*\s+"
+    r"(?:St|Street|Ave|Avenue|Blvd|Boulevard|Rd|Road|Dr|Drive|Ln|Lane|Way|Ct|Court|"
+    r"Pl|Place|Hwy|Highway|Ter|Terrace)\.?\b"
+)
+# Names written "LAST, FIRST" (incl. all-caps), which spaCy NER misses. Matched
+# case-sensitively (capitalized words both sides) so it doesn't fire on prose
+# like "illness, likely".
+_NAME_LASTFIRST = r"\b[A-Z][A-Za-z'’.-]+,[ \t]+[A-Z][A-Za-z'’.-]+(?:[ \t]+[A-Z][A-Za-z'’.-]+)?\b"
 
 # Built-in Presidio labels we ask the analyzer to return (others are ignored).
 BUILTIN_ENTITIES: tuple[str, ...] = tuple(BUILTIN_LABEL_MAP)
@@ -60,11 +75,23 @@ def build_custom_recognizers() -> list[PatternRecognizer]:
             ],
             ["birth", "dob", "born", "date of birth"],
         ),
-        # Medical record number: "MRN: 1234567", "MRN-1234567".
+        # Medical record number, any format after the "MRN" label.
         _recognizer(
             "MRN",
-            [Pattern("mrn", r"\bMRN[:#\s-]{0,3}\d{5,10}\b", 0.85)],
+            [Pattern("mrn", _MRN, 0.8)],
             ["mrn", "medical record"],
+        ),
+        # Street address (PII). Names written "LAST, FIRST" (spaCy misses these).
+        _recognizer(
+            "ADDRESS",
+            [Pattern("street", _ADDRESS, 0.6)],
+            ["address", "street", "ave", "blvd"],
+        ),
+        PatternRecognizer(
+            supported_entity="NAME",
+            patterns=[Pattern("name_lastfirst", _NAME_LASTFIRST, 0.6)],
+            context=["name", "patient", "provider", "client"],
+            global_regex_flags=re.DOTALL | re.MULTILINE,  # case-sensitive
         ),
         # Federal/state legal case numbers: "1:23-cv-04567", "Case No. 2024-1234".
         _recognizer(

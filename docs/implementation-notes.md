@@ -127,6 +127,24 @@ in the docs, deviations, and tradeoffs. Newest first.
   env vars (it's self-contained and in-memory). README updated; the shareable
   console's light image is unchanged. Headless start verified.
 
+### Detection-recall improvement (triggered by a real lab-report upload)
+
+- A user-uploaded lab report leaked several **in-scope** entities. Diagnosis (ran
+  the detector on it): spaCy `en_core_web_sm` misses all-caps **`LAST, FIRST`**
+  names; the MRN regex couldn't span dashes (`MRN-2026-04518`); no `ADDRESS`
+  recognizer. (NPI/CLIA/accession/license are *out* of the regulatory catalog —
+  they got low-confidence/redacted via the fail-safe, not specifically detected.)
+- **Fix (config-only, no model change):** broadened MRN to dashed/alphanumeric
+  after the `MRN` label; added a street-`ADDRESS` recognizer; added a `LAST, FIRST`
+  `NAME` recognizer matched **case-sensitively** (`global_regex_flags` without
+  IGNORECASE) so it fires on `KOWALSKI, ROBERT` but not prose like
+  `illness, likely`. Names kept single-line (`[ \t]` not `\s`) to avoid grabbing
+  the next field.
+- **Validated both ways:** the lab report's name/MRN/address are now detected; the
+  original fixture still passes (required-minimum complete, zero leakage). This
+  narrows — but does not close — the recall gap (lab-result tables and free-text
+  legal/financial terms remain undetected).
+
 ### Post-P6 refinement — tabs + clearer dev instructions
 
 - **Console sections are now `st.tabs`** (navigation tabs) instead of a long

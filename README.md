@@ -193,10 +193,15 @@ plausible name).
 ## 4. Known gaps
 
 - **Detection recall.** Undetected entities are silent leaks; the audit proves we
-  obfuscated *detected* entities, not that we detected *everything*. Free-text
-  legal/financial types (`SETTLEMENT_TERMS`, `CASE_STRATEGY`, `LAB_RESULT`,
-  `TRANSACTION`) and `ADDRESS` are not detected in this prototype, and
-  `CLIENT_IDENTITY` overlaps `NAME`.
+  obfuscated *detected* entities, not that we detected *everything*. Recognizers
+  cover `NAME` (incl. all-caps `LAST, FIRST`), `ADDRESS` (street), `DOB`, `EMAIL`,
+  `PHONE`, `SSN`, `MRN` (incl. dashed/alphanumeric), `DIAGNOSIS`/`MEDICATION`
+  (deny-list), `CASE_ID`, `ACCOUNT_NUMBER`, `TAX_ID`, `INSURANCE_ID`. Still **not**
+  detected: free-text legal/financial types (`SETTLEMENT_TERMS`, `CASE_STRATEGY`,
+  `TRANSACTION`) and `LAB_RESULT` tables (numeric result grids); `CLIENT_IDENTITY`
+  overlaps `NAME`. Non-standard provider ids (NPI, CLIA, accession, license) are
+  out of the regulatory catalog — they're often flagged at low confidence and
+  redacted by the fail-safe, but not specifically recognized.
 - **Inflection / possessive at detection time.** `Margaret Chen's` in a query is a
   different detected string than `Margaret Chen` in the document, so it mints a
   separate surrogate and the LLM can't link them. No leak, and restore is still

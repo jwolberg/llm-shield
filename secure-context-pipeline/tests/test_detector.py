@@ -44,6 +44,21 @@ def test_name_detected(detector: PresidioDetector) -> None:
     assert "NAME" in found
 
 
+def test_detects_lastfirst_name_dashed_mrn_and_address(detector: PresidioDetector) -> None:
+    # Formats spaCy/the original recognizers missed (a lab-report style record).
+    text = "Name KOWALSKI, ROBERT\nMRN MRN-2026-04518\n2842 N. Broadway St, Chicago"
+    spans = detector.detect(text)
+    assert any(s.entity_type == "NAME" and "KOWALSKI, ROBERT" in s.value for s in spans)
+    assert any(s.entity_type == "MRN" and "MRN-2026-04518" in s.value for s in spans)
+    assert any(s.entity_type == "ADDRESS" and "Broadway St" in s.value for s in spans)
+
+
+def test_lastfirst_name_recognizer_ignores_lowercase_prose(detector: PresidioDetector) -> None:
+    # "illness, likely" must NOT be tagged a name (case-sensitive pattern).
+    spans = detector.detect("The acute illness, likely from poor intake, resolved.")
+    assert not any(s.entity_type == "NAME" and "illness" in s.value for s in spans)
+
+
 def test_dob_detected_via_date_mapping(detector: PresidioDetector) -> None:
     found = {s.entity_type for s in detector.detect("Date of birth: 01/15/1980.")}
     assert "DOB" in found
