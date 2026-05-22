@@ -148,6 +148,35 @@ async def test_overlapping_spans_resolved() -> None:
     assert len(result.transformations) == 1  # overlap collapsed to one
 
 
+async def test_consistency_sweep_obfuscates_missed_repeats() -> None:
+    # Detector finds the name only once; the engine must still hide every other
+    # occurrence (so a repeated entity can't leak / trip the pre-send guard).
+    class OnceDetector:
+        def detect(self, text: str):
+            i = text.find("Robert Chang")
+            if i == -1:
+                return []
+            return [EntitySpan("NAME", Category.PII, i, i + 12, "Robert Chang", 0.9)]
+
+    vault = SessionVault()
+    engine = ObfuscationEngine(OnceDetector(), vault)
+    result = await engine.obfuscate("Robert Chang met Robert Chang and Robert Chang's lawyer.")
+    assert "Robert Chang" not in result.text  # all occurrences obfuscated
+    assert await vault.find_leaks(result.text) == []  # pre-send guard would pass
+
+
+async def test_sweep_respects_word_boundaries() -> None:
+    class OnceDetector:
+        def detect(self, text: str):
+            i = text.find("Chen")
+            return [EntitySpan("NAME", Category.PII, i, i + 4, "Chen", 0.9)] if i != -1 else []
+
+    result = await ObfuscationEngine(OnceDetector(), SessionVault()).obfuscate(
+        "Chen lives near Chenango Lake."
+    )
+    assert "Chenango" in result.text  # not corrupted by the sweep
+
+
 async def test_text_without_entities_unchanged() -> None:
     engine = _engine([])
     result = await engine.obfuscate("Nothing sensitive here.")

@@ -15,6 +15,7 @@ core/models.py once the pipeline (P2) consumes them.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -101,6 +102,7 @@ class ObfuscationEngine:
         spans = [s for s in spans if s.entity_type not in self._visible_types]
         parts: list[str] = []
         transformations: list[Transformation] = []
+        swept: dict[str, str] = {}  # raw value -> replacement, for the consistency sweep
         cursor = 0
         for span in spans:
             parts.append(text[cursor : span.start])
@@ -109,9 +111,22 @@ class ObfuscationEngine:
             transformations.append(
                 Transformation(span.entity_type, span.category, strategy, surrogate)
             )
+            if strategy is not Strategy.REDACT:
+                swept[span.value] = surrogate  # reversible surrogate to reuse
             cursor = span.end
         parts.append(text[cursor:])
-        return ObfuscationResult("".join(parts), tuple(transformations))
+        return ObfuscationResult(self._sweep("".join(parts), swept), tuple(transformations))
+
+    @staticmethod
+    def _sweep(text: str, replacements: dict[str, str]) -> str:
+        """Obfuscate any MISSED occurrence of a value already obfuscated, so an
+        entity detected at least once is hidden everywhere — closing recall gaps
+        for repeated values and avoiding fail-closed pre-send blocks. Word-boundary
+        matching avoids replacing inside an unrelated word ("Chen" in "Chenango")."""
+        for value, surrogate in sorted(replacements.items(), key=lambda kv: -len(kv[0])):
+            if value and value in text:
+                text = re.sub(rf"(?<!\w){re.escape(value)}(?!\w)", lambda _m, s=surrogate: s, text)
+        return text
 
     async def _replacement(self, span: EntitySpan) -> tuple[str, Strategy]:
         if span.confidence < self._threshold_for(span.entity_type):

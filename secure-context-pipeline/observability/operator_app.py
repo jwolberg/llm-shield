@@ -31,6 +31,7 @@ from observability.inspector import payload_pii_leaks  # noqa: E402
 from observability.run_manifest import EntityTag  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
+from pipeline.presend_check import PreSendCheckError  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
 from settings import AppSettings  # noqa: E402
 from store.store import SecureDocumentStore  # noqa: E402
@@ -107,10 +108,20 @@ def main() -> None:
             audit=state.audit,
         )
         original = asyncio.run(state.store.get(USER_ID, doc_id))
-        answer = asyncio.run(
-            pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
-        )
-        state.result = (labels[doc_id], original, answer)
+        try:
+            answer = asyncio.run(
+                pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
+            )
+            state.result = (labels[doc_id], original, answer)
+        except PreSendCheckError:
+            # Fail-closed: a raw value was still in the outbound payload, so nothing
+            # was sent to the LLM. Surface it cleanly instead of crashing.
+            state.result = None
+            st.error(
+                "🛑 Blocked by the pre-send guard: a sensitive value was still present "
+                "in the obfuscated payload (likely an entity the detector missed), so "
+                "**nothing was sent to the LLM**. Try a different document or report the gap."
+            )
 
     if state.result is not None:
         filename, original, answer = state.result

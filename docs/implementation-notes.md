@@ -164,6 +164,25 @@ in the docs, deviations, and tradeoffs. Newest first.
   `fullmatch`) to find the embedded token. Demo verdict stays `matches=True`
   (`generalized_count=1`).
 
+### Consistency sweep — fix a fail-closed block on partially-detected repeats
+
+- **Symptom:** the operator console crashed with `PreSendCheckError` ("raw
+  value(s) present for token(s) ['Jason Fletcher']") — the pre-send guard
+  correctly fail-closed because a name detected in one place (so vaulted, with
+  pseudonym "Jason Fletcher") appeared **un-obfuscated elsewhere** (a missed
+  occurrence) in the payload.
+- **Root fix (engine `_sweep`):** after replacing detected spans, replace any
+  **remaining** occurrence of a value already obfuscated this pass with the same
+  surrogate. So an entity detected *at least once* is hidden **everywhere** —
+  closing the recall gap for repeated values and preventing the block. Uses
+  word-boundary matching (won't corrupt "Chen" inside "Chenango"); skips REDACT/
+  visible types; surrogates are reversible.
+- **UX fix:** the operator console catches `PreSendCheckError` and shows a clear
+  "blocked, nothing sent to the LLM" message instead of a traceback (residual
+  cases: a value detected zero times still passes silently — the documented
+  recall gap; one detected only once with a non-boundary occurrence could still
+  block).
+
 ### Detection-recall improvement (triggered by a real lab-report upload)
 
 - A user-uploaded lab report leaked several **in-scope** entities. Diagnosis (ran
