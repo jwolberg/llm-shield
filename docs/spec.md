@@ -1,191 +1,149 @@
 # Feature Spec
 
 ## Feature Request
-- Original request: Expand the Streamlit ops console (`observability/streamlit_app.py`)
-  from the current View-A-only audit timeline into a richer, demo-grade page with:
-  1. **Overall architecture** — visual/explanatory overview of the pipeline
-     (store → session → detect → obfuscate → pre-send 0-PII guard → LLM →
-     de-obfuscate → restore, with the per-session vault and audit).
-  2. **Source test documents** — surface the document(s) used for testing,
-     including a PDF source (current fixtures are TXT only).
-  3. **A flow** — step-by-step visualization of a request through the pipeline.
-  4. **Logging messages that highlight tagged information** — audit events with
-     the detected/tagged entities (types + token ids) emphasized.
-  5. **The redacted/obfuscated document** — what the document looks like after
-     detection + obfuscation (the exact text sent to the LLM, entities highlighted).
-  6. **A comparison check of restored vs. original** — confirm the round-trip is
-     correct.
-- Constraint flagged in the request: the Streamlit console is the Tier-2,
-  **View-A-only, read-only, shareable** surface (PRD §7.9). Sections 5–6 want
-  transformation data that is View B territory. The spec must reconcile the
-  §7.9 trust separation so the shareable console never leaks a raw value or
-  becomes a vault backdoor.
+- Original request: Add a third obfuscation strategy, **`GENERALIZE`** (open issue
+  #1 in `docs/USE-CASES.md`), alongside Tokenization and Pseudonymization. Goal:
+  *hide identity, preserve meaning* — replace an identity-bearing **attribute**
+  with a generalized descriptor that keeps reasoning context for the LLM, instead
+  of an opaque token or a wrong fake value. MVP scope: `DOB → age`
+  ("a 54-year-old") and `ADDRESS → region` ("a residential address in Illinois").
+  Amount/transaction ranging is a noted follow-up.
 
 ## Problem Statement
-- **What it solves:** the current Streamlit console shows only the audit timeline.
-  A reviewer/demo audience can't *see* the security story — what was tagged, what
-  the redacted document looks like, that the round-trip is correct, or how the
-  pieces fit together. The request is to make the console a self-explanatory
-  demonstration of the pipeline.
-- **Who experiences it:** the security/compliance reviewer and demo/live-review
-  audience (docs/USERS.md) — they must build trust quickly and, ideally, from a
-  browser.
-- **Why it matters:** "verifiable by inspection" is a graded property (challenge
-  / PRD §11). A richer console makes the zero-leakage + correct-restore story
-  legible without reading code — *as long as it does not itself leak raw data*.
+- **What:** today `DOB` is *pseudonymized* to a **random** fake date (so the age
+  the LLM could reason about is wrong/lost), and identifiers are tokenized
+  (opaque). Neither preserves the *magnitude/age/region* context that makes the
+  LLM's answer useful. `[REDACTED]`/random-date both throw away meaning.
+- **Who:** the professional users (physician/advisor) whose tasks need "a
+  ~50-something patient" or "a high-net-worth client in Illinois", not the exact
+  DOB/address — and not a misleading fake one.
+- **Why:** it's the core product promise (PRD §1): obfuscated context must "retain
+  enough semantic structure for the model to reason correctly."
 
 ## Target User and Workflow
-- **Primary user:** security/compliance reviewer (View A consumer). Secondary:
-  demo presenter.
-- **Current workflow:** run `python demo.py` (writes the audit JSONL) → open the
-  Streamlit page → see the audit timeline table only.
-- **Desired workflow:** open the Streamlit page and see, in one place: the
-  architecture, which source document was processed (incl. a PDF), the per-step
-  flow, the audit timeline with tagged entities emphasized, the redacted
-  document the LLM saw, and a **round-trip verification verdict** — all without
-  any raw sensitive value appearing on the page.
+- **Primary user:** physician / financial advisor doing summarization or
+  risk-review where age/region/magnitude matters but exact identity must not leave.
+- **Current workflow:** `DOB 03/14/1979 → <random fake date>`; the LLM sees a
+  plausible but **wrong** age. `ADDRESS → <random fake address>`.
+- **Desired workflow:** `DOB 03/14/1979 → "a 46-year-old"`; `2842 N. Broadway St,
+  Chicago, IL → "a residential address in Illinois"`. The LLM reasons over the
+  generalized fact; no raw value leaves the boundary.
 
 ## Success Condition
-- The Streamlit console renders all six requested sections, the page contains
-  **zero raw sensitive values** (provable by test), and the round-trip
-  correctness is demonstrated as a verified verdict. The PRD §7.9 trust
-  separation is preserved (the shareable console stays 0-PII; raw side-by-side
-  stays in the in-process View B).
+- A new `GENERALIZE` strategy turns `DOB`/`ADDRESS` into a generalized,
+  **0-PII** descriptor (containing no part of the raw value), selected via the
+  config strategy map, with the round-trip behavior correct and documented.
 
 ## Scope
 
 ### In scope
-- **A 0-PII "run manifest"** (new persisted artifact, JSON): written **in-boundary**
-  by `demo.py`/the pipeline, read by the console. Contains only safe-to-share
-  fields:
-  - source-document metadata (filename, type/extension, char/word counts) — **not** raw content;
-  - the **redacted/obfuscated document text** (the obfuscated context — already
-    0-PII; it is what is sent to the external LLM) and the **obfuscated payload**;
-  - **entity tags**: entity `type` + `category` + `token id` + char offsets
-    **over the obfuscated text** (never raw values, never offsets into raw text
-    in a way that reveals content);
-  - **flow step statuses** (uploaded, detected N, obfuscated N, guard passed,
-    LLM called, restored, vault destroyed);
-  - **round-trip verification result**: `restored_matches_original` (bool),
-    entity count, mismatch count — computed in-boundary; only the verdict is
-    persisted.
-- **Streamlit console sections** rendering from the manifest + audit JSONL:
-  1. Architecture (static markdown/diagram).
-  2. Source document(s) (metadata + the redacted text; PDF supported).
-  3. Flow (per-step status from the manifest).
-  4. Audit timeline (existing View A) with tagged entities emphasized.
-  5. Redacted/obfuscated document with detected entities highlighted (offsets
-     over the obfuscated text).
-  6. Round-trip verification verdict (✓/✗ + counts), **not** raw side-by-side.
-- **A PDF fixture** in `tests/fixtures/` (e.g. a PDF rendering of the existing
-  clinic/legal record) and a way for the demo to process it, so "source PDF docs
-  used for testing" is real and the store's PDF path is exercised.
-- **Tests**: manifest builder (0-PII guarantee), round-trip verification field,
-  new console helpers, PDF fixture extraction, and an `AppTest` render asserting
-  no raw value on the page.
+- **`Strategy.GENERALIZE`** enum value (`core/models.py`).
+- **`Generalization` strategy** (`obfuscation/strategies/generalization.py`)
+  implementing `ObfuscationStrategy.generate`:
+  - `DOB` → `"a {age}-year-old"` (parse ISO `YYYY-MM-DD`, `MM/DD/YYYY`,
+    `Month D, YYYY`; age from the current date). If unparseable → a safe generic
+    `"an individual"` (never echo the raw date).
+  - `ADDRESS` → `"a residential address in {region}"` where region is a US state
+    name/abbreviation found in the value; else `"a residential address"`.
+- **Engine support**: `GENERALIZE` is a **non-vaulted, one-way** path (like
+  `REDACT`) — the engine computes the descriptor and does **not** call
+  `vault.obfuscate` (no token, no restore entry).
+- **Strategy map** (`obfuscation/config.py`): `DOB → GENERALIZE`,
+  `ADDRESS → GENERALIZE`.
+- **Round-trip verdict update** (the ripple, see below).
+- Tests + docs.
 
 ### Out of scope
-- Showing the **raw original ↔ restored side-by-side** in the shareable console.
-  That stays in the in-process **View B** (`observability/inspector.py`, run by
-  `demo.py`), which is privileged and never persisted.
-- Running the live pipeline *from* the console (it stays read-only over the
-  store) or any interactive query input.
-- Auth/access control for a privileged browser View B (future; noted only).
-- Multi-run history / dashboards; the manifest is the latest run.
+- **Reversible generalization** (Option B, "hybrid token + descriptor") — noted as
+  a follow-up; MVP is one-way.
+- Amount/`TRANSACTION` ranging, number parsing, currency detection.
+- Age **banding** ("in their 50s") — MVP uses exact age; banding is a follow-up
+  privacy-tightening toggle.
+- Locale beyond US states.
 
 ## Constraints
-- **Technical:**
-  - The console is a separate process; it can only read persisted files
-    (audit JSONL + the new manifest). It must not import the live pipeline state.
-  - The manifest is written **inside the trust boundary** by the demo/pipeline.
-  - Streamlit is an optional `[observability]` extra; the console must keep using
-    only pure-Python + `rich`/`streamlit` (no detection/crypto stack), so the
-    Tier-2 image stays light. Manifest *building* may live with the pipeline
-    (in-boundary) and may use those deps.
-- **Product / security (PRD §7.9, §9; ARCH §5):**
-  - **Never persist a raw value** anywhere the console reads. The redacted/
-    obfuscated text and the obfuscated payload are 0-PII (already destined for an
-    external LLM) and are safe; original and restored raw text are **not** and
-    must not enter the manifest.
-  - The console must **not become a vault backdoor** and must not decrypt anything.
-  - Reuse the existing `payload_pii_leaks`/pre-send-guard idea to *assert* the
-    manifest is 0-PII before writing it (fail-closed).
-- **Existing-pattern constraints:** reuse `audit_display_rows`/`event_counts`
-  (console.py), `read_events`/`JsonlAuditLog` (jsonl_sink.py), and the View B
-  highlight logic (inspector.py) where applicable; keep UI thin over testable
-  helpers; lazy-import `streamlit`.
+
+### Decision — reversibility (resolved): **Option A, one-way.**
+A generalized descriptor (`"a 46-year-old"`) is **lossy** (can't reconstruct the
+DOB) and **not unique** (many people are 46), so it cannot be a vault key. MVP:
+the descriptor is **not vaulted and not restored** — it stands in the user-facing
+answer as-is (the user reads "a 46-year-old", which is correct and sufficient).
+Option B (emit a restorable token *and* a descriptor) is recorded as a follow-up.
+
+### Consequence — round-trip is intentionally lossy for generalized types.
+`deobfuscate(obfuscate(doc))` will **no longer equal** the original wherever a
+value was generalized (DOB/ADDRESS), **by design**. This affects:
+- the offline round-trip checks (some assert byte-exact equality), and
+- the P6 run-manifest **round-trip verdict** (`SecurePipeline._write_manifest`
+  computes `restored_document == context`).
+The verdict must be redefined: **"all *reversible* (tokenized/pseudonymized)
+entities restored exactly"** — generalized spans are expected not to restore.
+`RoundTrip` gains a `generalized_count`; `matches` ignores generalized spans.
+
+### Other constraints
+- **0-PII output is a hard strategy invariant:** `Generalization.generate` must
+  never include any part of the raw value (no raw DOB digits, no street number).
+  Generalized output is *not* vaulted, so the pre-send guard's `find_leaks`
+  (vault-based) won't catch a mistake here — a **unit test must assert** the raw
+  value is absent from the generated descriptor.
+- Reuse the strategy base class + map seam (PRD §7.3); selection stays principled.
+- No raw value ever leaves the boundary (ARCH §5).
 
 ## Edge Cases
-- **Missing/empty manifest** (demo not run, or `AUDIT_LOG_PATH`/manifest path
-  unset): the console shows guidance, not an error.
-- **Round-trip mismatch** (`restored_matches_original == false`): must be shown
-  prominently (✗ + mismatch count), not hidden — a mismatch is a real signal.
-- **Pseudonyms in the redacted text**: realistic fake values are safe to show
-  (they are what the LLM received) but must be labeled as surrogates, not raw.
-- **PDF extraction differences** (whitespace/newlines from `pypdf`) may shift
-  entity offsets vs. the TXT version — offsets must be computed against the
-  extracted text actually processed.
-- **Manifest path vs. audit path**: both must point at the shared location used
-  by the demo and the console (docker volume / env).
+- **Unparseable DOB / no state in address** → safe generic descriptor, never the
+  raw value.
+- **Future or implausible date** → still produce an age (or generic) without error.
+- **Generalized text containing digits** (e.g. "a 46-year-old") must not look like
+  a token (`TOKEN_RE`) — it doesn't, so the deobfuscator leaves it untouched.
+- **Same value repeated** → generalization is deterministic per value (same age),
+  so consistency holds without the vault.
+- **A doc with only generalized entities** → round-trip verdict `matches=True`
+  with `generalized_count>0`, `0` reversible mismatches.
 
 ## Acceptance Criteria
-- [ ] A 0-PII run manifest is written by the demo in-boundary and read by the
-      console; a test greps the manifest for known raw values and finds none.
-- [ ] The console renders six sections: architecture, source document(s), flow,
-      audit timeline (tagged entities emphasized), redacted document (highlighted),
-      round-trip verdict.
-- [ ] The redacted-document section shows the obfuscated text with detected
-      entity spans highlighted by type + token id; no raw value appears.
-- [ ] The round-trip section shows a verified verdict (✓ restored matches
-      original, with entity/mismatch counts); the raw side-by-side does **not**
-      appear in the console.
-- [ ] A PDF fixture exists under `tests/fixtures/`, is extracted by the store,
-      and can be the demo's source document; a test asserts extraction works.
-- [ ] `AppTest` renders the page with a populated manifest and asserts: no raw
-      value present, all six section headers present, verdict shown.
-- [ ] Manifest building is fail-closed: if the would-be manifest contains any
-      raw value (vault-known), writing is blocked (reuses the guard idea).
-- [ ] ruff clean; full suite green; `docker-compose up` still serves the console.
+- [ ] `Strategy.GENERALIZE` exists; `Generalization` implements the base class and
+      is registered in the engine's strategy table.
+- [ ] `DOB` and `ADDRESS` map to `GENERALIZE`; obfuscating them yields a
+      generalized descriptor (`"a N-year-old"`, `"a residential address in X"`).
+- [ ] The descriptor contains **no part of the raw value** (unit test).
+- [ ] Generalized spans are **not vaulted** and **not restored**; de-obfuscation
+      leaves them as-is.
+- [ ] Round-trip verdict redefined: reversible entities restore exactly;
+      `RoundTrip.generalized_count` reports generalized spans; `matches` ignores
+      them. The fixture demo still shows `matches=True`.
+- [ ] Zero-leakage harness + fixture tests still pass (generalization removes the
+      raw DOB/address, so they don't leak).
+- [ ] ruff clean; full suite green.
 
 ## Implementation Outline
-- **Manifest model + writer (in-boundary):** a new module (e.g.
-  `observability/run_manifest.py` or `pipeline/run_manifest.py`) defining the
-  0-PII manifest dataclass + `to_json`/`from_json` + a `build_manifest(...)` that
-  takes the original text, detected spans, `PipelineResult`/`AnswerResult`, source
-  metadata, and the de-obfuscated-document round-trip result, and **asserts 0-PII**
-  (via the vault's `find_leaks` / `payload_pii_leaks`) before returning. Offsets
-  are computed over the **obfuscated** text.
-- **Demo wiring:** when a manifest path is set (alongside `AUDIT_LOG_PATH`), the
-  demo computes the round-trip (`deobfuscate(obfuscated_document) == original`),
-  builds the manifest, and writes it. Raw original/restored stay in the in-process
-  View B render only.
-- **Console:** extend `streamlit_app.py` with the six sections, reading the
-  manifest (new reader) + audit JSONL; add pure helpers (manifest load, redacted-
-  text highlight rows, flow rows) to `observability/console.py` so they're
-  testable without streamlit.
-- **PDF fixture:** add `tests/fixtures/clinic_legal_record.pdf` (generated from
-  the TXT content) + a loader option; exercise the store's `_extract_pdf`.
-- **Likely systems:** observability (console + manifest + streamlit), pipeline
-  (manifest build hook), store (PDF path), tests/fixtures, docker-compose
-  (manifest on the shared volume).
+- `core/models.py`: add `Strategy.GENERALIZE`.
+- `obfuscation/strategies/generalization.py`: `Generalization(ObfuscationStrategy)`
+  with DOB-age and ADDRESS-region generators + a safe fallback.
+- `obfuscation/config.py`: `DOB`/`ADDRESS` → `Strategy.GENERALIZE`.
+- `obfuscation/engine/engine.py`: register `Strategy.GENERALIZE` in
+  `self._strategies`; in `_replacement`, treat `GENERALIZE` as a non-vaulted path
+  (compute descriptor, return `(descriptor, Strategy.GENERALIZE)`), parallel to
+  `REDACT`.
+- `observability/run_manifest.py`: add `RoundTrip.generalized_count`.
+- `pipeline/pipeline.py` (`_write_manifest`): compute the verdict over reversible
+  spans only; count generalized spans.
+- Tests: `tests/test_strategies.py` (or new `test_generalization.py`),
+  `tests/test_engine.py`, `tests/test_run_manifest.py`/`test_secure_pipeline.py`
+  (verdict), and fixture/leakage tests (still green).
 
 ## File Impact Guess (estimate only)
-- `secure-context-pipeline/observability/streamlit_app.py` — new sections.
-- `secure-context-pipeline/observability/console.py` — new pure render helpers.
-- `secure-context-pipeline/observability/run_manifest.py` *(new)* — manifest model + builder + reader + 0-PII assertion.
-- `demo.py` — build/write the manifest in-boundary; compute round-trip.
-- `secure-context-pipeline/tests/fixtures/clinic_legal_record.pdf` *(new)* + `__init__.py` loader option.
-- `secure-context-pipeline/tests/test_run_manifest.py` *(new)*, `test_console.py`, `test_inspector.py`, `test_fixtures.py` — coverage.
-- `docker-compose.yml` — manifest path on the shared volume.
-- `docs/PRD.md` §7.9 — note the manifest + the View A/B persistence boundary (doc).
+- `core/models.py`, `obfuscation/strategies/generalization.py` *(new)*,
+  `obfuscation/config.py`, `obfuscation/engine/engine.py`,
+  `observability/run_manifest.py`, `pipeline/pipeline.py`,
+  `tests/test_generalization.py` *(new)*, `tests/test_engine.py`,
+  `tests/test_secure_pipeline.py`, `docs/USE-CASES.md` (#1 → done).
 
 ## Validation Plan
-- Unit: manifest builder produces a 0-PII manifest (grep-style assert no raw
-  value; round-trip verdict correct on a known match and a forced mismatch);
-  new console helpers; PDF extraction.
-- Integration: run the demo with manifest path set → manifest file is 0-PII;
-  `AppTest` renders all six sections with no raw value and shows the verdict.
-- Reproducibility: `docker-compose up` serves the expanded console; manifest on
-  the shared volume; refresh shows the latest run.
-- Regression: full pytest suite + ruff clean; existing demo CLI (View B raw
-  side-by-side) unchanged.
+- Unit: DOB→age across formats + unparseable fallback; ADDRESS→region + no-state
+  fallback; **assert raw value absent** from every descriptor.
+- Engine: a `GENERALIZE`-mapped span is replaced by a descriptor, not vaulted
+  (`vault.restore` of it → None), recorded with `Strategy.GENERALIZE`.
+- Round-trip: a doc with DOB+SSN → SSN restores exactly, DOB stays generalized,
+  verdict `matches=True` with `generalized_count==1`.
+- Integration: demo on the fixture shows the DOB as an age in the redacted doc and
+  a `matches=True` verdict; zero-leakage + perf suites unaffected.
