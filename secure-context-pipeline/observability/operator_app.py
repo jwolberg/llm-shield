@@ -22,6 +22,7 @@ import streamlit as st  # noqa: E402
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE, EntitySpan  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
+from obfuscation.engine.engine import ObfuscationEngine  # noqa: E402
 from observability.console import (  # noqa: E402
     audit_display_rows,
     highlighted_segments,
@@ -31,10 +32,11 @@ from observability.inspector import payload_pii_leaks  # noqa: E402
 from observability.run_manifest import EntityTag  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
-from pipeline.presend_check import PreSendCheckError  # noqa: E402
+from pipeline.presend_check import PreSendCheckError, PreSendDetectionError  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
 from settings import AppSettings  # noqa: E402
 from store.store import SecureDocumentStore  # noqa: E402
+from vault.vault import SessionVault  # noqa: E402
 
 USER_ID = "operator"
 
@@ -68,6 +70,20 @@ def _demo_llm():
             f"{next((m.group(0) for m in TOKEN_RE.finditer(user)), 'on file')}."
         )
     return llm
+
+
+async def _surviving_values(original: str, query: str, detector) -> list[tuple[str, str]]:
+    """Privileged diagnostic for a pre-send block: which detected raw values
+    survive obfuscation. Reproduces obfuscation with a fresh vault (a surviving
+    value is one the engine didn't replace — independent of which surrogates are
+    minted), then reports detected spans whose value still appears in the payload.
+    """
+    engine = ObfuscationEngine(detector, SessionVault())
+    obf_context = await engine.obfuscate(original)
+    obf_query = await engine.obfuscate(query)
+    payload = f"{obf_context.text}\n{obf_query.text}"
+    spans = detector.detect(f"{original}\n{query}")
+    return sorted({(s.entity_type, s.value) for s in spans if s.value and s.value in payload})
 
 
 def main() -> None:
@@ -121,15 +137,36 @@ def main() -> None:
                 pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
             )
             state.result = (labels[doc_id], original, answer)
-        except PreSendCheckError:
+        except PreSendCheckError as exc:
             # Fail-closed: a raw value was still in the outbound payload, so nothing
-            # was sent to the LLM. Surface it cleanly instead of crashing.
+            # was sent to the LLM. Surface which guard fired + a privileged diagnostic.
             state.result = None
+            if isinstance(exc, PreSendDetectionError):
+                why = (
+                    "the **re-detection backstop** — the detector still found these "
+                    f"entity type(s) surviving in the payload: **{', '.join(exc.leaked_types)}**"
+                )
+            else:
+                why = (
+                    "the **vault guard** — a value the vault obfuscated still appears in "
+                    f"the payload (token id(s): {exc.leaked_tokens})"
+                )
             st.error(
-                "🛑 Blocked by the pre-send guard: a sensitive value was still present "
-                "in the obfuscated payload (likely an entity the detector missed), so "
-                "**nothing was sent to the LLM**. Try a different document or report the gap."
+                f"🛑 Blocked by {why}, so **nothing was sent to the LLM**. "
+                "This usually means the detector missed an occurrence of an entity."
             )
+            survivors = asyncio.run(_surviving_values(original, query, detector))
+            if survivors:
+                st.caption(
+                    "**Privileged diagnostic** — detected values that survived obfuscation "
+                    "(in-boundary view; not logged or sent anywhere):"
+                )
+                st.table([{"entity type": t, "surviving value": v} for t, v in survivors])
+            else:
+                st.caption(
+                    "No exact survivor reproduced — the block likely came from overlapping "
+                    "or partial detection. Check the highlighted original below."
+                )
         except Exception as exc:  # surface provider/model errors instead of crashing
             state.result = None
             st.error(
