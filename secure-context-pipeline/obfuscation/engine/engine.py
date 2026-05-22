@@ -20,7 +20,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from core.models import Category, EntitySpan, Strategy
+from core.models import Category, EntitySpan, Strategy, overlaps_any
 from core.protocols import DetectorProtocol, VaultProtocol
 from detection.config import CATALOG_BY_NAME
 from obfuscation.config import VISIBLE_ENTITY_TYPES, strategy_for
@@ -115,7 +115,7 @@ class ObfuscationEngine:
             s
             for s in detected
             if s.entity_type not in self._visible_types
-            and not any(s.start < v.end and v.start < s.end for v in visible)
+            and not overlaps_any(s.start, s.end, visible)
         ]
         spans = self._select_non_overlapping(candidates)
         # First pass: mint a surrogate per span and build the value->surrogate map

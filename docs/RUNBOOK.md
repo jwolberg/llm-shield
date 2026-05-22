@@ -50,7 +50,7 @@ AUDIT_LOG_PATH=audit.jsonl python demo.py   # writes audit.jsonl + run_manifest.
 
 ## 2. Run the automated test suite
 
-189 tests, including the bundled PDF fixture, the 5 mandated scenarios, a
+193 tests, including the bundled PDF fixture, the 5 mandated scenarios, a
 100-run zero-leakage check, and the performance benchmarks.
 
 ```bash

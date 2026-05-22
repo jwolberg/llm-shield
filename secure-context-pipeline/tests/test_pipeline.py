@@ -88,6 +88,20 @@ async def test_backstop_skips_visible_types() -> None:
     )
 
 
+async def test_backstop_skips_nonvisible_overlapping_visible() -> None:
+    # "Hemoglobin 11.1" mis-tagged NAME but also a visible LAB_RESULT: the engine
+    # keeps it visible, so the backstop must not flag the overlapping NAME.
+    detector = FakeDetector(
+        [
+            ("Hemoglobin 11.1", "NAME", Category.PII, 0.85),
+            ("Hemoglobin 11.1", "LAB_RESULT", Category.PHI, 0.6),
+        ]
+    )
+    await assert_detected_values_obfuscated(
+        "Hemoglobin 11.1 g/dL", "Hemoglobin 11.1 g/dL", detector, frozenset({"LAB_RESULT"})
+    )
+
+
 async def test_backstop_ignores_substring_of_longer_word() -> None:
     # "lien" (spaCy may mis-tag it NAME) must not false-positive inside "liens".
     detector = FakeDetector([("lien", "NAME", Category.PII, 0.9)])

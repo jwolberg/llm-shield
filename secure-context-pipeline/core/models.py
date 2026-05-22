@@ -7,6 +7,7 @@ on an audit/log type by design (PRD §7.7).
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -58,6 +59,15 @@ def appears_as_token(value: str, text: str) -> bool:
     if not value:
         return False
     return re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text) is not None
+
+
+def overlaps_any(start: int, end: int, spans: Iterable[EntitySpan]) -> bool:
+    """True if ``[start, end)`` overlaps any of ``spans``. Used to carve visible
+    regions (kept clinical facts) out of obfuscation AND the leak guards
+    consistently: a non-visible span overlapping a visible one (e.g.
+    "Hemoglobin 11.1" mis-tagged NAME over a LAB_RESULT) is kept visible by the
+    engine, so the guards must not flag it as a leak."""
+    return any(start < s.end and s.start < end for s in spans)
 
 
 @dataclass(frozen=True, slots=True)

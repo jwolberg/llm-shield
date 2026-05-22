@@ -72,7 +72,7 @@ Run the suite and the linter from the **repo root** (pytest is configured in
 `pyproject.toml`, so it finds the tests and sets the import path automatically):
 
 ```bash
-pytest                                       # full suite — 189 tests
+pytest                                       # full suite — 193 tests
 pytest -q                                    # quiet
 ruff check secure-context-pipeline demo.py   # lint
 ```

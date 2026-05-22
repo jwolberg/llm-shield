@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import asyncio
 
-from core.models import appears_as_token
+from core.models import appears_as_token, overlaps_any
 from core.protocols import DetectorProtocol, VaultProtocol
 
 
@@ -86,11 +86,17 @@ async def assert_detected_values_obfuscated(
     not caught here either, so "zero PII in transit" remains bounded by recall.
     """
     spans = await asyncio.to_thread(detector.detect, source)  # CPU-bound; off the loop
+    # Mirror the engine's overlap carve-out: a non-visible span overlapping a
+    # visible region (e.g. "Hemoglobin 11.1" mis-tagged NAME over a LAB_RESULT)
+    # is kept visible by the engine, so it is not a leak.
+    visible = [s for s in spans if s.entity_type in visible_types]
     leaked_types = sorted(
         {
             span.entity_type
             for span in spans
-            if span.entity_type not in visible_types and appears_as_token(span.value, payload)
+            if span.entity_type not in visible_types
+            and not overlaps_any(span.start, span.end, visible)
+            and appears_as_token(span.value, payload)
         }
     )
     if leaked_types:

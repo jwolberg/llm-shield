@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
 from audit.audit_log import AuditLog  # noqa: E402
-from core.models import TOKEN_RE, EntitySpan  # noqa: E402
+from core.models import TOKEN_RE, EntitySpan, appears_as_token, overlaps_any  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
 from obfuscation.config import VISIBLE_ENTITY_TYPES  # noqa: E402
 from obfuscation.engine.engine import ObfuscationEngine  # noqa: E402
@@ -105,8 +105,14 @@ async def _surviving_values(original: str, query: str, detector) -> list[tuple[s
     survivors: set[tuple[str, str]] = set()
     for source in (original, query):
         obf = await engine.obfuscate(source)
-        for s in detector.detect(source):
-            if s.entity_type not in VISIBLE_ENTITY_TYPES and s.value and s.value in obf.text:
+        spans = detector.detect(source)
+        visible = [s for s in spans if s.entity_type in VISIBLE_ENTITY_TYPES]
+        for s in spans:
+            if (
+                s.entity_type not in VISIBLE_ENTITY_TYPES
+                and not overlaps_any(s.start, s.end, visible)
+                and appears_as_token(s.value, obf.text)
+            ):
                 survivors.add((s.entity_type, s.value))
     return sorted(survivors)
 
