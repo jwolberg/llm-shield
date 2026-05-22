@@ -31,7 +31,7 @@ from observability.run_manifest import (
     build_manifest,
     write_manifest,
 )
-from pipeline.presend_check import assert_no_raw_values
+from pipeline.presend_check import assert_no_detected_entities, assert_no_raw_values
 from pipeline.session import SessionManager
 
 #: The LLM sees only tokens; instruct it to preserve them verbatim so the
@@ -66,6 +66,7 @@ class Pipeline:
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     ) -> None:
         self._vault = vault
+        self._detector = detector
         self._engine = ObfuscationEngine(detector, vault, default_threshold=default_threshold)
         self._llm = llm
         self._system_prompt = system_prompt
@@ -75,8 +76,16 @@ class Pipeline:
         obf_query = await self._engine.obfuscate(query)  # same vault -> shared tokens
         user_prompt = f"Context:\n{obf_context.text}\n\nQuestion: {obf_query.text}"
 
-        # Fail-closed: nothing leaves the boundary until this passes.
+        # Fail-closed: nothing leaves the boundary until both guards pass.
+        # (1) vault-backed: no obfuscated raw value survives in the payload.
         await assert_no_raw_values(f"{self._system_prompt}\n{user_prompt}", self._vault)
+        # (2) independent backstop: the detector finds no unprotected entity in
+        # the obfuscated context+query (the system prompt is static, no user PII).
+        await assert_no_detected_entities(
+            f"{obf_context.text}\n{obf_query.text}",
+            self._detector,
+            await self._vault.known_surrogates(),
+        )
 
         answer = await self._llm.complete(self._system_prompt, user_prompt)
         return PipelineResult(
