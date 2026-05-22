@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — Phases 0–8 built; post-build review hardening landed on branch `post-build-review-fixes` (collision fixes, deterministic pre-send backstop, detector recall, DOB precision — outside the ticket structure). **Phase 9 (clinical-facts-visible policy) is the active phase**; P8-T4 (#3 privileged-content block) remains an open to-do; #5/#6 deferred.
-- Current phase: Phase 9 — De-identification policy (clinical facts visible).
-- Current ticket: P9-T1 (flip `VISIBLE_ENTITY_TYPES` default to clinical facts) — Todo, not started.
+- Overall status: In Progress — Phases 0–9 built; post-build review hardening landed on branch `post-build-review-fixes` (collision fixes, deterministic pre-send backstop, detector recall, DOB precision — outside the ticket structure). **Phase 9 (clinical-facts-visible policy) complete**; P8-T4 (#3 privileged-content block) remains the one open to-do; #5/#6 deferred.
+- Current phase: Phase 9 — De-identification policy (clinical facts visible) — Complete.
+- Current ticket: none active; P8-T4 (privileged-content block) is the remaining open item.
 - Blockers: None
-- Done: P0-T1..P8-T3 (P8-T4 open). ruff clean; 185 tests pass on `post-build-review-fixes`.
+- Done: P0-T1..P8-T3, P9-T1..P9-T4 (P8-T4 open). ruff clean; 186 tests pass on `post-build-review-fixes`.
 
 ---
 
@@ -451,7 +451,7 @@
   - Acceptance criteria: clinical facts left in place by default; identity types
     still obfuscated; per-type override preserved (HIPAA §164.514(b); PRD §7.3).
   - Commit: references P9-T1.
-  - Status: Todo
+  - Status: Complete
 - P9-T2 — Wire `visible_types` through the pre-send re-detection backstop
   - Objective: pass the engine's visible types into `assert_detected_values_obfuscated`
     so an intentionally-visible clinical fact surviving in the payload does not
@@ -461,7 +461,7 @@
   - Acceptance criteria: a visible clinical fact surviving in the payload does not
     raise `PreSendDetectionError`; a real identifier surviving still blocks (ARCH §5 #2).
   - Commit: references P9-T2.
-  - Status: Todo
+  - Status: Complete
 - P9-T3 — Update the zero-leakage harness to the new policy
   - Objective: the 100-run leakage test must stop treating clinical facts
     (diagnosis) as must-not-leak secrets; it must still assert every **identifier**
@@ -471,7 +471,7 @@
   - Acceptance criteria: zero **identifier** leakage over 100 runs; clinical facts
     permitted in payload; audit still raw-value-free (challenge zero-leakage; ARCH §5 #3).
   - Commit: references P9-T3.
-  - Status: Todo
+  - Status: Complete
 - P9-T4 — Docs: policy, rationale, caveats
   - Objective: record the de-identification policy and its HIPAA grounding plus the
     caveats — rare-diagnosis re-identification risk (Safe Harbor "no actual
@@ -483,7 +483,7 @@
   - Acceptance criteria: docs state the policy + rationale + caveats with no
     overclaim; STRATEGY.md reflects that the approach is now applied to clinical facts.
   - Commit: references P9-T4.
-  - Status: Todo
+  - Status: Complete
 
 ---
 
@@ -522,19 +522,20 @@
 32. P8-T2
 33. P8-T3
 34. P8-T4 *(to-do)*
-35. P9-T1 *(to-do)*
-36. P9-T2 *(to-do)*
-37. P9-T3 *(to-do)*
-38. P9-T4 *(to-do)*
+35. P9-T2 *(accommodations landed before the flip to keep tests green)*
+36. P9-T3
+37. P9-T1 *(the flip)*
+38. P9-T4
 
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **P9-T1 — flip `VISIBLE_ENTITY_TYPES` default to clinical facts** — start of the
-  Phase 9 de-identification-policy work (HIPAA Safe Harbor alignment). Then P9-T2
-  (backstop wiring), P9-T3 (leakage harness), P9-T4 (docs).
-- **P8-T4 — minimal privileged-content policy block (issue #3)** — still open; the
-  remaining security-significant item from Phase 8.
+- **P8-T4 — minimal privileged-content policy block (issue #3)** — the one open
+  to-do; the remaining security-significant item. (Phase 9 de-identification
+  policy is now complete.)
+- Follow-up: sync README §2/§4 with the review-fix branch (recall recognizers for
+  SETTLEMENT_TERMS / TRANSACTION / LAB_RESULT, DOB precision) — see
+  docs/implementation-notes.md.
 - Run paths: `docker-compose up`, `python demo.py`, operator console
   (`streamlit run …/operator_app.py`).
 

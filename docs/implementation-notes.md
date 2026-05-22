@@ -635,3 +635,38 @@ lab values) is now obfuscated through the engine; previously it sailed through.
   ("[token]mg/dL") after the value is tokenized; the sensitive number is removed.
 - The fundamental limit stands: recall bounds "zero PII in transit". The real
   next step is an independent detection mechanism (medical/LLM-based NER).
+
+## Phase 9 — clinical facts visible by default (HIPAA Safe Harbor) (2026-05-22)
+
+Policy change (P9-T1..T4): de-identified clinical facts (DIAGNOSIS, MEDICATION,
+LAB_RESULT) are now **visible by default** rather than tokenized.
+
+- **Rationale:** under HIPAA Safe Harbor (45 CFR §164.514(b)), the 18 identifiers
+  are what make a record PHI; clinical facts are not among them. Once identity is
+  removed they are de-identified, so tokenizing them only destroys LLM reasoning
+  value for ~zero re-identification gain — and contradicts the product's own
+  approach ("useful for reasoning, useless for re-identification"). The earlier
+  default (obfuscate everything) was over-conservative.
+- **Caveats (left configurable):** rare condition + age/region can still
+  re-identify (Safe Harbor "no actual knowledge"); 42 CFR Part 2 / HIV /
+  behavioral-health carry heightened protection. The strategy map still has
+  DIAGNOSIS→TOKENIZE as the fallback if a deployment removes it from the visible set.
+
+**Implementation-order deviation (kept the suite green per commit):** the
+accommodations were landed *before* the flip — P9-T2 (wire `visible_types` through
+the pre-send backstop; no-op while the set is empty), then P9-T3 (leak checks),
+then P9-T1 (the flip). Committing P9-T1 first would have left the suite red.
+
+**P9-T3 expanded beyond the planned `test_leakage.py`:** `known_raw_values` in the
+sample fixture was consumed by leak assertions in test_secure_pipeline,
+test_mandated_scenarios, test_fixtures, and demo.py. Split it into
+`known_identifiers` (leak-checked) + `clinical_facts` (visible), with
+`known_raw_values` kept as a combined property for extraction/restoration checks.
+
+**Also touched (part of making the flip correct):** `payload_pii_leaks` (View B /
+operator console) now excludes visible types, so a visible clinical fact is not
+flagged as a leak; "0 PII" messaging reworded to "0 identifier PII".
+
+**Follow-up (out of P9 scope):** README §2/§4 still describe some entities as
+undetected (SETTLEMENT_TERMS / TRANSACTION / LAB_RESULT) that the review-fix branch
+later added recognizers for — worth a docs sync pass.
