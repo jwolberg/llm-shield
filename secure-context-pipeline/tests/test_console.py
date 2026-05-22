@@ -92,6 +92,13 @@ def test_segments_to_html_marks_entities_and_escapes() -> None:
     assert "574-22-1234" not in out  # only obfuscated text is shown
 
 
+def test_segments_to_html_distinguishes_visible_types() -> None:
+    segs = highlighted_segments(_REDACTED, _TAGS)
+    obfuscated = segments_to_html(segs)
+    kept = segments_to_html(segs, visible_types=frozenset({"NAME"}))
+    assert "kept (visible)" in kept and "kept (visible)" not in obfuscated  # green vs amber
+
+
 def test_flow_rows_map_steps() -> None:
     rows = flow_rows([FlowStep("guard", "0 PII", True), FlowStep("round-trip", "MISMATCH", False)])
     assert rows[0] == {"step": "guard", "detail": "0 PII", "ok": "✓"}

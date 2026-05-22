@@ -670,3 +670,19 @@ flagged as a leak; "0 PII" messaging reworded to "0 identifier PII".
 **Follow-up (out of P9 scope):** README §2/§4 still describe some entities as
 undetected (SETTLEMENT_TERMS / TRANSACTION / LAB_RESULT) that the review-fix branch
 later added recognizers for — worth a docs sync pass.
+
+### Phase 9 follow-up — visible regions win overlap (2026-05-22)
+
+Found during operator-console testing on a real lab report: spaCy NER reads a
+lab value ("Hemoglobin 11.1") as a PERSON (NAME, 0.85) which outranked the
+LAB_RESULT detection (0.60) in overlap resolution, so the clinical fact got
+*pseudonymized* ("Dr. Cindy Alexander") — defeating the Phase 9 policy.
+**Decision:** a visible region wins overlap — drop any non-visible span that
+overlaps a visible one before obfuscating. Clinical facts (and their regions)
+are now protected from mis-tagging. The operator-console highlight mirrors this
+carve-out and colors kept facts green vs obfuscated amber, so a highlight no
+longer implies redaction.
+
+Note: a specimen/collection date (e.g. "Collected 2026-04-21") is redacted, not
+kept — correct under HIPAA Safe Harbor, where date elements more specific than a
+year ARE identifiers. (Generalizing such dates to year is a possible enhancement.)

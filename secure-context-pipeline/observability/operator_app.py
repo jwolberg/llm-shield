@@ -22,6 +22,7 @@ import streamlit as st  # noqa: E402
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE, EntitySpan  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
+from obfuscation.config import VISIBLE_ENTITY_TYPES  # noqa: E402
 from obfuscation.engine.engine import ObfuscationEngine  # noqa: E402
 from observability.console import (  # noqa: E402
     audit_display_rows,
@@ -208,8 +209,21 @@ def main() -> None:
 
         st.subheader(f"Round-trip — {filename}")
 
-        st.caption("**1. Original document** — detected entities highlighted (privileged view):")
-        body = segments_to_html(highlighted_segments(original, _tags(spans)))
+        st.caption(
+            "**1. Original document** — detected entities highlighted (privileged view). "
+            "🟩 kept visible (de-identified clinical fact) · 🟨 obfuscated (identifier):"
+        )
+        # Mirror the engine's overlap carve-out so the highlight matches what is
+        # actually obfuscated: a visible region wins, dropping an overlapping
+        # non-visible mis-detection (e.g. "Hemoglobin 11.1" read as a NAME).
+        visible_spans = [s for s in spans if s.entity_type in VISIBLE_ENTITY_TYPES]
+        shown = [
+            s
+            for s in spans
+            if s.entity_type in VISIBLE_ENTITY_TYPES
+            or not any(s.start < v.end and v.start < s.end for v in visible_spans)
+        ]
+        body = segments_to_html(highlighted_segments(original, _tags(shown)), VISIBLE_ENTITY_TYPES)
         st.markdown(
             f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
             unsafe_allow_html=True,

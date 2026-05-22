@@ -105,11 +105,19 @@ class ObfuscationEngine:
     async def obfuscate(self, text: str) -> ObfuscationResult:
         # Detection is CPU-bound (spaCy/Presidio); offload to a worker thread so
         # it does not block the event loop (PRD §8 async-everywhere NFR).
-        spans = await asyncio.to_thread(self._detector.detect, text)
-        spans = self._select_non_overlapping(spans)
-        # Visible types are left in place (kept as facts), so they are not
-        # substituted, transformed, or audited as obfuscations.
-        spans = [s for s in spans if s.entity_type not in self._visible_types]
+        detected = await asyncio.to_thread(self._detector.detect, text)
+        # A visible region (a kept clinical fact) wins overlap: drop any
+        # non-visible span overlapping it, so a fact mis-read as another type
+        # (e.g. spaCy tagging "Hemoglobin 11.1" as a NAME) is NOT pseudonymized
+        # away. Visible types are then left in place (not substituted or audited).
+        visible = [s for s in detected if s.entity_type in self._visible_types]
+        candidates = [
+            s
+            for s in detected
+            if s.entity_type not in self._visible_types
+            and not any(s.start < v.end and v.start < s.end for v in visible)
+        ]
+        spans = self._select_non_overlapping(candidates)
         # First pass: mint a surrogate per span and build the value->surrogate map
         # for the consistency sweep.
         transformations: list[Transformation] = []
