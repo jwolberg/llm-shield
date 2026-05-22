@@ -119,6 +119,14 @@ in the docs, deviations, and tradeoffs. Newest first.
   checks the 0-PII payload assertion + that the raw SSN never appears in the
   displayed payload. Empty-state load is also covered.
 
+### P7-T3 — Docs / run path
+
+- **No new dependency:** the operator app uses the existing core stack +
+  `streamlit` (already the `[observability]` extra), so the run path is
+  `pip install -e ".[observability]"` + `streamlit run …/operator_app.py` — no
+  env vars (it's self-contained and in-memory). README updated; the shareable
+  console's light image is unchanged. Headless start verified.
+
 ### Post-P6 refinement — tabs + clearer dev instructions
 
 - **Console sections are now `st.tabs`** (navigation tabs) instead of a long

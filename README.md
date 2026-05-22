@@ -108,6 +108,17 @@ AUDIT_LOG_PATH=audit.jsonl streamlit run \
 If the console shows **"No run manifest found,"** you skipped step 1 or started
 streamlit without `AUDIT_LOG_PATH`. `docker-compose up` does all of this for you.
 
+**Operator console (interactive — upload your own document):** a separate,
+**privileged** console where you upload a PDF/DOCX/TXT (encrypted at rest,
+per-user key — challenge R1), pick it from a dropdown of stored documents, and
+run obfuscation on it. It's in-boundary (it may show raw values) — deliberately
+*not* the shareable audit console above. No env vars needed:
+
+```bash
+pip install -e ".[observability]"            # adds streamlit
+streamlit run secure-context-pipeline/observability/operator_app.py
+```
+
 ---
 
 ## 1. Threat model — what attacks does the design resist?

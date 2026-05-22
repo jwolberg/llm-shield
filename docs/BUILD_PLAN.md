@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: In Progress — Phases 0–6 complete; **Phase 7 (operator console) in progress.**
-- Current phase: Phase 7 — Interactive secure-store operator console (challenge R1).
-- Current ticket: P7-T3 (wire deps/docs) — last Phase 7 ticket.
+- Overall status: **All tickets complete** (Phases 0–7).
+- Current phase: — (build complete)
+- Current ticket: — (none; all 30 tickets done)
 - Blockers: None
-- Done: **Phases 0–6 complete** (P0-T1..P6-T5). Phase 7: P7-T1 (store list_documents), P7-T2 (privileged operator console — upload→store→dropdown→obfuscate). ruff clean, 158 tests pass.
+- Done: **Phases 0–7 complete** (P0-T1..P7-T3). Phase 7 added an interactive privileged operator console (upload→encrypted store→dropdown→obfuscate, challenge R1), separate from the shareable audit console. ruff clean, 158 tests pass.
 
 ---
 
@@ -365,7 +365,7 @@
   - Depends on: P7-T2.
   - Acceptance criteria: documented run path; the shareable console stays light/unchanged.
   - Commit: references P7-T3.
-  - Status: Todo
+  - Status: Complete
 
 ---
 
@@ -404,9 +404,11 @@
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **Start with: P7-T2 — privileged operator console** (P7-T1 store support is done).
-- Why: the upload→store→dropdown→obfuscate UI is the user-facing core of the
-  feature; it composes the existing SecurePipeline over the new `list_documents`.
+- **None — all 30 tickets (Phases 0–7) are complete.** Run paths: `docker-compose up`
+  (demo + shareable console), `pip install -e . && python demo.py` (CLI demo), and
+  `streamlit run secure-context-pipeline/observability/operator_app.py` (interactive
+  operator console).
+- Next work would be the documented next-day items — out of current scope.
 
 ## Deferred / Out of Scope
 - Vector/semantic RAG, embeddings, vector DB (PRD §3 non-goals).
