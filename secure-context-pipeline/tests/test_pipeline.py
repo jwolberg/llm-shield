@@ -88,6 +88,14 @@ async def test_backstop_skips_visible_types() -> None:
     )
 
 
+async def test_backstop_ignores_substring_of_longer_word() -> None:
+    # "lien" (spaCy may mis-tag it NAME) must not false-positive inside "liens".
+    detector = FakeDetector([("lien", "NAME", Category.PII, 0.9)])
+    await assert_detected_values_obfuscated("a lien filed", "the liens filed", detector)  # ok
+    with pytest.raises(PreSendDetectionError):
+        await assert_detected_values_obfuscated("a lien filed", "a lien filed", detector)
+
+
 async def test_backstop_error_reports_types_not_values() -> None:
     detector = FakeDetector([("Jane Roe", "NAME", Category.PII, 0.9)])
     with pytest.raises(PreSendDetectionError) as exc:

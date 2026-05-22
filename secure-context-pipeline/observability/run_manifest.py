@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from core.models import TOKEN_RE
+from core.models import TOKEN_RE, appears_as_token
 
 
 class ManifestLeakError(RuntimeError):
@@ -111,7 +111,9 @@ def build_manifest(
 ) -> RunManifest:
     # Fail-closed: nothing with a raw value gets persisted.
     haystack = f"{redacted_document}\n{outbound_payload}"
-    leaked = sorted({value for value in forbidden_raw_values if value and value in haystack})
+    # Word-boundary match (like the engine sweep / leak guards) so a short value
+    # isn't false-flagged inside a longer word ("lien" within "liens").
+    leaked = sorted({value for value in forbidden_raw_values if appears_as_token(value, haystack)})
     if leaked:
         raise ManifestLeakError(leaked)
     return RunManifest(

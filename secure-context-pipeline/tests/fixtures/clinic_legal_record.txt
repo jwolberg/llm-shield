@@ -1,4 +1,9 @@
-CONFIDENTIAL CLIENT INTAKE — Whitfield & Associates, LLP
+CONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE — Whitfield & Associates, LLP
+Re: Margaret Chen — Personal Injury / Disability Matter
+
+================================================================
+SECTION 1 — CLIENT INTAKE (PII)
+================================================================
 
 Client: Margaret Chen.
 Date of birth: 03/14/1979.
@@ -6,17 +11,196 @@ SSN: 574-22-1234.
 Email: margaret.chen@example.com
 Phone: 415-867-5309.
 
-MEDICAL SUMMARY (PHI)
+Margaret Chen retained this office on referral from her primary care
+physician following a motor-vehicle incident. She presents as the sole
+plaintiff in the matter described below. All correspondence regarding
+Margaret Chen should be directed to the supervising attorney of record and
+treated as confidential. The client confirmed her contact details at intake
+and consented to coordination of care records between her treating providers
+and counsel for the limited purpose of this matter.
+
+Intake was completed over two sessions. During the first session the client
+described persistent symptoms and an inability to return to full-time work.
+During the second session counsel reviewed the retainer terms, the scope of
+representation, and the client's obligations regarding disclosure of medical
+records. The client's identity was verified against a government-issued photo
+identification and the details above were transcribed directly from that
+record.
+
+================================================================
+SECTION 2 — MEDICAL SUMMARY (PHI)
+================================================================
+
 Margaret Chen was assigned MRN: 4471902 at the treating facility. She was
 diagnosed with diabetes and also presents with hypertension. Current
 medication includes metformin and lisinopril, reviewed at each visit.
 
-LEGAL MATTER (LEGAL)
+Clinical course. The treating team documented an established history of
+diabetes with associated peripheral symptoms, alongside longstanding
+hypertension managed pharmacologically. The client reports good adherence to
+metformin and lisinopril and denies new adverse effects. Blood pressure has
+trended toward the upper end of the target range during periods of elevated
+pain, which the treating physician attributes to the stress of the ongoing
+recovery rather than a change in the underlying hypertension.
+
+Visit summaries. At the initial post-incident visit the client reported sleep
+disruption and reduced mobility. At the follow-up visit the treating physician
+noted gradual improvement in range of motion but continued fatigue. A
+subsequent visit focused on medication reconciliation: the metformin regimen
+was continued unchanged and the lisinopril dose was confirmed appropriate for
+the client's blood-pressure readings. The treating physician's assessment
+throughout has been that the pre-existing diabetes and hypertension are stable
+and are being managed independently of the injuries that gave rise to this
+matter.
+
+Records requested. Counsel has requested complete records from each treating
+provider, including office notes, imaging reports, and the full medication
+administration history. The clinical narrative confirms that the diabetes and
+hypertension predate the incident and that metformin and lisinopril were both
+prescribed well before the date of loss. This distinction is material to the
+damages analysis: the defense is expected to argue that a portion of the
+client's reported limitations is attributable to her pre-existing conditions
+rather than to the incident.
+
+Care coordination. The treating physician and counsel agreed that future
+clinical correspondence concerning Margaret Chen would reference the matter
+number rather than personal identifiers wherever practical, to limit the
+exposure of protected health information. Nonetheless, the underlying records
+necessarily contain the client's name, date of birth, and medical record
+number, all of which are reproduced in this consolidated file for the
+convenience of the litigation team.
+
+================================================================
+SECTION 3 — LEGAL MATTER (LEGAL)
+================================================================
+
 This office represents Margaret Chen in Case No. 3:24-cv-01882. Settlement
 discussions to date remain privileged and confidential.
 
-FINANCIAL (FIN)
+Procedural posture. The complaint was filed and served, and the matter is
+proceeding through discovery. Counsel has propounded written discovery and
+anticipates depositions of the treating physician and the defendant's retained
+expert. The court has set a schedule that contemplates a settlement conference
+following the close of fact discovery. Counsel's working theory of liability,
+the planned sequencing of expert disclosures, and the internal valuation of
+the claim are recorded in a separate strategy memorandum and are not
+reproduced here.
+
+Settlement narrative. The defense has signaled a willingness to discuss
+resolution. Counsel's internal assessment of an acceptable settlement range,
+the reservation values, and the negotiating sequence are privileged and are
+intentionally omitted from this consolidated file. What can be stated for the
+record is that any settlement reached on behalf of Margaret Chen will require
+the client's written authorization and will be documented under seal.
+
+Privilege management. Because this file commingles medical records with
+counsel's analysis, the entire document is marked confidential. Should any
+portion be produced in discovery, the medical records will be produced subject
+to a protective order and the analysis sections will be withheld or redacted.
+Counsel has instructed staff that the strategy memorandum, the valuation
+worksheet, and any notes reflecting counsel's mental impressions are not to be
+transmitted outside the firm.
+
+================================================================
+SECTION 4 — FINANCIAL (FIN)
+================================================================
+
 The retainer was drawn from Account Number: 100244873910. The firm's tax id
 (EIN) on record is 47-6291043.
 
+Trust accounting. Client funds are held in the firm's IOLTA trust account and
+disbursed only against itemized invoices. The retainer associated with
+Margaret Chen was deposited at engagement and is drawn down as fees and costs
+are incurred. Costs to date include filing fees, service of process, the court
+reporter's appearance at the preservation deposition, and the treating
+physician's record-production charge. Each disbursement is logged against the
+matter and reconciled monthly.
+
+Billing summary. Invoices are issued on a monthly cycle and reference the
+matter number rather than the client's personal identifiers. The most recent
+statement reflected professional time, advanced costs, and the remaining trust
+balance. The client has been advised that any settlement proceeds will first
+satisfy outstanding medical liens and advanced costs before the contingency
+fee is calculated, consistent with the retainer agreement.
+
+Liens and subrogation. The treating facility associated with MRN: 4471902 has
+asserted a lien against any recovery for the unreimbursed cost of care. The
+client's health plan may also assert a subrogation interest. Counsel will
+negotiate these claims as part of any global resolution so that the net
+recovery to Margaret Chen is maximized.
+
+================================================================
+SECTION 5 — CORRESPONDENCE LOG (MIXED)
+================================================================
+
+The following entries summarize correspondence concerning Margaret Chen.
+Personal identifiers are reproduced only where necessary; the underlying
+letters are retained in the matter file.
+
+Entry 1. Letter to the treating physician requesting complete records for the
+client, referencing MRN: 4471902 and confirming the client's date of birth as
+03/14/1979 for record-matching purposes.
+
+Entry 2. Email to the client at margaret.chen@example.com confirming the
+upcoming settlement conference and reminding her that counsel will require
+written authorization before any offer is accepted on her behalf.
+
+Entry 3. Call to the client at 415-867-5309 to review the status of the
+diabetes and hypertension documentation and to confirm that the metformin and
+lisinopril prescriptions remain active.
+
+Entry 4. Internal note regarding the retainer drawn from Account Number:
+100244873910 and the reconciliation of advanced costs against the firm's
+records under EIN 47-6291043.
+
+================================================================
+SECTION 6 — DAMAGES & DEPOSITION PREPARATION (MIXED)
+================================================================
+
+Damages narrative. The economic and non-economic damages claimed on behalf of
+Margaret Chen rest on the distinction, developed in Section 2, between the
+injuries arising from the incident and the pre-existing diabetes and
+hypertension. Counsel will present the treating physician's testimony that the
+metformin and lisinopril regimens were stable before and after the date of
+loss, so that the additional limitations the client now reports are not
+explained by her chronic conditions. The wage-loss component is supported by
+the client's employment records and by the treating physician's opinion on
+work restrictions.
+
+Deposition preparation. In advance of her deposition, Margaret Chen was
+counseled to answer truthfully and within the scope of each question, to
+distinguish her chronic conditions from the incident-related symptoms, and to
+refer questions about her treatment to the records rather than estimating from
+memory. The client was reminded that her medical record number, MRN: 4471902,
+date of birth, 03/14/1979, and contact details are part of the record and may
+be referenced by opposing counsel, and that she need not volunteer information
+beyond the question asked.
+
+Expert coordination. Counsel anticipates a defense medical examination and has
+calendared the corresponding disclosures. The treating physician will be asked
+to address causation, the stability of the diabetes and hypertension, and the
+reasonableness of the metformin and lisinopril regimens in light of the
+client's overall presentation. The valuation of the claim and counsel's
+internal assessment of settlement posture remain confidential and are
+maintained in the separate strategy memorandum referenced in Section 3.
+
+Client communications. Status updates are sent to Margaret Chen at
+margaret.chen@example.com and confirmed by telephone at 415-867-5309. The
+client has been advised that no settlement will be accepted without her written
+authorization and that any recovery will be deposited to the trust account
+associated with Account Number: 100244873910 before disbursement. The firm's
+records under EIN 47-6291043 reflect the costs advanced to date.
+
+Outstanding items. Counsel is awaiting the final set of treating records
+referencing MRN: 4471902, the employment verification, and the lien statement
+from the treating facility. Once received, the damages model will be finalized
+and reviewed with Margaret Chen ahead of the settlement conference in Case No.
+3:24-cv-01882.
+
+================================================================
+END OF CONSOLIDATED FILE — Whitfield & Associates, LLP
+================================================================
+
 All correspondence regarding Margaret Chen should reference the matter above.
+This file is confidential and is intended solely for the litigation team of
+record.

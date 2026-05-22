@@ -84,6 +84,16 @@ async def test_corrupted_ciphertext_fails_safe_and_closed() -> None:
     assert await vault.find_leaks("anything") == [surrogate]
 
 
+async def test_find_leaks_ignores_substring_of_longer_word() -> None:
+    # A short raw value must not false-positive inside a longer word that merely
+    # contains it ("lien" within "liens") — matches the engine's word-boundary
+    # sweep, so the guard and the sweep agree.
+    vault = SessionVault()
+    await vault.obfuscate("lien", _counter_mint("TOK"))
+    assert await vault.find_leaks("the liens were filed") == []  # substring, not a leak
+    assert await vault.find_leaks("a lien was filed") != []  # standalone -> real leak
+
+
 async def test_find_leaks_empty_after_destroy() -> None:
     vault = SessionVault()
     await vault.obfuscate("John Smith", _counter_mint("TOK"))

@@ -27,6 +27,7 @@ dev = [
     "pytest-asyncio>=0.23",
     "ruff>=0.4",
     "mypy>=1.8",
+    "fpdf2>=2.7",  # regenerate the PDF fixture: scripts/make_fixture_pdf.py
 ]
 # Optional Tier-2 Streamlit ops console (View A). Not needed for the core demo.
 observability = [

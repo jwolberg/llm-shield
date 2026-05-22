@@ -25,6 +25,8 @@ from collections.abc import Callable
 
 from cryptography.fernet import Fernet, InvalidToken
 
+from core.models import appears_as_token
+
 _MAX_MINT_TRIES = 1000
 
 
@@ -98,7 +100,7 @@ class SessionVault:
                 # than skip it, since this guard gates the trust boundary.
                 leaks.append(surrogate)
                 continue
-            if raw in text:
+            if appears_as_token(raw, text):
                 leaks.append(surrogate)
         return leaks
 

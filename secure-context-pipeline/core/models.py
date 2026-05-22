@@ -49,6 +49,17 @@ class Direction(str, Enum):
 TOKEN_RE = re.compile(r"\[(PII|PHI|LEGAL|FIN)_([A-Z][A-Z_]*)_([0-9a-f]+)\]")
 
 
+def appears_as_token(value: str, text: str) -> bool:
+    """True if ``value`` occurs in ``text`` at word boundaries (not as a substring
+    of a longer word). Used by the leak guards so a short value (e.g. a word
+    spaCy mis-tags as a NAME, like "lien") isn't falsely reported as surviving
+    inside an unrelated word ("liens"). Mirrors the obfuscation engine's
+    word-boundary consistency sweep, so guard and sweep agree."""
+    if not value:
+        return False
+    return re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text) is not None
+
+
 @dataclass(frozen=True, slots=True)
 class EntitySpan:
     """A detected sensitive entity in a source text.

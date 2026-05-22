@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 
+from core.models import appears_as_token
 from core.protocols import DetectorProtocol, VaultProtocol
 
 
@@ -89,7 +90,7 @@ async def assert_detected_values_obfuscated(
         {
             span.entity_type
             for span in spans
-            if span.entity_type not in visible_types and span.value and span.value in payload
+            if span.entity_type not in visible_types and appears_as_token(span.value, payload)
         }
     )
     if leaked_types:
