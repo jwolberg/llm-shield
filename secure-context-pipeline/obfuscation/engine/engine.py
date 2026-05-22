@@ -77,6 +77,12 @@ class ObfuscationEngine:
         # Entity types left visible (not obfuscated) — "hide identity, keep facts".
         self._visible_types = VISIBLE_ENTITY_TYPES if visible_types is None else visible_types
 
+    @property
+    def visible_types(self) -> frozenset[str]:
+        """Entity types left in place (not obfuscated). Exposed so the pre-send
+        backstop can allow them rather than flag them as surviving leaks."""
+        return self._visible_types
+
     def _threshold_for(self, entity_type: str) -> float:
         definition = CATALOG_BY_NAME.get(entity_type)
         return definition.min_confidence if definition else self._default_threshold

@@ -80,11 +80,14 @@ class Pipeline:
         # (1) vault-backed: no obfuscated raw value survives in the payload.
         await assert_no_raw_values(f"{self._system_prompt}\n{user_prompt}", self._vault)
         # (2) independent backstop: nothing the detector finds in the raw
-        # context+query survives verbatim in the obfuscated payload.
+        # context+query survives verbatim in the obfuscated payload — except
+        # entity types intentionally left visible (e.g. de-identified clinical
+        # facts), which are allowed through by policy.
         await assert_detected_values_obfuscated(
             f"{context}\n{query}",
             f"{obf_context.text}\n{obf_query.text}",
             self._detector,
+            self._engine.visible_types,
         )
 
         answer = await self._llm.complete(self._system_prompt, user_prompt)
