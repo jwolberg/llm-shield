@@ -89,15 +89,24 @@ pytest -k "vault or session"                                         # by keywor
 > If `pytest`/`ruff` aren't on your PATH after install, use `python -m pytest` /
 > `python -m ruff` (some venv setups don't expose the console scripts).
 
-Optional Tier-2 audit console in dev (no Docker):
+Optional Tier-2 audit console in dev (no Docker). **Two steps, run from the repo
+root, and `AUDIT_LOG_PATH` must be set on *both*:**
 
 ```bash
-pip install -e ".[observability]"                                    # adds streamlit
-# Write the audit store + 0-PII run manifest (manifest path derives from AUDIT_LOG_PATH):
+pip install -e ".[observability]"                       # adds streamlit
+
+# 1. Populate the store. The env var is REQUIRED — it tells the demo to write
+#    audit.jsonl + run_manifest.json (plain `python demo.py` writes nothing).
 AUDIT_LOG_PATH=audit.jsonl python demo.py
+
+# 2. Serve the console at http://localhost:8501. Same env var so it reads the
+#    files step 1 just wrote (the manifest path derives from AUDIT_LOG_PATH).
 AUDIT_LOG_PATH=audit.jsonl streamlit run \
-  secure-context-pipeline/observability/streamlit_app.py             # serves the console at :8501
+  secure-context-pipeline/observability/streamlit_app.py
 ```
+
+If the console shows **"No run manifest found,"** you skipped step 1 or started
+streamlit without `AUDIT_LOG_PATH`. `docker-compose up` does all of this for you.
 
 ---
 

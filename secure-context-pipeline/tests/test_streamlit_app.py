@@ -54,10 +54,9 @@ async def test_console_renders_six_sections_with_no_raw_values(tmp_path, monkeyp
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
 
-    headers = " | ".join(h.value for h in at.header)
-    sections = ("1. Architecture", "2. Source", "3. Flow", "4. Audit", "5. Redacted", "6. Round")
-    for name in sections:
-        assert name in headers, f"missing section: {name}"
+    labels = " | ".join(tab.label for tab in at.tabs)
+    for name in ("Architecture", "Source", "Flow", "Audit", "Redacted", "Round-trip"):
+        assert name in labels, f"missing section tab: {name}"
 
     # Round-trip verdict shown.
     assert at.success and "matches the original" in at.success[0].value

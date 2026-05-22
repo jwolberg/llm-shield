@@ -89,6 +89,16 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Validated:** rebuilt both images and `docker-compose up` serves the expanded
   console reading the manifest from the shared volume.
 
+### Post-P6 refinement — tabs + clearer dev instructions
+
+- **Console sections are now `st.tabs`** (navigation tabs) instead of a long
+  scroll. The AppTest now asserts on `at.tabs` labels (content inside tabs stays
+  flat-accessible via `at.success`/`at.dataframe`/`at.markdown`).
+- **README dev-console steps rewritten** to be unmistakable: `AUDIT_LOG_PATH`
+  must be set on **both** the demo run (it writes the files) and the streamlit
+  run (it reads them); plain `python demo.py` writes nothing. The in-app
+  "no manifest" message now prints the exact commands. (Footgun reported in use.)
+
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project

@@ -56,75 +56,100 @@ def _manifest_path() -> str:
     return str(Path(audit).with_name("run_manifest.json")) if audit else "run_manifest.json"
 
 
+NO_MANIFEST_MSG = (
+    "No run manifest found. From the repo root run "
+    "`AUDIT_LOG_PATH=audit.jsonl python demo.py` first, then start this console "
+    "with the same env var "
+    "(`AUDIT_LOG_PATH=audit.jsonl streamlit run "
+    "secure-context-pipeline/observability/streamlit_app.py`)."
+)
+
+TAB_LABELS = (
+    "1 · Architecture",
+    "2 · Source",
+    "3 · Flow",
+    "4 · Audit (View A)",
+    "5 · Redacted doc",
+    "6 · Round-trip",
+)
+
+
 def main() -> None:
     import streamlit as st
 
     st.set_page_config(page_title="RAG-Shield — Secure Context Pipeline", layout="wide")
     st.title("RAG-Shield — Secure Context Pipeline")
+    st.caption(
+        "Shareable View A — token ids + entity types + the obfuscated document only; "
+        "no raw values. Read-only over the audit store + 0-PII run manifest."
+    )
 
     manifest = read_manifest(_manifest_path())
     events = read_events(os.getenv("AUDIT_LOG_PATH", "audit.jsonl"))
-
-    st.header("1. Architecture")
-    st.markdown(ARCHITECTURE_MD)
-
     if manifest is None:
-        st.warning(
-            "No run manifest found. Run the demo with `AUDIT_LOG_PATH` "
-            "(and/or `RUN_MANIFEST_PATH`) set to populate this page."
-        )
-    else:
-        source = manifest.source
-        st.header("2. Source document")
-        col1, col2, col3 = st.columns(3)
-        col1.metric("file", source.filename)
-        col2.metric("type", source.kind)
-        col3.metric("words", source.words)
+        st.warning(NO_MANIFEST_MSG)
 
-        st.header("3. Flow")
-        st.dataframe(flow_rows(manifest.flow), use_container_width=True)
+    architecture, source, flow, audit, redacted, roundtrip = st.tabs(TAB_LABELS)
 
-    st.header("4. Audit timeline (View A) — tagged entities")
-    if events:
-        counts = event_counts(events)
-        columns = st.columns(len(counts) or 1)
-        for column, (name, count) in zip(columns, counts.items(), strict=False):
-            column.metric(name, count)
-        st.dataframe(audit_display_rows(events), use_container_width=True)
-    else:
-        st.info("No audit events found.")
+    with architecture:
+        st.markdown(ARCHITECTURE_MD)
 
-    if manifest is not None:
-        st.header("5. Redacted document (exact text sent to the LLM)")
-        st.caption("Detected entities highlighted. This is 0-PII — what the external LLM received.")
-        body = segments_to_html(highlighted_segments(manifest.redacted_document, manifest.tags))
-        st.markdown(
-            f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
-            unsafe_allow_html=True,
-        )
-
-        st.header("6. Round-trip verification")
-        verdict = manifest.round_trip
-        if verdict.matches:
-            st.success(
-                f"✓ restored output matches the original — {verdict.entity_count} entities, "
-                f"{verdict.mismatch_count} mismatches"
-            )
+    with source:
+        if manifest is None:
+            st.info("Run the demo to populate the source document.")
         else:
-            st.error(
-                f"✗ round-trip MISMATCH — {verdict.mismatch_count} mismatch(es) "
-                f"across {verdict.entity_count} entities"
-            )
-        st.caption(
-            "The raw original↔restored side-by-side is shown only in the in-process "
-            "View B (CLI) — never persisted here."
-        )
+            col1, col2, col3 = st.columns(3)
+            col1.metric("file", manifest.source.filename)
+            col2.metric("type", manifest.source.kind)
+            col3.metric("words", manifest.source.words)
 
-    st.divider()
-    st.caption(
-        "Shareable View A: token ids + entity types + the obfuscated document only — "
-        "no raw values. Read-only over the audit store + 0-PII run manifest."
-    )
+    with flow:
+        if manifest is None:
+            st.info("Run the demo to populate the flow.")
+        else:
+            st.dataframe(flow_rows(manifest.flow), use_container_width=True)
+
+    with audit:
+        st.caption("Tagged entities (type + token id) — what the compliance reviewer can prove.")
+        if events:
+            counts = event_counts(events)
+            columns = st.columns(len(counts) or 1)
+            for column, (name, count) in zip(columns, counts.items(), strict=False):
+                column.metric(name, count)
+            st.dataframe(audit_display_rows(events), use_container_width=True)
+        else:
+            st.info("No audit events found.")
+
+    with redacted:
+        if manifest is None:
+            st.info("Run the demo to populate the redacted document.")
+        else:
+            st.caption("Exact text sent to the LLM — 0-PII; detected entities highlighted.")
+            body = segments_to_html(highlighted_segments(manifest.redacted_document, manifest.tags))
+            st.markdown(
+                f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
+                unsafe_allow_html=True,
+            )
+
+    with roundtrip:
+        if manifest is None:
+            st.info("Run the demo to populate the round-trip verdict.")
+        else:
+            verdict = manifest.round_trip
+            if verdict.matches:
+                st.success(
+                    f"✓ restored output matches the original — {verdict.entity_count} entities, "
+                    f"{verdict.mismatch_count} mismatches"
+                )
+            else:
+                st.error(
+                    f"✗ round-trip MISMATCH — {verdict.mismatch_count} mismatch(es) "
+                    f"across {verdict.entity_count} entities"
+                )
+            st.caption(
+                "The raw original↔restored side-by-side is shown only in the in-process "
+                "View B (CLI) — never persisted here."
+            )
 
 
 if __name__ == "__main__":
