@@ -103,6 +103,22 @@ in the docs, deviations, and tradeoffs. Newest first.
   NOT merged into the shareable read-only audit console — preserving PRD §7.9.
   (User cited challenge R1; built as the recommended separate surface.)
 
+### P7-T2 — Privileged operator console
+
+- **`observability/operator_app.py`** is a full-stack Streamlit app (upload →
+  `store.put` → dropdown via `list_documents` → pick + query → `SecurePipeline`).
+  It imports streamlit at top (only ever run via `streamlit run`); pipeline
+  components live in `st.session_state` (so they survive Streamlit reruns) and the
+  detector is `@st.cache_resource`. Async pipeline calls go through `asyncio.run`.
+- **Clearly labeled PRIVILEGED/in-boundary** (red banner) and kept separate from
+  the shareable console — it shows the *raw* original (highlighted) since it's
+  View B territory, but still proves the outbound **payload** is 0-PII
+  (`payload_pii_leaks`).
+- **`AppTest` (skipped without streamlit)** seeds `st.session_state` with a store
+  + a stored doc, asserts the dropdown lists it, clicks "Obfuscate & run", and
+  checks the 0-PII payload assertion + that the raw SSN never appears in the
+  displayed payload. Empty-state load is also covered.
+
 ### Post-P6 refinement — tabs + clearer dev instructions
 
 - **Console sections are now `st.tabs`** (navigation tabs) instead of a long

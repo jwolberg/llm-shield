@@ -1,0 +1,143 @@
+"""Privileged operator console (P7-T2) — upload, store, choose, obfuscate.
+
+This is **NOT** the shareable View A audit console. It is an in-boundary,
+**privileged** surface: it ingests raw documents, encrypts + stores them
+(challenge R1 — AES-256 at rest, per-user key, mock KMS), and runs the full
+pipeline — so it MAY display raw values (View B). Keep it deployed separately
+from the read-only audit console (PRD §7.9). Documents live in memory for the
+running session only.
+
+Run it:  ``streamlit run secure-context-pipeline/observability/operator_app.py``
+"""
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import streamlit as st  # noqa: E402
+
+from audit.audit_log import AuditLog  # noqa: E402
+from core.models import TOKEN_RE, EntitySpan  # noqa: E402
+from detection.detector import PresidioDetector  # noqa: E402
+from observability.console import (  # noqa: E402
+    audit_display_rows,
+    highlighted_segments,
+    segments_to_html,
+)
+from observability.inspector import payload_pii_leaks  # noqa: E402
+from observability.run_manifest import EntityTag  # noqa: E402
+from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
+from pipeline.pipeline import SecurePipeline  # noqa: E402
+from pipeline.session import SessionManager  # noqa: E402
+from settings import AppSettings  # noqa: E402
+from store.store import SecureDocumentStore  # noqa: E402
+
+USER_ID = "operator"
+
+
+@st.cache_resource
+def _detector() -> PresidioDetector:
+    return PresidioDetector()
+
+
+def _state():
+    if "store" not in st.session_state:
+        sessions = SessionManager()
+        st.session_state.store = SecureDocumentStore()
+        st.session_state.sessions = sessions
+        st.session_state.session = asyncio.run(sessions.login(USER_ID))
+        st.session_state.audit = AuditLog()
+        st.session_state.seen_uploads = set()
+        st.session_state.result = None
+    return st.session_state
+
+
+def _tags(spans: list[EntitySpan]) -> list[EntityTag]:
+    return [EntityTag(s.entity_type, s.category.value, None, s.start, s.end) for s in spans]
+
+
+def _demo_llm():
+    llm = build_llm_client(AppSettings.from_env())
+    if isinstance(llm, MockLLMClient):  # offline fallback: echo a token so restore is visible
+        return MockLLMClient(
+            lambda _s, user: "Based on the record, the relevant entry is "
+            f"{next((m.group(0) for m in TOKEN_RE.finditer(user)), 'on file')}."
+        )
+    return llm
+
+
+def main() -> None:
+    st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
+    st.title("RAG-Shield — Operator Console")
+    st.error(
+        "PRIVILEGED / in-boundary surface. Ingests raw documents and may display raw "
+        "values — this is NOT the shareable audit console. Documents are encrypted at "
+        "rest (AES-256, per-user key) and kept in memory for this session only."
+    )
+
+    state = _state()
+    detector = _detector()
+
+    uploaded = st.file_uploader("Upload a document", type=["pdf", "docx", "txt"])
+    if uploaded is not None:
+        key = f"{uploaded.name}:{uploaded.size}"
+        if key not in state.seen_uploads:
+            asyncio.run(state.store.put(USER_ID, uploaded.name, uploaded.getvalue()))
+            state.seen_uploads.add(key)
+            st.success(f"Stored (encrypted at rest): {uploaded.name}")
+
+    docs = asyncio.run(state.store.list_documents(USER_ID))
+    if not docs:
+        st.info("Upload a document to begin.")
+        return
+
+    labels = {doc.doc_id: doc.filename for doc in docs}
+    doc_id = st.selectbox("Choose a stored document", list(labels), format_func=lambda d: labels[d])
+    query = st.text_input("Question", value="What is on file for this client?")
+
+    if st.button("Obfuscate & run"):
+        pipeline = SecurePipeline(
+            store=state.store,
+            sessions=state.sessions,
+            detector=detector,
+            llm=_demo_llm(),
+            audit=state.audit,
+        )
+        original = asyncio.run(state.store.get(USER_ID, doc_id))
+        answer = asyncio.run(
+            pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
+        )
+        state.result = (labels[doc_id], original, answer)
+
+    if state.result is not None:
+        filename, original, answer = state.result
+        spans = detector.detect(original)
+
+        st.subheader(f"Transformation — {filename}")
+        st.caption("Original document (detected entities highlighted; privileged view):")
+        body = segments_to_html(highlighted_segments(original, _tags(spans)))
+        st.markdown(
+            f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
+            unsafe_allow_html=True,
+        )
+
+        leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
+        st.caption("Exact payload sent to the LLM:")
+        st.code(answer.obfuscated_prompt)
+        if leaks:
+            st.error(f"✗ raw value(s) in payload: {leaks}")
+        else:
+            st.success("✓ 0 PII in payload — no detected raw value present")
+
+        st.caption("Restored answer (what the user sees):")
+        st.write(answer.restored_answer)
+
+        st.subheader("Audit (this session)")
+        st.dataframe(audit_display_rows(asyncio.run(state.audit.query())), use_container_width=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,54 @@
+"""P7-T2: privileged operator console — loads, lists stored docs, obfuscates.
+
+Skipped unless `streamlit` is installed (optional [observability] extra).
+"""
+import asyncio
+
+import pytest
+
+pytest.importorskip("streamlit")
+
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+from audit.audit_log import AuditLog  # noqa: E402
+from pipeline.session import SessionManager  # noqa: E402
+from store.store import SecureDocumentStore  # noqa: E402
+
+APP = "secure-context-pipeline/observability/operator_app.py"
+DOC = b"Client James Smith, SSN 574-22-1234, diagnosed with diabetes."
+
+
+def _seeded_app() -> AppTest:
+    store, sessions = SecureDocumentStore(), SessionManager()
+    session = asyncio.run(sessions.login("operator"))
+    asyncio.run(store.put("operator", "record.txt", DOC))
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.session_state["store"] = store
+    at.session_state["sessions"] = sessions
+    at.session_state["session"] = session
+    at.session_state["audit"] = AuditLog()
+    at.session_state["seen_uploads"] = set()
+    at.session_state["result"] = None
+    return at
+
+
+def test_loads_empty_state_with_privileged_banner() -> None:
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert any("PRIVILEGED" in e.value for e in at.error)  # in-boundary warning
+    assert any("Upload a document" in i.value for i in at.info)
+
+
+def test_lists_stored_doc_then_obfuscates_with_no_payload_leak() -> None:
+    at = _seeded_app().run()
+    assert not at.exception
+    assert "record.txt" in at.selectbox[0].options
+
+    at.button[0].click().run()
+    assert not at.exception
+    # The outbound payload is 0-PII (the raw SSN never appears in it)...
+    assert any("0 PII" in s.value for s in at.success)
+    payload = " ".join(c.value for c in at.code)
+    assert "574-22-1234" not in payload
+    # ...and the audit table rendered for this session.
+    assert at.dataframe

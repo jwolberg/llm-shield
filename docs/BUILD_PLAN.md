@@ -31,9 +31,9 @@
 ## Current Status
 - Overall status: In Progress — Phases 0–6 complete; **Phase 7 (operator console) in progress.**
 - Current phase: Phase 7 — Interactive secure-store operator console (challenge R1).
-- Current ticket: P7-T2 (privileged operator console) — next.
+- Current ticket: P7-T3 (wire deps/docs) — last Phase 7 ticket.
 - Blockers: None
-- Done: **Phases 0–6 complete** (P0-T1..P6-T5). Phase 7: P7-T1 (store filename + per-user list_documents). ruff clean, 156 tests pass.
+- Done: **Phases 0–6 complete** (P0-T1..P6-T5). Phase 7: P7-T1 (store list_documents), P7-T2 (privileged operator console — upload→store→dropdown→obfuscate). ruff clean, 158 tests pass.
 
 ---
 
@@ -357,7 +357,7 @@
   - Acceptance criteria: upload→store→dropdown→obfuscate flow works; clearly labeled
     privileged/in-boundary; per-user isolation; AppTest renders without error.
   - Commit: references P7-T2.
-  - Status: Todo
+  - Status: Complete
 - P7-T3 — Wire deps/docs (+ optional compose service)
   - Objective: ensure the operator app's deps (full stack + streamlit) are
     documented/runnable; README dev instructions; optional docker-compose service.
