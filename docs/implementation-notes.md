@@ -573,3 +573,32 @@ in the docs, deviations, and tradeoffs. Newest first.
   optional `[observability]` extra in pyproject, not a core dep.
 - **Known runtime note:** under `docker-compose up`, the console may show "no
   events" until the one-shot demo finishes writing the store — refresh after.
+
+---
+
+## Post-build review (2026-05-22)
+
+Full review against STRATEGY.md / PRD / challenge.md (test suite + parallel
+conformance, security, and correctness reviewers). Full findings in
+`docs/review-findings.md`. Headline outcomes and the fixes they triggered:
+
+- **Finding (Critical):** the pre-send guard is bounded by **detector recall** —
+  `vault.find_leaks` only checks values the vault already minted, so an entity the
+  detector misses flows to the LLM raw. **Decision:** add an *independent
+  re-detection backstop* (defense-in-depth) but document honestly that it shares
+  the detector's blind spot; the true fix is recall + an independent detector.
+  This is a deliberate, stated limitation, not a claimed full guarantee.
+- **Finding (Critical):** string-replacement collision family — the engine
+  consistency sweep re-replaced already-inserted surrogates, and the deobfuscator
+  did cascading unanchored `str.replace`. Both can silently corrupt the round-trip
+  and (deobfuscator) splice a real value into the wrong place. **Fix:** single-pass
+  word-boundary alternation restore; sweep only over original gap text. Regression
+  tests added for the surrogate==other-entity's-raw-value collision.
+- **Decision:** treat the cwd-sensitive Streamlit tests (170 vs 167) as a real
+  portability bug and fix the path resolution rather than document a required cwd.
+- **Deviation accepted:** STRATEGY.md metrics for zero-PII-leakage and
+  restore-correctness were softened to match reality (recall-bounded; no
+  inflection/co-reference). Better an honest doc than an overclaiming one.
+- **Left open (Low, out of this pass):** GENERALIZE descriptor dangling after
+  restore; case-sensitive guard match; pseudonym/source collision check; dead
+  `is_visible()`.
