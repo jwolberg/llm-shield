@@ -34,8 +34,11 @@ BUILTIN_LABEL_MAP: dict[str, str] = {
     "US_ITIN": "TAX_ID",
 }
 
-# Explicit calendar-date formats treated as a date of birth (PRD §7.2). Context
-# words ("born", "dob") boost the score; the pattern alone is enough to redact.
+# Explicit calendar-date formats treated as a date of birth (PRD §7.2). Base
+# confidence is intentionally BELOW the default threshold so a bare date (e.g. a
+# specimen-collection or report date on a lab record) is not classified as a DOB
+# and mis-generalized to a nonsensical age. DOB context ("born", "dob", "date of
+# birth") boosts it above threshold; without context the engine redacts it.
 _DOB_MDY = r"\b(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])/(?:19|20)\d{2}\b"
 _DOB_ISO = r"\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b"
 _DOB_LONG = (
@@ -84,9 +87,9 @@ def build_custom_recognizers() -> list[PatternRecognizer]:
         _recognizer(
             "DOB",
             [
-                Pattern("dob_mdy", _DOB_MDY, 0.6),
-                Pattern("dob_iso", _DOB_ISO, 0.6),
-                Pattern("dob_long", _DOB_LONG, 0.6),
+                Pattern("dob_mdy", _DOB_MDY, 0.4),
+                Pattern("dob_iso", _DOB_ISO, 0.4),
+                Pattern("dob_long", _DOB_LONG, 0.4),
             ],
             ["birth", "dob", "born", "date of birth"],
         ),

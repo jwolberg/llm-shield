@@ -64,6 +64,19 @@ def test_dob_detected_via_date_mapping(detector: PresidioDetector) -> None:
     assert "DOB" in found
 
 
+def test_labeled_dob_is_above_threshold(detector: PresidioDetector) -> None:
+    spans = [s for s in detector.detect("DOB: 03/14/1979.") if s.entity_type == "DOB"]
+    assert any(s.confidence >= 0.5 for s in spans)  # context-labeled -> generalized
+
+
+def test_unlabeled_date_is_below_dob_threshold(detector: PresidioDetector) -> None:
+    # A specimen/report date must not be a confident DOB, or it gets generalized
+    # to a nonsensical age. Below threshold -> the engine redacts it instead.
+    detected = detector.detect("Collected 2026-04-19 at the lab.")
+    spans = [s for s in detected if s.entity_type == "DOB"]
+    assert spans and all(s.confidence < 0.5 for s in spans)
+
+
 def test_spans_carry_category_value_and_confidence(detector: PresidioDetector) -> None:
     for span in detector.detect(SAMPLE):
         assert span.category in Category
