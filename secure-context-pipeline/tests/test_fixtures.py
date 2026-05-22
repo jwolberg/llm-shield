@@ -30,11 +30,12 @@ def test_document_covers_required_minimum(detector: PresidioDetector) -> None:
     assert REQUIRED_MINIMUM <= found, f"fixture misses {REQUIRED_MINIMUM - found}"
 
 
-async def test_obfuscation_removes_all_known_raw_values(detector: PresidioDetector) -> None:
+async def test_obfuscation_removes_all_identifiers(detector: PresidioDetector) -> None:
+    # Clinical facts are visible by policy (Phase 9); identifiers must be removed.
     sample = load_sample()
     result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
-    leaked = [value for value in sample.known_raw_values if value in result.text]
-    assert leaked == [], f"raw values survived obfuscation: {leaked}"
+    leaked = [value for value in sample.known_identifiers if value in result.text]
+    assert leaked == [], f"identifiers survived obfuscation: {leaked}"
 
 
 def test_pdf_fixture_extracts_and_covers_required_minimum(detector: PresidioDetector) -> None:

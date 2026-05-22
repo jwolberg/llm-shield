@@ -108,16 +108,17 @@ async def main() -> None:
         obfuscated_response=answer.obfuscated_answer,
         restored=answer.restored_answer,
     )
-    leaked = [v for v in sample.known_raw_values if v in answer.obfuscated_prompt]
+    leaked = [v for v in sample.known_identifiers if v in answer.obfuscated_prompt]
     tokens_left = "LEAK" if TOKEN_RE.search(answer.restored_answer) else "NONE ✓"
-    print(f"\nRaw sensitive values in outbound payload: {leaked or 'NONE ✓'}")
+    print(f"\nRaw identifiers in outbound payload: {leaked or 'NONE ✓'}")
+    print("(De-identified clinical facts are visible by policy — not a leak.)")
     print(f"Leftover tokens shown to user: {tokens_left}")
 
     # View A — shareable: what the compliance reviewer can prove from logs alone.
     _section("2. AUDIT TRAIL — View A (compliance reviewer; safe to share)")
     render_audit_timeline(await audit.query(session_id=session.session_id))
     audit_blob = " ".join(str(e) for e in await audit.query())
-    leaked_in_audit = [v for v in sample.known_raw_values if v in audit_blob]
+    leaked_in_audit = [v for v in sample.known_identifiers if v in audit_blob]
     print(f"\nRaw values present in audit log: {leaked_in_audit or 'NONE ✓'}")
 
     await pipeline.logout(session)
