@@ -45,11 +45,14 @@ def test_lists_stored_doc_then_obfuscates_with_no_payload_leak() -> None:
     at = _seeded_app().run()
     assert not at.exception
     assert "record.txt" in at.selectbox[0].options
+    # Persona selector + domain-question dropdown render (doc, persona, question).
+    assert len(at.selectbox) >= 3
+    assert any("Physician" in opt for opt in at.selectbox[1].options)
 
     at.button[0].click().run()
     assert not at.exception
     # The outbound payload is 0-PII (the raw SSN never appears in it)...
-    assert any("0 PII" in s.value for s in at.success)
+    assert any("0 identifier PII" in s.value for s in at.success)
     payload = " ".join(c.value for c in at.code)
     assert "574-22-1234" not in payload
     # ...the full round-trip is shown: payload + tokenized LLM response (two code

@@ -49,7 +49,10 @@ def _make_record(rng: random.Random) -> tuple[str, tuple[str, ...]]:
         f"MRN: {mrn}. Diagnosed with {diagnosis}.\n"
         f"Case No. {case_id}. Account Number: {account}. EIN {ein}.\n"
     )
-    return document, (name, ssn, phone, mrn, diagnosis, case_id, account, ein)
+    # The returned tuple is the set of IDENTIFIERS that must never leak. The
+    # diagnosis stays in the document but is a de-identified clinical fact,
+    # visible by policy (Phase 9) — so it is intentionally not leak-checked.
+    return document, (name, ssn, phone, mrn, case_id, account, ein)
 
 
 async def test_zero_leakage_over_100_runs(detector: PresidioDetector) -> None:

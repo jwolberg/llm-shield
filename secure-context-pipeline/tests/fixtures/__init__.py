@@ -6,11 +6,14 @@ several times — used to demonstrate in-session token consistency) and a query
 that itself contains PII (the client name), so the query-obfuscation +
 token-reuse path (PRD §7.5) is exercised.
 
-``known_raw_values`` are the sensitive strings the detector reliably obfuscates;
-the zero-leakage harness (P4-T2) asserts none of them appear in any outbound
-payload or audit record. Values were chosen to be detectable: a realistic SSN
-(Presidio rejects placeholder SSNs), deny-list diagnoses/medications, and
-explicit calendar/identifier formats — see docs/implementation-notes.md.
+Sensitive strings are split into ``known_identifiers`` (HIPAA identifiers that
+must never leave the boundary — leak checks assert their absence in outbound
+payloads + audit records) and ``clinical_facts`` (de-identified diagnoses /
+medications, **visible by policy** since Phase 9 — they are not among HIPAA's 18
+identifiers; see docs/implementation-notes.md). ``known_raw_values`` combines
+both, for extraction/restoration checks. Values were chosen to be detectable: a
+realistic SSN (Presidio rejects placeholder SSNs), deny-list diagnoses/
+medications, and explicit calendar/identifier formats.
 """
 from __future__ import annotations
 
@@ -24,7 +27,15 @@ _DIR = Path(__file__).parent
 class SampleCase:
     document: str
     query: str
-    known_raw_values: tuple[str, ...]
+    known_identifiers: tuple[str, ...]  # must NEVER leave the boundary (leak checks)
+    clinical_facts: tuple[str, ...]  # de-identified facts — visible by policy (Phase 9)
+
+    @property
+    def known_raw_values(self) -> tuple[str, ...]:
+        """All sensitive strings (identifiers + clinical facts). Use for extraction
+        / restoration checks; outbound + audit leak checks must use
+        ``known_identifiers`` (clinical facts are visible by policy)."""
+        return self.known_identifiers + self.clinical_facts
 
 
 def load_sample() -> SampleCase:
@@ -36,20 +47,22 @@ def load_sample() -> SampleCase:
         # possessive ("Margaret Chen's") would be a distinct string and mint a
         # separate surrogate — see docs/implementation-notes.md.
         query="What diagnosis and account number are on file for Margaret Chen?",
-        known_raw_values=(
+        known_identifiers=(
             "Margaret Chen",  # PII NAME (repeated)
             "03/14/1979",  # PII DOB
             "574-22-1234",  # PII SSN
             "margaret.chen@example.com",  # PII EMAIL
             "415-867-5309",  # PII PHONE
             "4471902",  # PHI MRN value
-            "diabetes",  # PHI DIAGNOSIS
-            "hypertension",  # PHI DIAGNOSIS
-            "metformin",  # PHI MEDICATION
-            "lisinopril",  # PHI MEDICATION
             "3:24-cv-01882",  # LEGAL CASE_ID
             "100244873910",  # FIN ACCOUNT_NUMBER value
             "47-6291043",  # FIN TAX_ID
+        ),
+        clinical_facts=(
+            "diabetes",  # PHI DIAGNOSIS — de-identified, visible by policy
+            "hypertension",  # PHI DIAGNOSIS
+            "metformin",  # PHI MEDICATION
+            "lisinopril",  # PHI MEDICATION
         ),
     )
 

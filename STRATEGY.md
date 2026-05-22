@@ -37,9 +37,9 @@ _Why it serves the approach:_ you can't make a value useless for re-identificati
 
 ### Obfuscation strategy
 
-The principled, config-swappable selection of tokenization vs. pseudonymization per entity type. (`obfuscation/`)
+The principled, config-swappable selection per entity type: keep visible, pseudonymize, or tokenize. (`obfuscation/`)
 
-_Why it serves the approach:_ this is the "useful for reasoning, useless for re-identification" tradeoff made concrete — pseudonymize so the model can reason about "a person," tokenize identifiers that carry no reasoning value.
+_Why it serves the approach:_ this is the "useful for reasoning, useless for re-identification" tradeoff made concrete — keep de-identified clinical facts (diagnosis/medication/lab) visible since they aren't HIPAA Safe Harbor identifiers, pseudonymize so the model can reason about "a person," and tokenize identifiers that carry no reasoning value.
 
 ### Vault & reversibility
 

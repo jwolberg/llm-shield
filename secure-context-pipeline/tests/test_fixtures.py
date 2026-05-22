@@ -30,11 +30,21 @@ def test_document_covers_required_minimum(detector: PresidioDetector) -> None:
     assert REQUIRED_MINIMUM <= found, f"fixture misses {REQUIRED_MINIMUM - found}"
 
 
-async def test_obfuscation_removes_all_known_raw_values(detector: PresidioDetector) -> None:
+async def test_obfuscation_removes_all_identifiers(detector: PresidioDetector) -> None:
+    # Clinical facts are visible by policy (Phase 9); identifiers must be removed.
     sample = load_sample()
     result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
-    leaked = [value for value in sample.known_raw_values if value in result.text]
-    assert leaked == [], f"raw values survived obfuscation: {leaked}"
+    leaked = [value for value in sample.known_identifiers if value in result.text]
+    assert leaked == [], f"identifiers survived obfuscation: {leaked}"
+
+
+async def test_clinical_facts_visible_by_default(detector: PresidioDetector) -> None:
+    # Phase 9: de-identified clinical facts (not HIPAA identifiers) stay visible
+    # for LLM reasoning, while identity is still removed.
+    sample = load_sample()
+    result = await ObfuscationEngine(detector, SessionVault()).obfuscate(sample.document)
+    assert "diabetes" in result.text and "metformin" in result.text  # facts kept
+    assert "Margaret Chen" not in result.text  # identity still obfuscated
 
 
 def test_pdf_fixture_extracts_and_covers_required_minimum(detector: PresidioDetector) -> None:

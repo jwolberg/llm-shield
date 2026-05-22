@@ -187,6 +187,24 @@ async def test_sweep_respects_word_boundaries() -> None:
     assert "Chenango" in result.text  # not corrupted by the sweep
 
 
+async def test_visible_fact_wins_overlap_not_pseudonymized() -> None:
+    # A clinical fact mis-read as a NAME (spaCy reading "Hemoglobin 11.1" as a
+    # person) must stay visible, not get pseudonymized away.
+    engine = ObfuscationEngine(
+        FakeDetector(
+            [
+                ("Hemoglobin 11.1", "NAME", Category.PII, 0.85),
+                ("Hemoglobin 11.1", "LAB_RESULT", Category.PHI, 0.6),
+            ]
+        ),
+        SessionVault(),
+        visible_types=frozenset({"LAB_RESULT"}),
+    )
+    result = await engine.obfuscate("Hemoglobin 11.1 g/dL")
+    assert "Hemoglobin 11.1" in result.text  # kept visible
+    assert result.transformations == ()  # not obfuscated as a NAME
+
+
 async def test_surrogate_value_collision_keeps_entities_distinct() -> None:
     # Regression: entity A's surrogate equals entity B's raw value. The sweep
     # must NOT re-replace the inserted surrogate (which collapsed two distinct

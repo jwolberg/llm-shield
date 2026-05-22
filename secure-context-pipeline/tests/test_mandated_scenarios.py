@@ -59,7 +59,7 @@ async def test_scenario_1_happy_path(detector: PresidioDetector) -> None:
     session = await pipeline.login("alice")
     answer = await pipeline.ask(session, doc_id, sample.query)
 
-    assert [v for v in sample.known_raw_values if v in answer.obfuscated_prompt] == []
+    assert [v for v in sample.known_identifiers if v in answer.obfuscated_prompt] == []
     assert TOKEN_RE.search(answer.restored_answer) is None
     assert any(v in answer.restored_answer for v in sample.known_raw_values)
 

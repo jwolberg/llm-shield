@@ -20,11 +20,20 @@ from rich.panel import Panel
 from rich.text import Text
 
 from core.models import EntitySpan
+from obfuscation.config import VISIBLE_ENTITY_TYPES
 
 
-def payload_pii_leaks(payload: str, spans: list[EntitySpan]) -> list[str]:
-    """Detected raw values present in the outbound payload (should be empty)."""
-    return sorted({span.value for span in spans if span.value in payload})
+def payload_pii_leaks(
+    payload: str, spans: list[EntitySpan], visible_types: frozenset[str] | None = None
+) -> list[str]:
+    """Detected *identifier* values present in the outbound payload (should be
+    empty). Entity types left visible by policy — de-identified clinical facts
+    (Phase 9) — are not leaks and are excluded. Defaults to the configured
+    visible set."""
+    visible = VISIBLE_ENTITY_TYPES if visible_types is None else visible_types
+    return sorted(
+        {s.value for s in spans if s.entity_type not in visible and s.value in payload}
+    )
 
 
 def _highlighted_original(original: str, spans: list[EntitySpan]) -> Text:
@@ -63,9 +72,11 @@ def render_transformation(
     leaks = payload_pii_leaks(obfuscated_payload, spans)
     console.print(Panel(Text(obfuscated_payload), title="2. Exact payload sent to the LLM"))
     if leaks:
-        console.print(f"[red]✗ LEAK — raw value(s) in payload: {leaks}[/red]")
+        console.print(f"[red]✗ LEAK — identifier(s) in payload: {leaks}[/red]")
     else:
-        console.print("[green]✓ 0 PII in payload — no detected raw value present[/green]")
+        console.print(
+            "[green]✓ 0 identifier PII in payload (clinical facts visible by policy)[/green]"
+        )
 
     console.print(Panel(Text(obfuscated_response), title="3. LLM response (tokenized)"))
     console.print(Panel(Text(restored), title="4. Restored output — what the user sees"))

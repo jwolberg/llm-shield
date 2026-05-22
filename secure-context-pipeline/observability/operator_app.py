@@ -22,6 +22,7 @@ import streamlit as st  # noqa: E402
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE, EntitySpan  # noqa: E402
 from detection.detector import PresidioDetector  # noqa: E402
+from obfuscation.config import VISIBLE_ENTITY_TYPES  # noqa: E402
 from obfuscation.engine.engine import ObfuscationEngine  # noqa: E402
 from observability.console import (  # noqa: E402
     audit_display_rows,
@@ -39,6 +40,28 @@ from store.store import SecureDocumentStore  # noqa: E402
 from vault.vault import SessionVault  # noqa: E402
 
 USER_ID = "operator"
+
+# Domain-appropriate canned questions per persona (USERS.md). Keeps the demo
+# realistic and shows the model reasoning over obfuscated context; free-text
+# stays available via the "Other" option.
+PERSONA_QUESTIONS: dict[str, list[str]] = {
+    "Physician (PHI)": [
+        "What is the patient's current diagnosis and medications?",
+        "How old is the patient, and what's their MRN?",
+        "Summarize this patient's history in 2-3 sentences.",
+    ],
+    "Attorney (legal)": [
+        "Who is the client and what is the case number?",
+        "Summarize the settlement terms on record.",
+        "What's the current status of this matter?",
+    ],
+    "Financial advisor (FIN)": [
+        "Who is the account holder and what's the account number?",
+        "Summarize this client's account activity.",
+        "Any large or unusual transactions to review?",
+    ],
+}
+_OTHER_QUESTION = "Other (type your own)…"
 
 
 @st.cache_resource
@@ -73,17 +96,19 @@ def _demo_llm():
 
 
 async def _surviving_values(original: str, query: str, detector) -> list[tuple[str, str]]:
-    """Privileged diagnostic for a pre-send block: which detected raw values
-    survive obfuscation. Reproduces obfuscation with a fresh vault (a surviving
-    value is one the engine didn't replace — independent of which surrogates are
-    minted), then reports detected spans whose value still appears in the payload.
+    """Privileged diagnostic for a pre-send block: which detected identifier
+    values survive obfuscation. Reproduces obfuscation with a fresh vault and
+    detects PER SEGMENT (matching the gate), excluding visible clinical facts
+    (which are kept by policy), so it reports only genuine leak causes.
     """
     engine = ObfuscationEngine(detector, SessionVault())
-    obf_context = await engine.obfuscate(original)
-    obf_query = await engine.obfuscate(query)
-    payload = f"{obf_context.text}\n{obf_query.text}"
-    spans = detector.detect(f"{original}\n{query}")
-    return sorted({(s.entity_type, s.value) for s in spans if s.value and s.value in payload})
+    survivors: set[tuple[str, str]] = set()
+    for source in (original, query):
+        obf = await engine.obfuscate(source)
+        for s in detector.detect(source):
+            if s.entity_type not in VISIBLE_ENTITY_TYPES and s.value and s.value in obf.text:
+                survivors.add((s.entity_type, s.value))
+    return sorted(survivors)
 
 
 def main() -> None:
@@ -113,7 +138,13 @@ def main() -> None:
 
     labels = {doc.doc_id: doc.filename for doc in docs}
     doc_id = st.selectbox("Choose a stored document", list(labels), format_func=lambda d: labels[d])
-    query = st.text_input("Question", value="What is on file for this client?")
+    persona = st.selectbox("Persona", list(PERSONA_QUESTIONS))
+    chosen = st.selectbox("Question", PERSONA_QUESTIONS[persona] + [_OTHER_QUESTION])
+    query = (
+        st.text_input("Your question", value="What is on file for this client?")
+        if chosen == _OTHER_QUESTION
+        else chosen
+    )
 
     llm = _demo_llm()
     llm_label = (
@@ -180,8 +211,21 @@ def main() -> None:
 
         st.subheader(f"Round-trip — {filename}")
 
-        st.caption("**1. Original document** — detected entities highlighted (privileged view):")
-        body = segments_to_html(highlighted_segments(original, _tags(spans)))
+        st.caption(
+            "**1. Original document** — detected entities highlighted (privileged view). "
+            "🟩 kept visible (de-identified clinical fact) · 🟨 obfuscated (identifier):"
+        )
+        # Mirror the engine's overlap carve-out so the highlight matches what is
+        # actually obfuscated: a visible region wins, dropping an overlapping
+        # non-visible mis-detection (e.g. "Hemoglobin 11.1" read as a NAME).
+        visible_spans = [s for s in spans if s.entity_type in VISIBLE_ENTITY_TYPES]
+        shown = [
+            s
+            for s in spans
+            if s.entity_type in VISIBLE_ENTITY_TYPES
+            or not any(s.start < v.end and v.start < s.end for v in visible_spans)
+        ]
+        body = segments_to_html(highlighted_segments(original, _tags(shown)), VISIBLE_ENTITY_TYPES)
         st.markdown(
             f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",
             unsafe_allow_html=True,
@@ -191,9 +235,9 @@ def main() -> None:
         st.code(answer.obfuscated_prompt)
         leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
         if leaks:
-            st.error(f"✗ raw value(s) in payload: {leaks}")
+            st.error(f"✗ identifier(s) present in payload: {leaks}")
         else:
-            st.success("✓ 0 PII in payload — no detected raw value present")
+            st.success("✓ 0 identifier PII in payload (clinical facts visible by policy)")
 
         st.caption("**3. LLM response** — what the model returned, still tokenized:")
         st.code(answer.obfuscated_answer)

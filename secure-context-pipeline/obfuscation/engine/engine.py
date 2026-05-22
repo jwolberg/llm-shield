@@ -77,6 +77,12 @@ class ObfuscationEngine:
         # Entity types left visible (not obfuscated) — "hide identity, keep facts".
         self._visible_types = VISIBLE_ENTITY_TYPES if visible_types is None else visible_types
 
+    @property
+    def visible_types(self) -> frozenset[str]:
+        """Entity types left in place (not obfuscated). Exposed so the pre-send
+        backstop can allow them rather than flag them as surviving leaks."""
+        return self._visible_types
+
     def _threshold_for(self, entity_type: str) -> float:
         definition = CATALOG_BY_NAME.get(entity_type)
         return definition.min_confidence if definition else self._default_threshold
@@ -99,11 +105,19 @@ class ObfuscationEngine:
     async def obfuscate(self, text: str) -> ObfuscationResult:
         # Detection is CPU-bound (spaCy/Presidio); offload to a worker thread so
         # it does not block the event loop (PRD §8 async-everywhere NFR).
-        spans = await asyncio.to_thread(self._detector.detect, text)
-        spans = self._select_non_overlapping(spans)
-        # Visible types are left in place (kept as facts), so they are not
-        # substituted, transformed, or audited as obfuscations.
-        spans = [s for s in spans if s.entity_type not in self._visible_types]
+        detected = await asyncio.to_thread(self._detector.detect, text)
+        # A visible region (a kept clinical fact) wins overlap: drop any
+        # non-visible span overlapping it, so a fact mis-read as another type
+        # (e.g. spaCy tagging "Hemoglobin 11.1" as a NAME) is NOT pseudonymized
+        # away. Visible types are then left in place (not substituted or audited).
+        visible = [s for s in detected if s.entity_type in self._visible_types]
+        candidates = [
+            s
+            for s in detected
+            if s.entity_type not in self._visible_types
+            and not any(s.start < v.end and v.start < s.end for v in visible)
+        ]
+        spans = self._select_non_overlapping(candidates)
         # First pass: mint a surrogate per span and build the value->surrogate map
         # for the consistency sweep.
         transformations: list[Transformation] = []

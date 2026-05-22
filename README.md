@@ -134,7 +134,7 @@ in a reconstructable form.*
 | **Vault compromise across sessions** | ✅ | Per-session encryption key; Session A's vault is cryptographically inaccessible to Session B |
 | **Cross-session linkage / frequency analysis** | ✅ | Tokens are random (CSPRNG) and non-deterministic across sessions; mappings are destroyed on logout |
 | **Log / audit leakage** | ✅ | The audit log is structurally incapable of holding a raw value (`AuditEvent` has no value field); it records token ids + entity types only |
-| **Re-identification of high-risk identifiers** | ✅ | SSN / MRN / ACCOUNT_NUMBER / CASE_ID / DIAGNOSIS are tokenized (opaque), never pseudonymized |
+| **Re-identification of high-risk identifiers** | ✅ | SSN / MRN / ACCOUNT_NUMBER / CASE_ID are tokenized (opaque), never pseudonymized |
 | **Data at rest** in the document store | ✅ | AES-256-GCM with per-user envelope encryption via a (mock) KMS; retrievable only by the owning user |
 | **Detection gap** (an undetected entity passes through) | ⚠️ partial | Layered detectors + redact-on-low-confidence; **NER recall is the residual limit** (see Known gaps) |
 | **Within-session inference** on pseudonymized quasi-identifiers | ⚠️ partial | Documented; mitigations (generalization / k-anonymity) are next-day work |
@@ -179,14 +179,24 @@ config with no business-logic change.
 |---|---|---|---|
 | **`NAME`** | **Pseudonymize** → realistic fake name | The LLM needs a plausible referent to reason about people and relationships; a fake name preserves the grammatical and semantic role | Within-session inference risk on rare names (mitigated by cross-session non-determinism) |
 | **`SSN`** | **Tokenize** → `[PII_SSN_a3f2]` | A pure identifier with no semantic value to the model; a fake SSN adds zero reasoning benefit and only re-identification risk | The model cannot "see" the number — but it never needs to |
-| **`DIAGNOSIS`** | **Tokenize** | Pseudonymizing to a *different real* diagnosis would make the model reason about the **wrong condition** (clinically unsafe), and pseudonymized PHI is high re-id risk | Reduced clinical-reasoning fidelity — accepted for safety and correctness |
+| **`DIAGNOSIS`** (and `MEDICATION`, `LAB_RESULT`) | **Visible** (default) | A clinical fact is not among HIPAA's 18 Safe Harbor identifiers; once identity is removed it is de-identified, so keeping it visible lets the model reason while adding ~zero re-id risk. Pseudonymizing it would assert a *wrong* condition (clinically unsafe) | Configurable: a deployment can tokenize ultra-rare or heightened-protection diagnoses (see policy note) |
 
-**Principle:** *pseudonymize when the entity's realistic shape aids LLM reasoning
-and re-id risk is tolerable; tokenize when the value is a pure identifier or the
-re-id / correctness risk outweighs the reasoning benefit.* Tokens are
-deterministic within a session (same value → same token) and non-deterministic
-across sessions; pseudonyms preserve entity-type semantics (a fake name stays a
-plausible name).
+**Principle:** *keep de-identified facts visible; pseudonymize when the entity's
+realistic shape aids LLM reasoning and re-id risk is tolerable; tokenize when the
+value is a pure identifier.* Tokens are deterministic within a session (same value
+→ same token) and non-deterministic across sessions; pseudonyms preserve
+entity-type semantics (a fake name stays a plausible name).
+
+**De-identification policy (clinical facts visible).** Per HIPAA Safe Harbor
+(45 CFR §164.514(b)), the 18 identifiers — names, dates, MRN, SSN, address,
+contact, account/case ids — are what make a record PHI; **diagnoses, medications,
+and lab results are not on that list**. RAG-Shield therefore leaves those clinical
+facts *visible* by default (so the model can reason) while obfuscating every
+identifier. Caveats, configurable per type: a *rare* condition plus age/region can
+still re-identify (Safe Harbor's "no actual knowledge" clause), and substance-use
+(42 CFR Part 2) / HIV / behavioral-health records carry heightened protection — a
+cautious deployment can tokenize those. Identifiers embedded in clinical narrative
+are still detected and removed.
 
 ---
 

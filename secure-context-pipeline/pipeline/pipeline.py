@@ -79,12 +79,17 @@ class Pipeline:
         # Fail-closed: nothing leaves the boundary until both guards pass.
         # (1) vault-backed: no obfuscated raw value survives in the payload.
         await assert_no_raw_values(f"{self._system_prompt}\n{user_prompt}", self._vault)
-        # (2) independent backstop: nothing the detector finds in the raw
-        # context+query survives verbatim in the obfuscated payload.
+        # (2) independent backstop, run PER SEGMENT to match how the engine
+        # detects (context and query separately). Detecting the concatenation
+        # would let spaCy's context-sensitivity flag a benign query word (e.g.
+        # "Summarize" leading a question) that the engine never saw — a
+        # false-positive block. Visible types (de-identified clinical facts) are
+        # allowed through by policy.
         await assert_detected_values_obfuscated(
-            f"{context}\n{query}",
-            f"{obf_context.text}\n{obf_query.text}",
-            self._detector,
+            context, obf_context.text, self._detector, self._engine.visible_types
+        )
+        await assert_detected_values_obfuscated(
+            query, obf_query.text, self._detector, self._engine.visible_types
         )
 
         answer = await self._llm.complete(self._system_prompt, user_prompt)

@@ -52,15 +52,27 @@ def highlighted_segments(text: str, tags: Sequence[EntityTag]) -> list[Segment]:
     return segments
 
 
-def segments_to_html(segments: Sequence[Segment]) -> str:
-    """Render segments to HTML; tagged runs become <mark> with a type/token title."""
+def segments_to_html(
+    segments: Sequence[Segment], visible_types: frozenset[str] = frozenset()
+) -> str:
+    """Render segments to HTML; tagged runs become <mark> with a type/token title.
+
+    Entity types in ``visible_types`` render as *kept* (green) rather than
+    *obfuscated* (amber), so a highlight does not imply a kept clinical fact will
+    be redacted."""
     parts: list[str] = []
     for segment in segments:
         if segment.label is None:
             parts.append(html.escape(segment.text))
-        else:
-            title = segment.label + (f" · {segment.token}" if segment.token else "")
-            parts.append(f'<mark title="{html.escape(title)}">{html.escape(segment.text)}</mark>')
+            continue
+        kept = segment.label in visible_types
+        note = "kept (visible)" if kept else (segment.token or "obfuscated")
+        color = "#bdf0c4" if kept else "#ffe08a"
+        title = f"{segment.label} · {note}"
+        parts.append(
+            f'<mark style="background:{color}" title="{html.escape(title)}">'
+            f"{html.escape(segment.text)}</mark>"
+        )
     return "".join(parts)
 
 
