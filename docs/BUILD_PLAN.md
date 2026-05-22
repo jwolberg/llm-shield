@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: **All tickets complete** (Phases 0–8); #3/#5/#6 deferred by decision.
-- Current phase: — (build complete)
-- Current ticket: — (none)
+- Overall status: In Progress — Phases 0–8 built; **P8-T4 (#3 privileged-content block) is the one open to-do**; #5/#6 deferred by decision.
+- Current phase: Phase 8 — Semantic obfuscation.
+- Current ticket: P8-T4 (minimal privileged-content policy block) — Todo, not started.
 - Blockers: None
-- Done: **Phases 0–8 complete** (P0-T1..P8-T3). Phase 8: P8-T1 (typed redaction), P8-T2 (visible-types toggle), P8-T3 (reversible GENERALIZE — DOB→age, ADDRESS→region + reversible token; round-trip verdict redefined). ruff clean, 168 tests pass.
+- Done: P0-T1..P8-T3. Phase 8: P8-T1 (typed redaction), P8-T2 (visible-types toggle), P8-T3 (reversible GENERALIZE). ruff clean, 168 tests pass.
 
 ---
 
@@ -404,7 +404,20 @@
   - Acceptance criteria: per `docs/spec.md` (incl. the one-way vs. hybrid-reversibility decision); PRD §7.3.
   - Commit: references P8-T3.
   - Status: Complete
-- Deferred (USE-CASES.md): #3 privileged-content policy (minimal block possible later), #5 compute-locally pattern, #6 task-aware obfuscation.
+- P8-T4 — Minimal privileged-content policy block (issue #3)
+  - Objective: detect privileged-section markers ("ATTORNEY WORK PRODUCT",
+    "CASE STRATEGY", "PRIVILEGED & CONFIDENTIAL") and **block the external LLM
+    call** (or refuse to send that section) rather than obfuscate-and-send. Full
+    routing (local model / approval / abstraction) stays production/next-day.
+  - Modules / files: `detection/` (section marker) + `pipeline/presend_check.py`
+    or `pipeline/pipeline.py` (policy gate); tests.
+  - Depends on: P2-T2 (pre-send guard), P1-T2 (detection).
+  - Acceptance criteria: a doc/section with a privileged marker is **not sent**
+    externally (fail-closed); non-privileged content unaffected (USE-CASES.md #3,
+    challenge Legal Privilege scope; ARCH §5).
+  - Commit: references P8-T4.
+  - Status: Todo
+- Deferred (USE-CASES.md): #5 compute-locally pattern, #6 task-aware obfuscation.
 
 ---
 
@@ -442,12 +455,14 @@
 31. P8-T1
 32. P8-T2
 33. P8-T3
+34. P8-T4 *(to-do)*
 
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **P8-T3 — `GENERALIZE` strategy** (P8-T1/T2 done). Spec in `docs/spec.md`, then
-  build. Other run paths complete: `docker-compose up`, `python demo.py`, and the
+- **P8-T4 — minimal privileged-content policy block (issue #3)** — the one open
+  to-do; the remaining security-significant item. Everything else (Phases 0–8
+  built) is complete. Run paths: `docker-compose up`, `python demo.py`, and the
   operator console (`streamlit run …/operator_app.py`).
 - Next work would be the documented next-day items — out of current scope.
 
