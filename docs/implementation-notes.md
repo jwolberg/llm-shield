@@ -89,6 +89,20 @@ in the docs, deviations, and tradeoffs. Newest first.
 - **Validated:** rebuilt both images and `docker-compose up` serves the expanded
   console reading the manifest from the shared volume.
 
+## Phase 7 — Interactive secure-store operator console (2026-05-21)
+
+### P7-T1 — Store: filename + per-user list_documents
+
+- **`_StoredDocument` now carries `filename`** and the store gains
+  `list_documents(user_id) -> list[DocumentInfo]`, returning only the caller's own
+  documents (per-user isolation preserved). `DocumentInfo` (id + filename, no
+  content) lives in `core.models` so both the store and `DocumentStoreProtocol`
+  reference it without a `core → store` import.
+- **Trust-model decision:** the requested upload+obfuscate UI handles raw data and
+  runs the pipeline, so it will be a **separate privileged operator console**,
+  NOT merged into the shareable read-only audit console — preserving PRD §7.9.
+  (User cited challenge R1; built as the recommended separate surface.)
+
 ### Post-P6 refinement — tabs + clearer dev instructions
 
 - **Console sections are now `st.tabs`** (navigation tabs) instead of a long

@@ -29,11 +29,11 @@
 - **Non-goals:** no vector/semantic RAG, no web UI / HTTP API, no LLM hosting, no production KMS/HA. (PRD §3)
 
 ## Current Status
-- Overall status: **All tickets complete** (Phases 0–6).
-- Current phase: — (build complete)
-- Current ticket: — (none; all 27 tickets done)
+- Overall status: In Progress — Phases 0–6 complete; **Phase 7 (operator console) in progress.**
+- Current phase: Phase 7 — Interactive secure-store operator console (challenge R1).
+- Current ticket: P7-T2 (privileged operator console) — next.
 - Blockers: None
-- Done: **Phases 0–6 complete** (P0-T1..P6-T5). The Streamlit ops console is expanded to six 0-PII sections over the audit log + run manifest; `docker-compose up` serves it. ruff clean, 155 tests pass.
+- Done: **Phases 0–6 complete** (P0-T1..P6-T5). Phase 7: P7-T1 (store filename + per-user list_documents). ruff clean, 156 tests pass.
 
 ---
 
@@ -321,6 +321,52 @@
   - Commit: references P6-T5.
   - Status: Complete
 
+### Phase 7 — Interactive secure-store operator console (challenge R1 — additive)
+**Goal**
+- A **privileged operator console** (separate from the shareable View A console)
+  that exercises the Secure Store (challenge R1) interactively: upload PDF/DOCX/TXT
+  (encrypted at rest, AES-256, per-user key, mock KMS), list the user's stored
+  documents in a dropdown, pick one + a query, and run the pipeline to obfuscate
+  it. Session-only / in-memory persistence. Preserves PRD §7.9: this surface is
+  in-boundary/privileged (it ingests raw data and runs obfuscation), kept
+  distinct from the shareable read-only audit console.
+
+**Exit Criteria**
+- Upload → encrypted store → dropdown of the user's docs → choose → obfuscate works
+  in Streamlit; per-user isolation holds; raw values appear only on this clearly
+  labeled privileged surface (never on the shareable console); ruff clean, suite green.
+
+**Tickets**
+- P7-T1 — Store: filename + per-user `list_documents`
+  - Objective: track each document's filename and add `list_documents(user_id)`
+    returning the caller's own docs (id + filename); extend `DocumentStoreProtocol`
+    + add `core.models.DocumentInfo`.
+  - Modules / files: `store/store.py`, `core/models.py`, `core/protocols.py`, `tests/test_store.py`.
+  - Depends on: P3-T1.
+  - Acceptance criteria: list is per-user (isolation preserved), carries filenames
+    (challenge R1; PRD §7.1).
+  - Commit: references P7-T1.
+  - Status: Complete
+- P7-T2 — Privileged operator console (upload → store → dropdown → obfuscate)
+  - Objective: a full-stack Streamlit app: upload widget (PDF/DOCX/TXT) → `store.put`
+    → dropdown from `list_documents` → pick + query → `SecurePipeline.ask`, showing
+    the in-boundary transformation (privileged: may show raw) + audit. Components
+    persisted in `st.session_state`; detector cached.
+  - Modules / files: `observability/operator_app.py`, `tests/test_operator_app.py`.
+  - Depends on: P7-T1, P3-T5 (SecurePipeline), P5-T2 (inspector helpers).
+  - Acceptance criteria: upload→store→dropdown→obfuscate flow works; clearly labeled
+    privileged/in-boundary; per-user isolation; AppTest renders without error.
+  - Commit: references P7-T2.
+  - Status: Todo
+- P7-T3 — Wire deps/docs (+ optional compose service)
+  - Objective: ensure the operator app's deps (full stack + streamlit) are
+    documented/runnable; README dev instructions; optional docker-compose service.
+  - Modules / files: `README.md`, `pyproject.toml`, `docker-compose.yml` (optional).
+  - Depends on: P7-T2.
+  - Acceptance criteria: documented run path; the shareable console stays light/unchanged.
+  - Commit: references P7-T3.
+  - Status: Todo
+
 ---
 
 ## Dependency Order
@@ -351,14 +397,16 @@
 25. P6-T3
 26. P6-T4
 27. P6-T5
+28. P7-T1
+29. P7-T2
+30. P7-T3
 
 *Parallelizable where convenient:* P1-T2 (detection) is independent of P1-T1/T3; P3-T1/T3/T4 are independent of each other; P4-T3 (README) can start once P3-T5 lands. In Phase 6, P6-T1 (PDF fixture) is independent of P6-T2.
 
 ## Recommended Next Step
-- **None — all 27 tickets (Phases 0–6) are complete.** Reproducible via
-  `docker-compose up` (demo + expanded ops console) and `pip install -e . && python demo.py`.
-- Next work would be the documented next-day items (entity-value normalization,
-  tamper-evident audit, recall-eval harness) — out of current scope.
+- **Start with: P7-T2 — privileged operator console** (P7-T1 store support is done).
+- Why: the upload→store→dropdown→obfuscate UI is the user-facing core of the
+  feature; it composes the existing SecurePipeline over the new `list_documents`.
 
 ## Deferred / Out of Scope
 - Vector/semantic RAG, embeddings, vector DB (PRD §3 non-goals).

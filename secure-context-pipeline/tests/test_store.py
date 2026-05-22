@@ -26,6 +26,21 @@ async def test_encrypted_at_rest() -> None:
     assert b"TopSecretValue" not in stored
 
 
+async def test_list_documents_is_per_user_with_filenames() -> None:
+    store = SecureDocumentStore()
+    a1 = await store.put("alice", "intake.txt", b"alice one")
+    await store.put("alice", "notes.txt", b"alice two")
+    await store.put("bob", "secret.txt", b"bob one")
+
+    alice_docs = await store.list_documents("alice")
+    assert {d.filename for d in alice_docs} == {"intake.txt", "notes.txt"}
+    assert any(d.doc_id == a1 and d.filename == "intake.txt" for d in alice_docs)
+    # Isolation: alice never sees bob's documents.
+    assert all(d.filename != "secret.txt" for d in alice_docs)
+    assert len(await store.list_documents("bob")) == 1
+    assert await store.list_documents("carol") == []  # unknown user → empty
+
+
 async def test_other_user_cannot_retrieve() -> None:
     store = SecureDocumentStore()
     doc_id = await store.put("alice", "notes.txt", b"alice data")

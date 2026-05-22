@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
-from core.models import AuditEvent, EntitySpan
+from core.models import AuditEvent, DocumentInfo, EntitySpan
 
 
 @runtime_checkable
@@ -37,6 +37,7 @@ class VaultProtocol(Protocol):
 class DocumentStoreProtocol(Protocol):
     async def put(self, user_id: str, filename: str, data: bytes) -> str: ...
     async def get(self, user_id: str, doc_id: str) -> str: ...
+    async def list_documents(self, user_id: str) -> list[DocumentInfo]: ...
 
 
 @runtime_checkable

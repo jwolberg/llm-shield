@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from core.models import DocumentInfo
 from store.extract import extract_text
 from store.kms_mock import MockKMS
 
@@ -30,6 +31,7 @@ class DocumentAccessError(RuntimeError):
 @dataclass(frozen=True, slots=True)
 class _StoredDocument:
     owner_id: str
+    filename: str
     wrapped_dek: bytes
     ciphertext: bytes  # nonce || AES-256-GCM(text)
 
@@ -47,7 +49,7 @@ class SecureDocumentStore:
         nonce = os.urandom(_NONCE_BYTES)
         ciphertext = nonce + AESGCM(dek).encrypt(nonce, text.encode("utf-8"), None)
         doc_id = secrets.token_urlsafe(12)
-        self._documents[doc_id] = _StoredDocument(user_id, wrapped_dek, ciphertext)
+        self._documents[doc_id] = _StoredDocument(user_id, filename, wrapped_dek, ciphertext)
         return doc_id
 
     async def get(self, user_id: str, doc_id: str) -> str:
@@ -58,3 +60,11 @@ class SecureDocumentStore:
         dek = self._kms.unwrap_data_key(user_id, document.wrapped_dek)
         nonce, ciphertext = document.ciphertext[:_NONCE_BYTES], document.ciphertext[_NONCE_BYTES:]
         return AESGCM(dek).decrypt(nonce, ciphertext, None).decode("utf-8")
+
+    async def list_documents(self, user_id: str) -> list[DocumentInfo]:
+        """The caller's own documents (id + filename only) — never another user's."""
+        return [
+            DocumentInfo(doc_id=doc_id, filename=document.filename)
+            for doc_id, document in self._documents.items()
+            if document.owner_id == user_id
+        ]
