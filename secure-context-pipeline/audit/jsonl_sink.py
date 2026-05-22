@@ -11,6 +11,7 @@ entity type, token id, direction) — none of which is a raw value — so the sa
 """
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
@@ -56,8 +57,13 @@ class JsonlAuditLog:
         self._path.parent.mkdir(parents=True, exist_ok=True)
 
     async def log(self, event: AuditEvent) -> None:
+        line = json.dumps(_to_dict(event)) + "\n"
+        # Offload the blocking file write so it doesn't stall the event loop.
+        await asyncio.to_thread(self._append, line)
+
+    def _append(self, line: str) -> None:
         with self._path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(_to_dict(event)) + "\n")
+            handle.write(line)
 
     async def query(
         self,

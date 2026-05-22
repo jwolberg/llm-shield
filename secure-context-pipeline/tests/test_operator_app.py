@@ -3,6 +3,7 @@
 Skipped unless `streamlit` is installed (optional [observability] extra).
 """
 import asyncio
+from pathlib import Path
 
 import pytest
 
@@ -14,7 +15,8 @@ from audit.audit_log import AuditLog  # noqa: E402
 from pipeline.session import SessionManager  # noqa: E402
 from store.store import SecureDocumentStore  # noqa: E402
 
-APP = "secure-context-pipeline/observability/operator_app.py"
+# Anchor on this file's location, not cwd, so the suite passes from any directory.
+APP = str(Path(__file__).resolve().parent.parent / "observability" / "operator_app.py")
 DOC = b"Client James Smith, SSN 574-22-1234, diagnosed with diabetes."
 
 

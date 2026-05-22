@@ -2,6 +2,8 @@
 
 Skipped unless `streamlit` is installed (it's an optional [observability] extra).
 """
+from pathlib import Path
+
 import pytest
 
 pytest.importorskip("streamlit")
@@ -18,7 +20,8 @@ from observability.run_manifest import (  # noqa: E402
     write_manifest,
 )
 
-APP = "secure-context-pipeline/observability/streamlit_app.py"
+# Anchor on this file's location, not cwd, so the suite passes from any directory.
+APP = str(Path(__file__).resolve().parent.parent / "observability" / "streamlit_app.py")
 REDACTED = "Client Maria Lopez, SSN [PII_SSN_a1b2], dx [PHI_DIAGNOSIS_c3]."
 RAW = "574-22-1234"  # the value behind [PII_SSN_a1b2]; must never appear on the page
 

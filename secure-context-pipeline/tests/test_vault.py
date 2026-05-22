@@ -74,6 +74,16 @@ async def test_find_leaks_reports_surrogate_for_present_raw_value() -> None:
     assert await vault.find_leaks("only [TOK_0000] here") == []
 
 
+async def test_corrupted_ciphertext_fails_safe_and_closed() -> None:
+    # An undecryptable entry must not crash: restore fails safe (None) and the
+    # pre-send guard fails closed (reports the surrogate so the send is blocked).
+    vault = SessionVault()
+    surrogate = await vault.obfuscate("John Smith", _counter_mint("TOK"))
+    vault._ciphertext_by_surrogate[surrogate] = b"not-a-valid-fernet-token"
+    assert await vault.restore(surrogate) is None
+    assert await vault.find_leaks("anything") == [surrogate]
+
+
 async def test_find_leaks_empty_after_destroy() -> None:
     vault = SessionVault()
     await vault.obfuscate("John Smith", _counter_mint("TOK"))

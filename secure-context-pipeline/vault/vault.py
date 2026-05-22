@@ -23,7 +23,7 @@ import hmac
 import secrets
 from collections.abc import Callable
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 _MAX_MINT_TRIES = 1000
 
@@ -74,7 +74,10 @@ class SessionVault:
         ciphertext = self._ciphertext_by_surrogate.get(surrogate)
         if ciphertext is None:
             return None
-        return self._fernet.decrypt(ciphertext).decode("utf-8")
+        try:
+            return self._fernet.decrypt(ciphertext).decode("utf-8")
+        except InvalidToken:
+            return None  # corrupted/undecryptable -> fail safe, nothing recoverable
 
     async def find_leaks(self, text: str) -> list[str]:
         """Surrogates whose decrypted raw value appears verbatim in ``text``.
@@ -88,7 +91,13 @@ class SessionVault:
             return []
         leaks: list[str] = []
         for surrogate, ciphertext in self._ciphertext_by_surrogate.items():
-            raw = self._fernet.decrypt(ciphertext).decode("utf-8")
+            try:
+                raw = self._fernet.decrypt(ciphertext).decode("utf-8")
+            except InvalidToken:
+                # Can't verify this entry -> fail closed (block the send) rather
+                # than skip it, since this guard gates the trust boundary.
+                leaks.append(surrogate)
+                continue
             if raw in text:
                 leaks.append(surrogate)
         return leaks
