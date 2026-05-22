@@ -41,8 +41,7 @@ What you'll see in the terminal:
 To also write the files the browser console reads (see step 3), set the env var:
 
 ```bash
-AUDIT_LOG_PATH=audit.jsonl python demo.py       
- # writes audit.jsonl + run_manifest.json
+AUDIT_LOG_PATH=audit.jsonl python demo.py   # writes audit.jsonl + run_manifest.json
 ```
 
 (Plain `python demo.py` stays fully in-memory and writes nothing.)
@@ -51,7 +50,7 @@ AUDIT_LOG_PATH=audit.jsonl python demo.py
 
 ## 2. Run the automated test suite
 
-158 tests, including the bundled PDF fixture, the 5 mandated scenarios, a
+189 tests, including the bundled PDF fixture, the 5 mandated scenarios, a
 100-run zero-leakage check, and the performance benchmarks.
 
 ```bash
@@ -63,12 +62,9 @@ ruff check secure-context-pipeline demo.py       # lint
 Useful subsets:
 
 ```bash
-pytest secure-context-pipeline/tests/test_fixtures.py    
-# PDF fixture: extraction + coverage
-pytest secure-context-pipeline/tests/test_leakage.py    
- # 100-run zero-leakage harness
-pytest secure-context-pipeline/tests/test_perf.py       
- # the 4 performance benchmarks
+pytest secure-context-pipeline/tests/test_fixtures.py   # PDF fixture: extraction + coverage
+pytest secure-context-pipeline/tests/test_leakage.py    # 100-run zero-leakage harness
+pytest secure-context-pipeline/tests/test_perf.py       # the 4 performance benchmarks
 ```
 
 > If `pytest`/`ruff` aren't on your PATH, use `python -m pytest` / `python -m ruff`.

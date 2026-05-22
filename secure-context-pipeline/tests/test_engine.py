@@ -223,6 +223,16 @@ async def test_surrogate_value_collision_keeps_entities_distinct() -> None:
     assert restored == "Bob met Carol."  # both entities restored distinctly
 
 
+async def test_same_value_different_token_across_sessions() -> None:
+    # Q6 / "irreversible across sessions": the same value yields a DIFFERENT
+    # surrogate in a fresh session (per-session vault + CSPRNG mint), so tokens
+    # carry no cross-session meaning — no linkage / frequency analysis.
+    spans = [("574-22-1234", "SSN", Category.PII, 0.9)]
+    a = await _engine(spans).obfuscate("SSN 574-22-1234")
+    b = await _engine(spans).obfuscate("SSN 574-22-1234")
+    assert a.transformations[0].surrogate != b.transformations[0].surrogate
+
+
 async def test_text_without_entities_unchanged() -> None:
     engine = _engine([])
     result = await engine.obfuscate("Nothing sensitive here.")

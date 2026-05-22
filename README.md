@@ -72,7 +72,7 @@ Run the suite and the linter from the **repo root** (pytest is configured in
 `pyproject.toml`, so it finds the tests and sets the import path automatically):
 
 ```bash
-pytest                                       # full suite — 142 tests
+pytest                                       # full suite — 189 tests
 pytest -q                                    # quiet
 ruff check secure-context-pipeline demo.py   # lint
 ```
@@ -204,14 +204,16 @@ are still detected and removed.
 
 - **Detection recall.** Undetected entities are silent leaks; the audit proves we
   obfuscated *detected* entities, not that we detected *everything*. Recognizers
-  cover `NAME` (incl. all-caps `LAST, FIRST`), `ADDRESS` (street), `DOB`, `EMAIL`,
-  `PHONE`, `SSN`, `MRN` (incl. dashed/alphanumeric), `DIAGNOSIS`/`MEDICATION`
-  (deny-list), `CASE_ID`, `ACCOUNT_NUMBER`, `TAX_ID`, `INSURANCE_ID`. Still **not**
-  detected: free-text legal/financial types (`SETTLEMENT_TERMS`, `CASE_STRATEGY`,
-  `TRANSACTION`) and `LAB_RESULT` tables (numeric result grids); `CLIENT_IDENTITY`
-  overlaps `NAME`. Non-standard provider ids (NPI, CLIA, accession, license) are
-  out of the regulatory catalog — they're often flagged at low confidence and
-  redacted by the fail-safe, but not specifically recognized.
+  cover `NAME` (incl. all-caps `LAST, FIRST`), `ADDRESS` (street), `DOB`
+  (context-gated, so a non-birth date isn't mis-aged), `EMAIL`, `PHONE`, `SSN`,
+  `MRN` (incl. dashed/alphanumeric), `DIAGNOSIS`/`MEDICATION` (deny-list),
+  `LAB_RESULT` (value+unit / named-test), `SETTLEMENT_TERMS`/`TRANSACTION`
+  (monetary amounts, context-gated), `CASE_ID`, `ACCOUNT_NUMBER`, `TAX_ID`,
+  `INSURANCE_ID`. Still **not** detected: free-text `CASE_STRATEGY` and
+  non-monetary settlement terms ("dismiss all claims"), and lab grids with no
+  unit/test name; `CLIENT_IDENTITY` overlaps `NAME`. Non-standard provider ids
+  (NPI, CLIA, accession, license) are out of the regulatory catalog — flagged at
+  low confidence and redacted by the fail-safe, but not specifically recognized.
 - **Inflection / possessive at detection time.** `Margaret Chen's` in a query is a
   different detected string than `Margaret Chen` in the document, so it mints a
   separate surrogate and the LLM can't link them. No leak, and restore is still
