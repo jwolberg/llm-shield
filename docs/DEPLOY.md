@@ -28,7 +28,7 @@ you want it in-cloud — out of scope here).
 This guide focuses on the **Operator Console** because it is self-contained: all
 state (document store, vault, audit) is in-memory, so it needs no shared volume —
 it generates everything live. The Audit Console is covered as an optional add-on
-with an important data caveat (see [§6](#6-optional-audit-console-view-a)).
+with an important data caveat (see [§7](#7-optional-audit-console-view-a)).
 
 ---
 
@@ -44,9 +44,9 @@ with an important data caveat (see [§6](#6-optional-audit-console-view-a)).
 Set shared variables (adjust to taste):
 
 ```bash
-export PROJECT_ID="your-dev-project"
+export PROJECT_ID="rag-shield"
 export REGION="us-central1"
-export REPO="rag-shield"                 # Artifact Registry repo name
+export REPO="rag-shield"               
 export AR="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO"
 
 gcloud config set project "$PROJECT_ID"
@@ -132,7 +132,7 @@ gcloud run deploy operator-console \
   --no-allow-unauthenticated \
   --port=8080 \
   --cpu=2 --memory=2Gi --cpu-boost \
-  --min-instances=1 --max-instances=1 \
+  --min-instances=0 --max-instances=1 \
   --session-affinity \
   --timeout=3600 \
   --set-env-vars=LLM_PROVIDER=openai,LLM_MODEL=gpt-5.4-nano,DETECTION_CONFIDENCE_THRESHOLD=0.5,SESSION_TTL_SECONDS=3600 \
@@ -185,7 +185,37 @@ For a browser-facing authenticated UI for a team, front it with
 
 ---
 
-## 6. (Optional) Audit Console (View A)
+## 6. Updating / redeploying
+
+**Code change** — rebuild, push, and roll a new revision (reusing §3 Option A):
+
+```bash
+docker build -f Dockerfile.operator -t "$AR/operator-console:latest" .
+docker push "$AR/operator-console:latest"
+gcloud run deploy operator-console --image="$AR/operator-console:latest" --region="$REGION"
+```
+
+You don't re-pass the §4 flags: Cloud Run keeps the prior service config (auth,
+CPU/memory, instances, env vars, secrets) across redeploys — pass only what you
+want to change. `gcloud run deploy` resolves `:latest` to the image digest at
+deploy time, so a re-pushed `:latest` always rolls a new revision. For traceable
+rollbacks, tag by commit instead:
+`-t "$AR/operator-console:$(git rev-parse --short HEAD)"`.
+
+**Config-only change** (model, scale, a secret) — no rebuild needed:
+
+```bash
+gcloud run services update operator-console --region="$REGION" \
+  --update-env-vars=LLM_MODEL=gpt-4o-mini   # or --update-secrets=OPENAI_API_KEY=openai-api-key:latest
+```
+
+> Every redeploy starts a fresh revision and tears down the old instance, so the
+> Operator Console's **in-memory uploaded documents are lost** on each rollout
+> (§9). Don't redeploy mid-session.
+
+---
+
+## 7. (Optional) Audit Console (View A)
 
 The read-only, 0-PII audit console is **shareable**, but it only renders data it
 finds in `AUDIT_LOG_PATH` / `RUN_MANIFEST_PATH`. On Cloud Run there is no shared
@@ -212,7 +242,7 @@ gcloud run deploy audit-console \
 
 ---
 
-## 7. Configuration reference
+## 8. Configuration reference
 
 | Env var | Default | Notes |
 |---|---|---|
@@ -226,7 +256,7 @@ gcloud run deploy audit-console \
 
 ---
 
-## 8. Limitations & production gaps (dev deploy)
+## 9. Limitations & production gaps (dev deploy)
 
 This is a **development** deploy of a prototype. Before anything beyond dev:
 
@@ -245,7 +275,7 @@ This is a **development** deploy of a prototype. Before anything beyond dev:
 
 ---
 
-## 9. Teardown
+## 10. Teardown
 
 ```bash
 gcloud run services delete operator-console --region="$REGION"
