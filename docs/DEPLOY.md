@@ -6,11 +6,13 @@ document is only about the cloud deploy.
 
 > ⚠️ **Read this first — trust boundary.** The **Operator Console** is a
 > *privileged, in-boundary* surface: it ingests raw documents and **may display
-> raw PII/PHI** (View B). It must **never** be exposed publicly. On Cloud Run that
-> means deploying it with `--no-allow-unauthenticated` and granting access only to
-> specific identities (below). This mirrors the architecture rule that the operator
-> console stays separate from the shareable audit console (ARCH §7.9). Treat a
-> public operator console as a data breach.
+> raw PII/PHI** (View B). It must **never** be public when it holds **real client
+> data** — by default deploy it `--no-allow-unauthenticated` and grant access only
+> to specific identities (§5 A/B). This mirrors the architecture rule that the
+> operator console stays separate from the shareable audit console (ARCH §7.9).
+> Treat a public operator console holding real data as a breach. The one sanctioned
+> exception is a **self-supplied demo sandbox** — reviewers' own throwaway data,
+> nothing persisted — covered in [§5C](#5-reach-the-console).
 
 ---
 
@@ -18,7 +20,7 @@ document is only about the cloud deploy.
 
 | Service | Source | Trust level | Cloud Run access |
 |---|---|---|---|
-| **Operator Console** (primary) | `observability/operator_app.py` via `Dockerfile.operator` | **Privileged** — ingests raw docs, may show raw values | **Authenticated only** (`--no-allow-unauthenticated`) |
+| **Operator Console** (primary) | `observability/operator_app.py` via `Dockerfile.operator` | **Privileged** — ingests raw docs, may show raw values | **Authenticated** by default; public only for a self-supplied demo ([§5C](#5-reach-the-console)) |
 | Audit Console (optional) | `observability/streamlit_app.py` via `Dockerfile.streamlit` | Shareable, read-only, **0-PII** | Authenticated (recommended even in dev) |
 
 The CLI demo (`Dockerfile` → `demo.py`) is a batch job, not a served surface; it
@@ -162,9 +164,11 @@ Why these flags:
 
 ---
 
-## 5. Reach the authenticated console
+## 5. Reach the console
 
-It has no public URL. Two options:
+By default the service is **authenticated-only** (no public URL). Keep it that way
+for team/dev access — options **A** and **B**. To make it a **reviewer-facing
+public demo**, see **C**.
 
 **A. Local authenticated proxy (simplest for dev):**
 
@@ -187,6 +191,30 @@ gcloud run services add-iam-policy-binding operator-console --region="$REGION" \
 
 For a browser-facing authenticated UI for a team, front it with
 [Identity-Aware Proxy](https://cloud.google.com/iap) — beyond this dev guide.
+
+**C. Public demo URL (reviewers).** ⚠️ This makes the privileged console reachable
+by **anyone with the link**. Only acceptable as a **demo sandbox**: reviewers
+upload their *own* throwaway documents, each browser session gets its own
+in-memory store (Streamlit isolates `session_state` per session), and nothing
+persists. **Never put real client PII into a public instance.** Note the deployed
+`OPENAI_API_KEY` means visitors can spend on your key — set a billing budget; the
+`--max-instances=1` cap bounds the blast radius (or omit the key to fall back to
+the offline mock).
+
+```bash
+# make the already-deployed service public:
+gcloud run services add-iam-policy-binding operator-console --region="$REGION" \
+  --member="allUsers" --role="roles/run.invoker"
+
+# print the public URL to share with reviewers:
+gcloud run services describe operator-console --region="$REGION" \
+  --format='value(status.url)'
+```
+
+Deploying from scratch instead? Swap `--no-allow-unauthenticated` for
+`--allow-unauthenticated` in §4. If the `allUsers` binding is rejected by an org
+policy (Domain Restricted Sharing / `iam.allowedPolicyMemberDomains`), relax that
+constraint on the project, or use IAP.
 
 ---
 

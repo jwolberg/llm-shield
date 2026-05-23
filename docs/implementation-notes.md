@@ -732,3 +732,18 @@ Added `docs/DEPLOY.md` (dev-targeted Google Cloud Run guide) and `Dockerfile.ope
 - **Audit Console** documented as an optional second service with the caveat that,
   being file-fed, it shows "No run manifest" on Cloud Run unless a sample run is
   baked in or a GCS volume is mounted.
+
+### Public reviewer demo — Operator Console made public (2026-05-22)
+
+**Deviation from the documented stance, taken deliberately.** DEPLOY.md locks the
+Operator Console to `--no-allow-unauthenticated` because it's the privileged View B
+(may display raw values). For a reviewer-facing **demo**, the user chose to make it
+**fully public** (`allUsers` → `roles/run.invoker`) with the interactive console as
+the surface. **Why it's acceptable here:** reviewers upload their *own* throwaway
+data, Streamlit isolates `session_state` (so each browser session has its own
+in-memory store), and nothing persists — it's a sandbox, not a store of real client
+PII. **Risks flagged:** the live `OPENAI_API_KEY` is spendable by any visitor (set a
+billing budget; `--max-instances=1` caps blast radius, or drop the key for the mock);
+`allUsers` may be blocked by an org policy (Domain Restricted Sharing). DEPLOY.md §5
+now documents this as the one sanctioned "public" exception (§5C), and the top-of-doc
+trust-boundary warning was scoped to "real client data" so the doc stays coherent.
