@@ -169,9 +169,14 @@ It has no public URL. Two options:
 **A. Local authenticated proxy (simplest for dev):**
 
 ```bash
-gcloud run services proxy operator-console --region="$REGION" --port=8080
+gcloud beta run services proxy operator-console --region="$REGION" --port=8080
 # then open http://localhost:8080  (proxy injects your identity token)
 ```
+
+> `proxy` is in the `beta` track — the first run offers to install the beta
+> component (accept), or run `gcloud components install beta` first. Opening the
+> service's own `*.run.app` URL in a browser returns **403 Forbidden** by design:
+> the service is auth-only, and the proxy is what attaches your identity token.
 
 **B. Grant a teammate invoke access** (they still need an identity token):
 
