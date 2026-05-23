@@ -1,0 +1,255 @@
+# DEPLOY — RAG-Shield on Google Cloud Run (development)
+
+How to deploy RAG-Shield to **Google Cloud Run** for a development environment.
+For running locally (or via `docker-compose`), see [RUNBOOK.md](RUNBOOK.md) — this
+document is only about the cloud deploy.
+
+> ⚠️ **Read this first — trust boundary.** The **Operator Console** is a
+> *privileged, in-boundary* surface: it ingests raw documents and **may display
+> raw PII/PHI** (View B). It must **never** be exposed publicly. On Cloud Run that
+> means deploying it with `--no-allow-unauthenticated` and granting access only to
+> specific identities (below). This mirrors the architecture rule that the operator
+> console stays separate from the shareable audit console (ARCH §7.9). Treat a
+> public operator console as a data breach.
+
+---
+
+## What gets deployed
+
+| Service | Source | Trust level | Cloud Run access |
+|---|---|---|---|
+| **Operator Console** (primary) | `observability/operator_app.py` via `Dockerfile.operator` | **Privileged** — ingests raw docs, may show raw values | **Authenticated only** (`--no-allow-unauthenticated`) |
+| Audit Console (optional) | `observability/streamlit_app.py` via `Dockerfile.streamlit` | Shareable, read-only, **0-PII** | Authenticated (recommended even in dev) |
+
+The CLI demo (`Dockerfile` → `demo.py`) is a batch job, not a served surface; it
+isn't a Cloud Run deployment target (run it locally or as a Cloud Run **Job** if
+you want it in-cloud — out of scope here).
+
+This guide focuses on the **Operator Console** because it is self-contained: all
+state (document store, vault, audit) is in-memory, so it needs no shared volume —
+it generates everything live. The Audit Console is covered as an optional add-on
+with an important data caveat (see [§6](#6-optional-audit-console-view-a)).
+
+---
+
+## 1. Prerequisites
+
+- The [`gcloud` CLI](https://cloud.google.com/sdk/docs/install), authenticated:
+  `gcloud auth login` (run this yourself in your terminal — e.g. type
+  `! gcloud auth login` in this session).
+- A GCP project with billing enabled.
+- IAM to deploy Cloud Run + push to Artifact Registry (`roles/run.admin`,
+  `roles/artifactregistry.admin`, `roles/iam.serviceAccountUser`).
+
+Set shared variables (adjust to taste):
+
+```bash
+export PROJECT_ID="your-dev-project"
+export REGION="us-central1"
+export REPO="rag-shield"                 # Artifact Registry repo name
+export AR="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO"
+
+gcloud config set project "$PROJECT_ID"
+```
+
+Enable the APIs and create the image repo (one-time):
+
+```bash
+gcloud services enable run.googleapis.com \
+  artifactregistry.googleapis.com cloudbuild.googleapis.com \
+  secretmanager.googleapis.com
+
+gcloud artifacts repositories create "$REPO" \
+  --repository-format=docker --location="$REGION" \
+  --description="RAG-Shield images"
+```
+
+---
+
+## 2. Secrets (OPENAI_API_KEY)
+
+The LLM key is **optional** — without it the app uses the offline mock LLM and the
+full round-trip still works. To call a real model, store the key in Secret Manager
+(never bake it into the image or pass it on the command line):
+
+```bash
+printf 'sk-...' | gcloud secrets create openai-api-key --data-file=-
+# rotate later with: printf 'sk-...' | gcloud secrets versions add openai-api-key --data-file=-
+```
+
+Grant the Cloud Run runtime service account access (default compute SA shown; use
+a dedicated SA in anything beyond dev):
+
+```bash
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+gcloud secrets add-iam-policy-binding openai-api-key \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+---
+
+## 3. Build & push the Operator Console image
+
+Both `gcloud run deploy --source` and `gcloud builds submit --tag` only use the
+default `Dockerfile`, so the named `Dockerfile.operator` must be built explicitly.
+
+**Option A — local Docker (simplest):**
+
+```bash
+gcloud auth configure-docker "$REGION-docker.pkg.dev"
+docker build -f Dockerfile.operator -t "$AR/operator-console:latest" .
+docker push "$AR/operator-console:latest"
+```
+
+**Option B — Cloud Build (no local Docker).** Save this as `cloudbuild.operator.yaml`:
+
+```yaml
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "Dockerfile.operator", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+```
+
+then:
+
+```bash
+gcloud builds submit --config=cloudbuild.operator.yaml \
+  --substitutions=_IMAGE="$AR/operator-console:latest" .
+```
+
+The image is large-ish (Presidio + spaCy model); the first build takes a few
+minutes.
+
+---
+
+## 4. Deploy the Operator Console
+
+```bash
+gcloud run deploy operator-console \
+  --image="$AR/operator-console:latest" \
+  --region="$REGION" \
+  --no-allow-unauthenticated \
+  --port=8080 \
+  --cpu=2 --memory=2Gi --cpu-boost \
+  --min-instances=1 --max-instances=1 \
+  --session-affinity \
+  --timeout=3600 \
+  --set-env-vars=LLM_PROVIDER=openai,LLM_MODEL=gpt-5.4-nano,DETECTION_CONFIDENCE_THRESHOLD=0.5,SESSION_TTL_SECONDS=3600 \
+  --set-secrets=OPENAI_API_KEY=openai-api-key:latest
+```
+
+Why these flags:
+
+- **`--no-allow-unauthenticated`** — privileged surface; gate it behind IAM. **Do
+  not change this.**
+- **`--cpu=2 --memory=2Gi --cpu-boost`** — Presidio + the spaCy model are
+  memory-hungry and slow to load; CPU boost shortens cold-start.
+- **`--min-instances=1 --max-instances=1` + `--session-affinity`** — the document
+  store and vault live **in memory in one process**. A single pinned instance keeps
+  a session's uploaded docs reachable; affinity keeps a browser on that instance.
+  More than one instance would scatter in-memory state and lose uploads
+  mid-session.
+- **`--timeout=3600`** — Streamlit holds a long-lived WebSocket; the max request
+  timeout keeps the session from being cut.
+- **`--set-secrets`** — injects `OPENAI_API_KEY` from Secret Manager as an env var.
+  Omit this flag to run on the offline mock LLM.
+
+> **Heads-up on `LLM_MODEL`:** `gpt-5.4-nano` is the project default. If the key
+> you stored can't access it, live calls fail (the console surfaces the provider
+> error and sends nothing) — change `LLM_MODEL` to a model your key can access, or
+> omit `--set-secrets` to use the mock.
+
+---
+
+## 5. Reach the authenticated console
+
+It has no public URL. Two options:
+
+**A. Local authenticated proxy (simplest for dev):**
+
+```bash
+gcloud run services proxy operator-console --region="$REGION" --port=8080
+# then open http://localhost:8080  (proxy injects your identity token)
+```
+
+**B. Grant a teammate invoke access** (they still need an identity token):
+
+```bash
+gcloud run services add-iam-policy-binding operator-console --region="$REGION" \
+  --member="user:teammate@example.com" --role="roles/run.invoker"
+```
+
+For a browser-facing authenticated UI for a team, front it with
+[Identity-Aware Proxy](https://cloud.google.com/iap) — beyond this dev guide.
+
+---
+
+## 6. (Optional) Audit Console (View A)
+
+The read-only, 0-PII audit console is **shareable**, but it only renders data it
+finds in `AUDIT_LOG_PATH` / `RUN_MANIFEST_PATH`. On Cloud Run there is no shared
+volume with a writer, so out of the box it shows **"No run manifest found."**
+Choose one:
+
+- **Bake a sample run into the image** (good enough for a demo): in a custom build,
+  run `AUDIT_LOG_PATH=/data/audit.jsonl python demo.py` and copy `/data` into the
+  image, then point the env vars at it.
+- **Mount a Cloud Storage bucket** (gen2 volume mounts) that the operator/demo
+  writes to and the audit console reads — keeps the two services decoupled, as
+  designed.
+
+Deploy (the existing `Dockerfile.streamlit` already listens on 8501):
+
+```bash
+gcloud builds submit -t "$AR/audit-console:latest" -f Dockerfile.streamlit .
+gcloud run deploy audit-console \
+  --image="$AR/audit-console:latest" --region="$REGION" \
+  --no-allow-unauthenticated --port=8501 \
+  --cpu=1 --memory=512Mi --timeout=3600 --session-affinity \
+  --set-env-vars=AUDIT_LOG_PATH=/data/audit.jsonl,RUN_MANIFEST_PATH=/data/run_manifest.json
+```
+
+---
+
+## 7. Configuration reference
+
+| Env var | Default | Notes |
+|---|---|---|
+| `OPENAI_API_KEY` | _(unset)_ | Unset → offline mock LLM. Inject via Secret Manager. |
+| `LLM_PROVIDER` | `openai` | Provider adapter selector. |
+| `LLM_MODEL` | `gpt-5.4-nano` | Must be a model the key can access. |
+| `DETECTION_CONFIDENCE_THRESHOLD` | `0.5` | Presidio detection threshold. |
+| `SESSION_TTL_SECONDS` | `3600` | Session vault TTL. |
+| `AUDIT_LOG_PATH` | _(unset)_ | Audit Console only — JSONL audit log path. |
+| `RUN_MANIFEST_PATH` | _(unset)_ | Audit Console only — 0-PII run manifest path. |
+
+---
+
+## 8. Limitations & production gaps (dev deploy)
+
+This is a **development** deploy of a prototype. Before anything beyond dev:
+
+- **State is in-memory and ephemeral.** Uploaded documents, the session vault, and
+  the audit log live in one process and are lost on restart/redeploy/scale. The
+  single-instance pinning above is a dev workaround, not HA. A production deploy
+  needs a persistent encrypted store (the code notes a SQLCipher/encrypted-file
+  backend reuses the same envelope shape) and a shared, durable audit sink.
+- **Mock KMS.** Keys are generated in-process (`MockKMS`). Production should wrap
+  data keys with **Cloud KMS** (the envelope-encryption shape already matches).
+- **No horizontal scaling** while the store is in-memory — `max-instances=1` is a
+  correctness constraint, not just a cost choice.
+- **Auth.** `--no-allow-unauthenticated` gates the network; it is not app-level
+  multi-tenant authz (the app uses a single `operator` user). Keep access lists
+  tight.
+
+---
+
+## 9. Teardown
+
+```bash
+gcloud run services delete operator-console --region="$REGION"
+gcloud run services delete audit-console   --region="$REGION"   # if deployed
+gcloud artifacts repositories delete "$REPO" --location="$REGION"
+gcloud secrets delete openai-api-key
+```

@@ -706,3 +706,29 @@ Two small follow-ups requested against the operator console:
   dataframe). **Decision:** inlined the ~16 rendering lines rather than extracting a
   shared helper — consistent with how these two Streamlit apps already each inline
   their own rendering (e.g. the highlight block), keeping the change minimal.
+
+### Cloud Run deployment doc + operator image (2026-05-22)
+
+Added `docs/DEPLOY.md` (dev-targeted Google Cloud Run guide) and `Dockerfile.operator`.
+
+- **Why a new Dockerfile.** Neither existing image can serve the Operator Console:
+  `Dockerfile` (full stack) runs `demo.py` and lacks Streamlit; `Dockerfile.streamlit`
+  has Streamlit but not the detection/crypto stack. `Dockerfile.operator` installs
+  `requirements.txt` + pinned Streamlit + the spaCy model and runs `operator_app.py`.
+- **Operator Console is the primary deploy target.** It's self-contained (all state
+  in-memory), so it needs no shared volume. **Decision:** deploy it
+  `--no-allow-unauthenticated` (privileged, raw-PII surface — the architecture
+  forbids exposing it like the shareable audit console).
+- **Single-instance constraint, not a cost choice.** `SecureDocumentStore` /
+  `SessionVault` are in-memory in one process, so the guide pins
+  `--min/max-instances=1` + `--session-affinity`; multiple instances would scatter
+  state and lose a session's uploads. Documented as a dev workaround with the
+  prod gaps (persistent encrypted store, Cloud KMS instead of mock KMS).
+- **CMD form.** Used `["sh","-c","exec streamlit … --server.port=${PORT:-8080} …"]`
+  so the image honors Cloud Run's injected `$PORT`, forwards SIGTERM cleanly, and
+  passes `docker buildx --check` (no JSONArgs warning). CORS/XSRF disabled because
+  Cloud Run proxies/terminates TLS (XSRF otherwise breaks uploads); network access
+  is gated by Cloud Run IAM, not Streamlit.
+- **Audit Console** documented as an optional second service with the caveat that,
+  being file-fed, it shows "No run manifest" on Cloud Run unless a sample run is
+  baked in or a GCS volume is mounted.
