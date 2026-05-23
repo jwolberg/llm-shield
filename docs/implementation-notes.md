@@ -686,3 +686,23 @@ longer implies redaction.
 Note: a specimen/collection date (e.g. "Collected 2026-04-21") is redacted, not
 kept — correct under HIPAA Safe Harbor, where date elements more specific than a
 year ARE identifiers. (Generalizing such dates to year is a possible enhancement.)
+
+### Operator console — model id + round-trip parity (2026-05-22)
+
+Two small follow-ups requested against the operator console:
+
+- **Live model id → `gpt-5.4-nano`.** The console already shows the model
+  dynamically (`AppSettings.from_env().llm_model`); it read `gpt-4o-mini` from the
+  local (gitignored) `.env`. Per the user's decision, flipped `.env`'s `LLM_MODEL`
+  to `gpt-5.4-nano` (now matching `.env.example` / the `settings.py` default) and
+  dropped the stale "placeholder will error" comment. **Tradeoff:** if the live key
+  can't access this model, the console's `except` handler surfaces the provider
+  error and nothing is sent — easy to revert by editing `.env`. No code/committed
+  files change for this (`.env` is gitignored).
+- **Round-trip verdict + per-stage timing in the operator console.** Mirrors the
+  shareable View A console's "6 · Round-trip" tab. The operator's `SecurePipeline`
+  now gets a per-session temp `manifest_path`; after `ask()` we `read_manifest()`
+  and render the same two blocks (verdict success/error + the "Time per stage"
+  dataframe). **Decision:** inlined the ~16 rendering lines rather than extracting a
+  shared helper — consistent with how these two Streamlit apps already each inline
+  their own rendering (e.g. the highlight block), keeping the change minimal.

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import tempfile
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -30,7 +32,7 @@ from observability.console import (  # noqa: E402
     segments_to_html,
 )
 from observability.inspector import payload_pii_leaks  # noqa: E402
-from observability.run_manifest import EntityTag  # noqa: E402
+from observability.run_manifest import EntityTag, read_manifest  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.presend_check import PreSendCheckError, PreSendDetectionError  # noqa: E402
@@ -78,6 +80,12 @@ def _state():
         st.session_state.audit = AuditLog()
         st.session_state.seen_uploads = set()
         st.session_state.result = None
+    if "manifest_path" not in st.session_state:
+        # Per-session 0-PII run manifest — powers the round-trip verdict + per-stage
+        # timing below. A unique temp file so concurrent operator sessions don't collide.
+        st.session_state.manifest_path = str(
+            Path(tempfile.gettempdir()) / f"ragshield_operator_manifest_{uuid.uuid4().hex}.json"
+        )
     return st.session_state
 
 
@@ -167,13 +175,14 @@ def main() -> None:
             detector=detector,
             llm=llm,
             audit=state.audit,
+            manifest_path=state.manifest_path,
         )
         original = asyncio.run(state.store.get(USER_ID, doc_id))
         try:
             answer = asyncio.run(
                 pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
             )
-            state.result = (labels[doc_id], original, answer)
+            state.result = (labels[doc_id], original, answer, read_manifest(state.manifest_path))
         except PreSendCheckError as exc:
             # Fail-closed: a raw value was still in the outbound payload, so nothing
             # was sent to the LLM. Surface which guard fired + a privileged diagnostic.
@@ -212,7 +221,7 @@ def main() -> None:
             )
 
     if state.result is not None:
-        filename, original, answer = state.result
+        filename, original, answer, manifest = state.result
         spans = detector.detect(original)
 
         st.subheader(f"Round-trip — {filename}")
@@ -250,6 +259,32 @@ def main() -> None:
 
         st.caption("**4. Restored answer** — de-obfuscated, what the user sees:")
         st.info(answer.restored_answer)
+
+        # Round-trip verdict + per-stage timing — the same data the shareable View A
+        # console shows on its "6 · Round-trip" tab, read from this run's 0-PII manifest.
+        if manifest is not None:
+            verdict = manifest.round_trip
+            if verdict.matches:
+                st.success(
+                    f"✓ restored output matches the original — {verdict.entity_count} "
+                    f"entities, {verdict.mismatch_count} mismatches"
+                )
+            else:
+                st.error(
+                    f"✗ round-trip MISMATCH — {verdict.mismatch_count} mismatch(es) "
+                    f"across {verdict.entity_count} entities"
+                )
+            timed = [s for s in manifest.flow if s.duration_ms is not None]
+            if timed:
+                st.markdown("**Time per stage** (this run):")
+                rows = [{"stage": s.name, "ms": round(s.duration_ms, 1)} for s in timed]
+                total = sum(s.duration_ms for s in timed)
+                rows.append({"stage": "total (excl. store + audit)", "ms": round(total, 1)})
+                st.dataframe(rows, use_container_width=True)
+                st.caption(
+                    "Benchmarks (docs/challenge.md): obfuscation <2s, full round-trip <15s. "
+                    "The LLM call dominates with a live model and is ~0 with the offline mock."
+                )
 
         st.subheader("Audit (this session)")
         st.dataframe(audit_display_rows(asyncio.run(state.audit.query())), use_container_width=True)
