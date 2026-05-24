@@ -68,6 +68,13 @@ def inject_styles(st) -> None:
             font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
             font-size: 0.84rem;
         }}
+        /* Material icon spans (e.g. the sidebar collapse control) carry st-emotion-*
+           classes, so the broad font rule above clobbers their icon font and the raw
+           ligature text leaks through ("keyboard_double_arrow_left"). Restore it. */
+        [data-testid="stIconMaterial"] {{
+            font-family: 'Material Symbols Rounded', 'Material Symbols Outlined',
+                         'Material Icons' !important;
+        }}
 
         /* ---- Two-tone surface: white main, beige sidebar ----------------- */
         .stApp {{ background: #ffffff; animation: rsFade 0.5s ease-out; }}
@@ -203,6 +210,18 @@ def inject_styles(st) -> None:
         .rs-navlabel {{ font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
                         color: {MUTED}; font-weight: 600; margin: 0.6rem 0.3rem 0.2rem; }}
 
+        /* "+ New Chat" — dark pill at the top of the sidebar. */
+        .st-key-new_chat button {{
+            background: {BTN} !important; border: 1px solid {BTN} !important;
+            border-radius: 999px !important; font-weight: 600 !important;
+            width: 100%; justify-content: flex-start; padding: 0.55rem 1rem;
+        }}
+        .st-key-new_chat button,
+        .st-key-new_chat button * {{
+            color: #faf8f2 !important; -webkit-text-fill-color: #faf8f2 !important;
+        }}
+        .st-key-new_chat button:hover {{ opacity: 0.92; }}
+
         /* ---- Sidebar nav (st.radio styled as a nav list) ----------------- */
         [data-testid="stSidebar"] [role="radiogroup"] {{ gap: 0.1rem; }}
         [data-testid="stSidebar"] [role="radiogroup"] > label {{
@@ -322,16 +341,23 @@ def render_sidebar_brand(st) -> None:
 
 
 def render_hero(
-    st, *, headline: str, subtitle: str, badge: str, badge_kind: str, glyph: bool = False
+    st,
+    *,
+    headline: str,
+    subtitle: str,
+    badge: str,
+    badge_kind: str,
+    glyph: bool = False,
+    compact: bool = False,
 ) -> None:
     """Render the main-panel hero: a right-aligned badge, then a centered headline.
 
-    For the audit console, whose brand lives in the sidebar. ``badge_kind`` is one
-    of ``shareable`` / ``privileged`` / ``neutral``.
+    For a brand-in-the-sidebar layout (the audit console, and the embedded Operator
+    page). ``badge_kind`` is one of ``shareable`` / ``privileged`` / ``neutral``.
     """
     st.markdown(
         f'<div class="rs-mainbar">{_badge_html(badge, badge_kind)}</div>'
-        f"{_hero_html(headline, subtitle, glyph)}",
+        f"{_hero_html(headline, subtitle, glyph, compact)}",
         unsafe_allow_html=True,
     )
 

@@ -853,3 +853,42 @@ Iterative styling to match a reference composer mock more closely:
 - **Question box** is now a placeholder (the persona's first question), not a
   prefilled value; empty send falls back to that question. Test updated to assert
   `placeholder` instead of `value`.
+
+### Operator Console as an in-app page of the audit console (2026-05-24)
+
+**User-requested + explicitly confirmed despite the trust-boundary tradeoff** (demo
+context, same stance as the documented public-Operator demo exception). The audit
+console (`streamlit_app.py`, :8501) now has a **"✛ New Chat"** dark pill at the top
+of its sidebar; clicking it renders the Operator Console as an in-app page.
+
+- **Routing:** `st.session_state["view"]` (`audit` default / `operator`). "New Chat"
+  → `operator`; selecting any section radio (`on_change`) → back to `audit`. The
+  sidebar (brand + New Chat + section nav) renders in both views.
+- **Refactor:** `operator_app.main()` body extracted into `render(*, embedded)`.
+  `embedded=True` (used by the audit app) drops the brand masthead — the host
+  sidebar already shows the brand — and uses the centered `render_hero` instead of
+  `render_header`. A thin standalone `main()` keeps `operator_app.py` runnable on
+  its own (and the AppTest suite still drives it that way).
+- **Lazy import, deliberately:** the audit app imports `operator_app` only when the
+  operator view is active, inside a `try/except`. So the **dependency-light audit
+  deploy still loads** (`requirements-streamlit.txt` = streamlit + rich); clicking
+  New Chat there degrades to a clear "needs the full stack" message instead of a
+  hard crash. Locally / in the full image it just works.
+- **Security note (acknowledged):** this merges the shareable read-only View A and
+  the privileged raw-PII Operator into **one process / one trust domain**,
+  contrary to PRD §7.9's separate-deployment guidance. Accepted for the unified
+  reviewer demo; production should still deploy them separately, and the combined
+  app must use the full (operator) image, not the light audit image.
+- **Validation:** ruff clean; 12 console tests pass; manual pass — New Chat opens
+  the embedded Operator (composer renders), and selecting a section returns to the
+  audit view.
+
+### Bugfix — Material icon font clobbered by the global type rule (2026-05-24)
+
+The sidebar collapse control rendered its raw ligature text
+(`keyboard_double_arrow_left/right`) instead of the arrow glyph. Cause: the broad
+`[class*="st-"]` font-family rule also matches Streamlit's Material icon spans
+(they carry `st-emotion-*` classes), overriding their icon font. Fix: re-assert
+`font-family: 'Material Symbols Rounded'` on `[data-testid="stIconMaterial"]`
+(surgical; no typography regression). A cleaner long-term fix would narrow the
+base font selector to stop matching icon spans.

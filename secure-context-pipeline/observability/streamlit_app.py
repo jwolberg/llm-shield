@@ -127,11 +127,40 @@ def main() -> None:
     st.set_page_config(page_title="RAG-Shield — Secure Context Pipeline", layout="wide")
     inject_styles(st)
 
-    # Nav lives in the beige sidebar (white main panel) — one section at a time,
-    # mirroring the reference layout. Replaces the prior horizontal st.tabs.
+    # Two views share this app: the read-only audit (default) and the Operator
+    # Console, reached via "+ New Chat". (Demo-only: this merges the otherwise
+    # separate shareable/privileged surfaces into one process — see PRD §7.9.)
+    st.session_state.setdefault("view", "audit")
+
+    def _go_operator() -> None:
+        st.session_state["view"] = "operator"
+
+    def _go_audit() -> None:
+        st.session_state["view"] = "audit"
+
+    # Nav lives in the beige sidebar (white main panel).
     render_sidebar_brand(st)
+    st.sidebar.button("✛  New Chat", key="new_chat", on_click=_go_operator)
     st.sidebar.markdown('<div class="rs-navlabel">Sections</div>', unsafe_allow_html=True)
-    section = st.sidebar.radio("Sections", TAB_LABELS, label_visibility="collapsed")
+    # Selecting a section returns to the audit view.
+    section = st.sidebar.radio(
+        "Sections", TAB_LABELS, key="section", on_change=_go_audit, label_visibility="collapsed"
+    )
+
+    # "+ New Chat" → the Operator Console, rendered as an in-app page. Imported
+    # lazily so the dependency-light audit deploy still loads (and degrades to a
+    # clear message) when the operator's detection/crypto stack isn't installed.
+    if st.session_state["view"] == "operator":
+        try:
+            from observability.operator_app import render as render_operator
+        except Exception as exc:  # missing heavy deps in a light deploy, etc.
+            st.error(
+                "The Operator Console isn't available in this deployment — it needs "
+                f"the full detection/crypto/pipeline stack. ({type(exc).__name__}: {exc})"
+            )
+            return
+        render_operator(embedded=True)
+        return
 
     render_hero(
         st,

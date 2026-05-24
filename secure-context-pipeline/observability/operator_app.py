@@ -33,7 +33,12 @@ from observability.console import (  # noqa: E402
     segments_to_html,
 )
 from observability.run_manifest import EntityTag, read_manifest  # noqa: E402
-from observability.theme import inject_styles, render_entity_legend, render_header  # noqa: E402
+from observability.theme import (  # noqa: E402
+    inject_styles,
+    render_entity_legend,
+    render_header,
+    render_hero,
+)
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.presend_check import PreSendCheckError, PreSendDetectionError  # noqa: E402
@@ -132,10 +137,14 @@ async def _surviving_values(original: str, query: str, detector) -> list[tuple[s
     return sorted(survivors)
 
 
-def main() -> None:
-    st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
-    inject_styles(st)
+def render(*, embedded: bool = False) -> None:
+    """Render the Operator Console body.
 
+    ``embedded=True`` is used when the console is shown as a page inside the audit
+    app (reached via the sidebar "+ New Chat"): it drops the brand masthead — the
+    host sidebar already carries the brand — and uses the centered hero instead.
+    The caller is responsible for ``set_page_config`` + ``inject_styles``.
+    """
     state = _state()
     detector = _detector()
 
@@ -144,7 +153,8 @@ def main() -> None:
         "Offline mock" if isinstance(llm, MockLLMClient) else AppSettings.from_env().llm_model
     )
 
-    render_header(
+    header = render_hero if embedded else render_header
+    header(
         st,
         headline="Operator Console",
         subtitle=(
@@ -359,6 +369,13 @@ def main() -> None:
 
         st.subheader("Audit (this session)")
         st.dataframe(audit_display_rows(asyncio.run(state.audit.query())), use_container_width=True)
+
+
+def main() -> None:
+    """Standalone entry point: run the Operator Console as its own Streamlit app."""
+    st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
+    inject_styles(st)
+    render(embedded=False)
 
 
 if __name__ == "__main__":
