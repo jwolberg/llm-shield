@@ -169,8 +169,6 @@ def main() -> None:
             "Shareable View A — token ids, entity types, and the obfuscated document "
             "only. No raw values. Read-only over the audit store + 0-PII run manifest."
         ),
-        badge="Shareable · View A",
-        badge_kind="shareable",
     )
 
     manifest = read_manifest(_manifest_path())

@@ -115,6 +115,9 @@ def inject_styles(st) -> None:
             background: {CARD}; border: 1px solid {LINE}; border-radius: 14px;
             padding: 0.85rem 1rem;
         }}
+        /* Halve the metric value text (default 36px) — keeps long values like a
+           filename from dominating the Source-tab cards. */
+        [data-testid="stMetricValue"] {{ font-size: 18px !important; }}
         [data-testid="stAlert"] {{ border-radius: 14px; }}
 
         /* ---- Composer card (operator console): beige box, white controls --
@@ -276,7 +279,9 @@ def inject_styles(st) -> None:
         .rs-headline {{ font-family: 'Fraunces', Georgia, serif !important;
                         font-size: 1.6rem !important; font-weight: 500; color: {INK};
                         margin: 0; letter-spacing: -0.015em; font-optical-sizing: auto; }}
-        .rs-subtitle {{ color: {MUTED}; font-size: 0.9rem; margin: 0.35rem auto 0;
+        /* !important so the auto side-margins win over Streamlit's markdown <p>
+           rule — otherwise the max-width block pins left instead of centering. */
+        .rs-subtitle {{ color: {MUTED}; font-size: 0.9rem; margin: 0.35rem auto 0 !important;
                         max-width: 520px; line-height: 1.5; }}
         /* Compact, restrained hero (operator console) — tighter margins/subtitle. */
         .rs-hero--compact {{ margin: 1rem 0 1.4rem; }}
@@ -347,21 +352,18 @@ def render_hero(
     *,
     headline: str,
     subtitle: str,
-    badge: str,
-    badge_kind: str,
+    badge: str = "",
+    badge_kind: str = "shareable",
     glyph: bool = False,
     compact: bool = False,
 ) -> None:
-    """Render the main-panel hero: a right-aligned badge, then a centered headline.
-
-    For a brand-in-the-sidebar layout (the audit console, and the embedded Operator
-    page). ``badge_kind`` is one of ``shareable`` / ``privileged`` / ``neutral``.
+    """Render the main-panel hero: an optional right-aligned badge, then a centered
+    headline. For a brand-in-the-sidebar layout (the audit console, and the embedded
+    Operator page). Pass an empty ``badge`` to omit the top-right pill. ``badge_kind``
+    is one of ``shareable`` / ``privileged`` / ``neutral``.
     """
-    st.markdown(
-        f'<div class="rs-mainbar">{_badge_html(badge, badge_kind)}</div>'
-        f"{_hero_html(headline, subtitle, glyph, compact)}",
-        unsafe_allow_html=True,
-    )
+    mainbar = f'<div class="rs-mainbar">{_badge_html(badge, badge_kind)}</div>' if badge else ""
+    st.markdown(mainbar + _hero_html(headline, subtitle, glyph, compact), unsafe_allow_html=True)
 
 
 def render_header(
