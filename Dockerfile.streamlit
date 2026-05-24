@@ -1,5 +1,9 @@
-# Tier-2 Streamlit ops console (P5-T3, optional). Light image: the console only
-# reads the audit JSONL store and renders View A — no detection/crypto deps.
+# LIGHT console image — runs the merged streamlit_app.py with only streamlit +
+# rich (no detection/crypto deps), so it serves the read-only, 0-PII audit view
+# and the sidebar "✛ New Chat" degrades to a "not available" notice. Used by the
+# docker-compose `ops-console` service and the optional audit-only Cloud Run
+# deploy (docs/DEPLOY.md §7). For the full merged console (Operator included),
+# build Dockerfile.operator instead.
 FROM python:3.11-slim
 
 WORKDIR /app

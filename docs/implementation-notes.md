@@ -929,3 +929,23 @@ Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis)
   full image; §7 = the same app on the light image (audit-only, "✛ New Chat"
   unavailable, preserving the §7.9 separation). Service/image name kept as
   `operator-console` (it carries the privileged surface) to avoid churn.
+
+### Dockerfile signposting — which image is which (2026-05-24)
+
+- **Confusion surfaced:** with three Dockerfiles (`Dockerfile`, `Dockerfile.operator`,
+  `Dockerfile.streamlit`) it wasn't obvious which is current / which the deploy
+  uses, especially since `Dockerfile.operator` is named "operator" but now serves
+  the *merged* `streamlit_app.py`. Verified all three are current and that
+  DEPLOY.md's claims match each CMD: `Dockerfile`→`demo.py` (batch, not served),
+  `Dockerfile.operator`→`streamlit_app.py` full stack (the production deploy),
+  `Dockerfile.streamlit`→`streamlit_app.py` light (audit-only).
+- **Change (comments only, no build logic):** added a role header to `Dockerfile`
+  (a 3-line "three images, three jobs" map, and an explicit "NOT the Cloud Run
+  deploy target") and rewrote the `Dockerfile.streamlit` header to say it runs the
+  merged app in audit-only mode and point to DEPLOY.md §7. Mirrors the header
+  `Dockerfile.operator` already carries.
+- **Decision — did NOT rename** `Dockerfile.operator` / the `operator-console`
+  service. Rename would ripple through DEPLOY.md (build/deploy/teardown commands,
+  the cloudbuild yaml, IAM bindings) and any already-deployed revision, for a
+  cosmetic gain. Signposting removes the confusion at far lower risk. Revisit if
+  the name keeps misleading.
