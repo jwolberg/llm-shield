@@ -30,7 +30,12 @@ from observability.console import (  # noqa: E402
     segments_to_html,
 )
 from observability.run_manifest import read_manifest  # noqa: E402
-from observability.theme import inject_styles, render_entity_legend, render_header  # noqa: E402
+from observability.theme import (  # noqa: E402
+    inject_styles,
+    render_entity_legend,
+    render_hero,
+    render_sidebar_brand,
+)
 
 ARCHITECTURE_MD = """
 ### Overview
@@ -121,15 +126,22 @@ def main() -> None:
 
     st.set_page_config(page_title="RAG-Shield — Secure Context Pipeline", layout="wide")
     inject_styles(st)
-    render_header(
+
+    # Nav lives in the beige sidebar (white main panel) — one section at a time,
+    # mirroring the reference layout. Replaces the prior horizontal st.tabs.
+    render_sidebar_brand(st)
+    st.sidebar.markdown('<div class="rs-navlabel">Sections</div>', unsafe_allow_html=True)
+    section = st.sidebar.radio("Sections", TAB_LABELS, label_visibility="collapsed")
+
+    render_hero(
         st,
-        subtitle="Secure Context Pipeline · read-only audit over the 0-PII run manifest",
+        headline="Secure Context Pipeline",
+        subtitle=(
+            "Shareable View A — token ids, entity types, and the obfuscated document "
+            "only. No raw values. Read-only over the audit store + 0-PII run manifest."
+        ),
         badge="Shareable · View A",
-        privileged=False,
-    )
-    st.caption(
-        "Shareable View A — token ids + entity types + the obfuscated document only; "
-        "no raw values. Read-only over the audit store + 0-PII run manifest."
+        badge_kind="shareable",
     )
 
     manifest = read_manifest(_manifest_path())
@@ -137,13 +149,11 @@ def main() -> None:
     if manifest is None:
         st.warning(NO_MANIFEST_MSG)
 
-    architecture, source, flow, audit, redacted, roundtrip = st.tabs(TAB_LABELS)
-
-    with architecture:
+    if section == TAB_LABELS[0]:  # Architecture
         st.markdown(ARCHITECTURE_MD)
         st.code(ARCHITECTURE_DIAGRAM, language="text")
 
-    with source:
+    elif section == TAB_LABELS[1]:  # Source
         if manifest is None:
             st.info("Run the demo to populate the source document.")
         else:
@@ -152,13 +162,13 @@ def main() -> None:
             col2.metric("type", manifest.source.kind)
             col3.metric("words", manifest.source.words)
 
-    with flow:
+    elif section == TAB_LABELS[2]:  # Flow
         if manifest is None:
             st.info("Run the demo to populate the flow.")
         else:
             st.dataframe(flow_rows(manifest.flow), use_container_width=True)
 
-    with audit:
+    elif section == TAB_LABELS[3]:  # Audit (View A)
         st.markdown(
             "**What you're looking at:** a chronological, append-only record of every "
             "transformation in the run — the compliance reviewer's evidence. Each row "
@@ -193,7 +203,7 @@ def main() -> None:
         else:
             st.info("No audit events found.")
 
-    with redacted:
+    elif section == TAB_LABELS[4]:  # Redacted doc
         if manifest is None:
             st.info("Run the demo to populate the redacted document.")
         else:
@@ -205,7 +215,7 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
 
-    with roundtrip:
+    elif section == TAB_LABELS[5]:  # Round-trip
         if manifest is None:
             st.info("Run the demo to populate the round-trip verdict.")
         else:

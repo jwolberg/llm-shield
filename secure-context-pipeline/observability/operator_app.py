@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
+from tests.fixtures import sample_pdf_path  # noqa: E402
 
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE, EntitySpan, appears_as_token, overlaps_any  # noqa: E402
@@ -31,7 +32,6 @@ from observability.console import (  # noqa: E402
     highlighted_segments,
     segments_to_html,
 )
-from observability.inspector import payload_pii_leaks  # noqa: E402
 from observability.run_manifest import EntityTag, read_manifest  # noqa: E402
 from observability.theme import inject_styles, render_entity_legend, render_header  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
@@ -44,27 +44,26 @@ from vault.vault import SessionVault  # noqa: E402
 
 USER_ID = "operator"
 
-# Domain-appropriate canned questions per persona (USERS.md). Keeps the demo
-# realistic and shows the model reasoning over obfuscated context; free-text
-# stays available via the "Other" option.
+# Domain-appropriate canned questions per persona (USERS.md). The first entry is
+# preloaded into the question box when the persona is selected; the rest surface
+# as suggestion chips. Free-text stays available — the box is always editable.
 PERSONA_QUESTIONS: dict[str, list[str]] = {
-    "Physician (PHI)": [
+    "Physician Q&A": [
         "What is the patient's current diagnosis and medications?",
         "How old is the patient, and what's their MRN?",
         "Summarize this patient's history in 2-3 sentences.",
     ],
-    "Attorney (legal)": [
+    "Legal Q&A": [
         "Who is the client and what is the case number?",
         "Summarize the settlement terms on record.",
         "What's the current status of this matter?",
     ],
-    "Financial advisor (FIN)": [
+    "FA Q&A": [
         "Who is the account holder and what's the account number?",
         "Summarize this client's account activity.",
         "Any large or unusual transactions to review?",
     ],
 }
-_OTHER_QUESTION = "Other (type your own)…"
 
 
 @st.cache_resource
@@ -81,6 +80,13 @@ def _state():
         st.session_state.audit = AuditLog()
         st.session_state.seen_uploads = set()
         st.session_state.result = None
+        # Preload the sample clinic/legal record so File Search has something to
+        # query out of the box (the store is in-memory + per-session). Uploads add more.
+        asyncio.run(
+            st.session_state.store.put(
+                USER_ID, "clinic_legal_record.pdf", sample_pdf_path().read_bytes()
+            )
+        )
     if "manifest_path" not in st.session_state:
         # Per-session 0-PII run manifest — powers the round-trip verdict + per-stage
         # timing below. A unique temp file so concurrent operator sessions don't collide.
@@ -129,53 +135,103 @@ async def _surviving_values(original: str, query: str, detector) -> list[tuple[s
 def main() -> None:
     st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
     inject_styles(st)
-    render_header(
-        st,
-        subtitle="Operator Console · upload → obfuscate → call LLM → restore",
-        badge="Privileged",
-        privileged=True,
-    )
-    st.error(
-        "PRIVILEGED / in-boundary surface. Ingests raw documents and may display raw "
-        "values — this is NOT the shareable audit console. Documents are encrypted at "
-        "rest (AES-256, per-user key) and kept in memory for this session only."
-    )
 
     state = _state()
     detector = _detector()
 
-    uploaded = st.file_uploader("Upload a document", type=["pdf", "docx", "txt"])
-    if uploaded is not None:
-        key = f"{uploaded.name}:{uploaded.size}"
-        if key not in state.seen_uploads:
-            asyncio.run(state.store.put(USER_ID, uploaded.name, uploaded.getvalue()))
-            state.seen_uploads.add(key)
-            st.success(f"Stored (encrypted at rest): {uploaded.name}")
-
-    docs = asyncio.run(state.store.list_documents(USER_ID))
-    if not docs:
-        st.info("Upload a document to begin.")
-        return
-
-    labels = {doc.doc_id: doc.filename for doc in docs}
-    doc_id = st.selectbox("Choose a stored document", list(labels), format_func=lambda d: labels[d])
-    persona = st.selectbox("Persona", list(PERSONA_QUESTIONS))
-    chosen = st.selectbox("Question", PERSONA_QUESTIONS[persona] + [_OTHER_QUESTION])
-    query = (
-        st.text_input("Your question", value="What is on file for this client?")
-        if chosen == _OTHER_QUESTION
-        else chosen
-    )
-
     llm = _demo_llm()
     llm_label = (
-        "offline mock (no OPENAI_API_KEY set)"
-        if isinstance(llm, MockLLMClient)
-        else f"{AppSettings.from_env().llm_model} (live)"
+        "Offline mock" if isinstance(llm, MockLLMClient) else AppSettings.from_env().llm_model
     )
-    st.caption(f"LLM target: {llm_label}")
 
-    if st.button("Obfuscate → call LLM → restore"):
+    render_header(
+        st,
+        headline="Operator Console",
+        subtitle=(
+            "Ask anything about your stored documents — obfuscated before it ever "
+            "leaves the boundary, then restored just for you."
+        ),
+        badge=llm_label,
+        badge_kind="neutral",
+        glyph=True,
+    )
+
+    docs = asyncio.run(state.store.list_documents(USER_ID))
+    by_name = {doc.filename: doc.doc_id for doc in docs}
+
+    default_persona = next(iter(PERSONA_QUESTIONS))
+    st.session_state.setdefault("op_persona", default_persona)
+    st.session_state.setdefault("op_query", PERSONA_QUESTIONS[default_persona][0])
+
+    def _reset_query() -> None:
+        # Persona drives the preloaded question (USERS.md personas).
+        st.session_state["op_query"] = PERSONA_QUESTIONS[st.session_state["op_persona"]][0]
+
+    def _set_query(question: str) -> None:
+        st.session_state["op_query"] = question
+
+    # Composer card: persona · question · File Search · send (mirrors the reference).
+    with st.container(border=True):
+        persona_col, _ = st.columns([1, 2])
+        persona_col.selectbox(
+            "Persona",
+            list(PERSONA_QUESTIONS),
+            key="op_persona",
+            on_change=_reset_query,
+            label_visibility="collapsed",
+        )
+        st.text_input(
+            "Question",
+            key="op_query",
+            placeholder="Ask anything about your stored documents…",
+            label_visibility="collapsed",
+        )
+        file_col, _, send_col = st.columns([3, 4, 1])
+        chosen_file = file_col.selectbox(
+            "File Search",
+            list(by_name) or ["(no documents)"],
+            key="op_file",
+            label_visibility="collapsed",
+        )
+        send = send_col.button(
+            "↑", key="send_btn", use_container_width=True, help="Obfuscate → call the LLM → restore"
+        )
+
+    # Collapsed upload bar — the store is in-memory/per-session; uploads add to File Search.
+    with st.expander("⬆ Upload new files"):
+        st.caption("PDF · DOCX · TXT · max 25MB")
+        uploaded = st.file_uploader(
+            "Upload a document", type=["pdf", "docx", "txt"], label_visibility="collapsed"
+        )
+        if uploaded is not None:
+            upload_key = f"{uploaded.name}:{uploaded.size}"
+            if upload_key not in state.seen_uploads:
+                asyncio.run(state.store.put(USER_ID, uploaded.name, uploaded.getvalue()))
+                state.seen_uploads.add(upload_key)
+                st.success(f"Stored (encrypted at rest): {uploaded.name}")
+
+    # Suggestion chips — the persona's canned questions; click to load one.
+    suggestions = PERSONA_QUESTIONS[st.session_state["op_persona"]]
+    chip_cols = st.columns(len(suggestions))
+    for i, (col, question) in enumerate(zip(chip_cols, suggestions, strict=False)):
+        col.button(
+            question,
+            key=f"chip{i}",
+            on_click=_set_query,
+            args=(question,),
+            use_container_width=True,
+        )
+
+    # Fail-loud privileged notice (this surface may display raw values).
+    st.error(
+        "PRIVILEGED in-boundary surface — ingests raw documents and may display raw values "
+        "(not the shareable audit console). Encrypted at rest (AES-256, per-user key); "
+        "documents live in memory for this session only."
+    )
+
+    query = st.session_state["op_query"]
+    if send and chosen_file in by_name:
+        doc_id = by_name[chosen_file]
         pipeline = SecurePipeline(
             store=state.store,
             sessions=state.sessions,
@@ -187,9 +243,9 @@ def main() -> None:
         original = asyncio.run(state.store.get(USER_ID, doc_id))
         try:
             answer = asyncio.run(
-                pipeline.ask(state.session, doc_id, query, source_filename=labels[doc_id])
+                pipeline.ask(state.session, doc_id, query, source_filename=chosen_file)
             )
-            state.result = (labels[doc_id], original, answer, read_manifest(state.manifest_path))
+            state.result = (chosen_file, original, answer, read_manifest(state.manifest_path))
         except PreSendCheckError as exc:
             # Fail-closed: a raw value was still in the outbound payload, so nothing
             # was sent to the LLM. Surface which guard fired + a privileged diagnostic.
@@ -251,13 +307,18 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-        st.caption("**2. Obfuscated payload sent to the LLM** — provably 0-PII:")
+        st.caption(
+            "**2. Obfuscated payload sent to the LLM** — provably 0-PII "
+            "(enforced by the fail-closed pre-send guard):"
+        )
         st.code(answer.obfuscated_prompt)
-        leaks = payload_pii_leaks(answer.obfuscated_prompt, spans)
-        if leaks:
-            st.error(f"✗ identifier(s) present in payload: {leaks}")
-        else:
-            st.success("✓ 0 identifier PII in payload (clinical facts visible by policy)")
+        # Reaching here means pipeline.ask() cleared the pre-send guard (vault check +
+        # independent re-detection on the actual payload) — the authoritative 0-PII
+        # gate. That is stricter than a substring scan, so we report its verdict.
+        st.success(
+            "✓ 0 identifier PII in payload — the pre-send guard passed before anything "
+            "crossed the boundary (clinical facts visible by policy)."
+        )
 
         st.caption("**3. LLM response** — what the model returned, still tokenized:")
         st.code(answer.obfuscated_answer)

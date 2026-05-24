@@ -1,39 +1,49 @@
 """Shared visual identity for the RAG-Shield Streamlit consoles.
 
 A *theme + polish* layer (not a custom component framework): `.streamlit/config.toml`
-supplies base colors; this module injects a small CSS layer (the IBM Plex type
-system, surface refinements, a subtle entrance fade, the entity-highlight legend)
-and renders one branded header so the privileged Operator console and the
-shareable View A audit console read as a single product.
+supplies base colors; this module injects a small CSS layer and renders the branded
+chrome so the privileged Operator console and the shareable View A audit console
+read as a single product.
 
-Design language (see also docs/USERS.md):
-  • IBM Plex Sans for UI, IBM Plex Mono for tokens/payloads — a technical, precise
-    voice that suits a security gateway.
-  • Ink-on-cool-white surfaces, one confident teal accent for "verified / secure".
+Design language — warm editorial (per the reference mock):
+  • Two-tone surface: a **beige sidebar** against a **white main** panel.
+  • Fraunces (serif) for display/wordmark/headings; Hanken Grotesk for UI/body;
+    IBM Plex Mono for tokens/payloads. One leaf-**sage** accent.
+  • Sidebar nav rows (active = white pill), pill controls, near-black primary
+    buttons, large soft-rounded cards, hairline borders, flat and calm.
   • Green = kept clinical fact · amber = obfuscated identifier · red = privileged /
-    blocked. These semantics are shared with console.py's entity marks.
+    blocked. These entity semantics are shared with console.py's marks.
 
 Everything here is injected at runtime via ``st.markdown``/``unsafe_allow_html``,
-so it works identically whether the app is launched locally, in Docker, or under
-Streamlit's AppTest — no dependency on the current working directory.
+so it works identically whether launched locally, in Docker, or under Streamlit's
+AppTest — no dependency on the current working directory.
 """
 from __future__ import annotations
 
-# Brand tokens — kept in one place so both consoles stay in lockstep.
-TEAL = "#0f766e"  # primary accent: verified / secure
-TEAL_DEEP = "#0b5b54"
-INK = "#0f172a"  # slate-900 body text
-MUTED = "#64748b"  # slate-500 captions / secondary
-KEEP = "#0f5132"  # green text — kept clinical fact
-KEEP_BG = "#dcf5e3"
-OBF = "#7a5200"  # amber text — obfuscated identifier
-OBF_BG = "#ffe8a3"
-DANGER = "#b42318"  # red — privileged / blocked
+# Brand tokens — one place so both consoles stay in lockstep.
+PAPER = "#f5f3ec"  # warm cream — the sidebar surface
+CARD = "#fbfaf6"  # lighter paper for cards / inputs on white
+LINE = "#e6e2d6"  # hairline border
+INK = "#23211c"  # warm near-black body text
+MUTED = "#8d8779"  # warm gray — captions, section labels
+SAGE = "#5d7850"  # primary accent: leaf sage-green
+SAGE_DEEP = "#435c38"
+SAGE_TINT = "#e7eede"  # active pill / badge fill
+SAGE_LINE = "#cbdabb"
+BTN = "#211f19"  # near-black primary button
+KEEP = "#3f5132"  # green text — kept clinical fact
+KEEP_BG = "#e3ecd9"
+KEEP_LINE = "#c4d4ad"
+OBF = "#6f5410"  # amber text — obfuscated identifier
+OBF_BG = "#f6e7bf"
+OBF_LINE = "#e6cf94"
+DANGER = "#9a3b2e"  # warm red — privileged / blocked
 
 _FONT_IMPORT = (
     "@import url('https://fonts.googleapis.com/css2?"
-    "family=IBM+Plex+Mono:wght@400;500;600&"
-    "family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');"
+    "family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&"
+    "family=Hanken+Grotesk:wght@400;500;600;700&"
+    "family=IBM+Plex+Mono:wght@400;500&display=swap');"
 )
 
 
@@ -44,135 +54,250 @@ def inject_styles(st) -> None:
         <style>
         {_FONT_IMPORT}
 
-        /* ---- Type system: IBM Plex Sans for UI, Plex Mono for tokens ------- */
+        /* ---- Type system: serif display, humanist-sans UI, mono tokens ---- */
         html, body, [class*="st-"], .stMarkdown, .stApp {{
-            font-family: 'IBM Plex Sans', system-ui, sans-serif;
-        }}
-        h1, h2, h3, h4 {{
-            font-family: 'IBM Plex Sans', system-ui, sans-serif;
-            letter-spacing: -0.012em;
+            font-family: 'Hanken Grotesk', system-ui, sans-serif;
             color: {INK};
         }}
-        h1 {{ font-weight: 700; }}
-        h2, h3 {{ font-weight: 600; }}
+        h1, h2, h3, h4, .rs-serif {{
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 500; letter-spacing: -0.01em; color: {INK};
+            font-optical-sizing: auto;
+        }}
         code, pre, .stCode, .stCode code, [data-testid="stCodeBlock"] code {{
             font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
         }}
 
-        /* ---- Surface: tighten the top padding, calm the canvas ------------- */
-        .block-container {{ padding-top: 2.4rem; max-width: 1100px; }}
-        .stApp {{ animation: rsFade 0.45s ease-out; }}
-        @keyframes rsFade {{ from {{ opacity: 0; transform: translateY(4px); }}
+        /* ---- Two-tone surface: white main, beige sidebar ----------------- */
+        .stApp {{ background: #ffffff; animation: rsFade 0.5s ease-out; }}
+        [data-testid="stHeader"] {{ background: transparent; }}
+        [data-testid="stSidebar"] {{ background: {PAPER}; border-right: 1px solid {LINE}; }}
+        [data-testid="stSidebar"] .block-container {{ padding-top: 1.5rem; }}
+        .block-container {{ padding-top: 2rem; max-width: 1040px; }}
+        @keyframes rsFade {{ from {{ opacity: 0; transform: translateY(5px); }}
                              to {{ opacity: 1; transform: none; }} }}
 
-        /* ---- Captions: quieter, used as section labels -------------------- */
+        /* ---- Captions / labels: warm muted ------------------------------- */
         [data-testid="stCaptionContainer"] {{ color: {MUTED}; }}
 
-        /* ---- Buttons: teal fill, gentle hover lift ------------------------ */
+        /* ---- Primary buttons: near-black pill ---------------------------- */
         .stButton > button {{
-            background: {TEAL};
-            color: #fff;
-            border: 1px solid {TEAL_DEEP};
-            border-radius: 8px;
-            font-weight: 600;
-            padding: 0.5rem 1.1rem;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+            background: {BTN}; color: #faf8f2;
+            border: 1px solid {BTN}; border-radius: 999px;
+            font-weight: 600; padding: 0.55rem 1.4rem;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
         }}
         .stButton > button:hover {{
-            background: {TEAL_DEEP};
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
-            color: #fff;
+            opacity: 0.92; transform: translateY(-1px);
+            box-shadow: 0 5px 16px rgba(33, 31, 25, 0.22); color: #fff;
         }}
-        .stButton > button:focus {{ box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.35); }}
+        .stButton > button:focus {{ box-shadow: 0 0 0 3px rgba(93, 120, 80, 0.4); }}
 
-        /* ---- Tabs: teal active underline ---------------------------------- */
-        .stTabs [data-baseweb="tab-highlight"] {{ background-color: {TEAL}; }}
-        .stTabs [aria-selected="true"] {{ color: {TEAL_DEEP}; font-weight: 600; }}
-
-        /* ---- Code blocks: hairline border so payloads read as artifacts --- */
+        /* ---- Cards: code blocks, inputs, metrics, frames as paper tiles --- */
         [data-testid="stCodeBlock"] {{
-            border: 1px solid #d8dee6;
-            border-radius: 8px;
+            background: {CARD}; border: 1px solid {LINE}; border-radius: 16px;
+        }}
+        [data-testid="stTextInput"] input,
+        [data-baseweb="select"] > div {{
+            border-radius: 12px !important; background: {CARD};
+        }}
+        [data-testid="stDataFrame"] {{ border-radius: 14px; overflow: hidden;
+                                       border: 1px solid {LINE}; }}
+        [data-testid="stMetric"] {{
+            background: {CARD}; border: 1px solid {LINE}; border-radius: 14px;
+            padding: 0.85rem 1rem;
+        }}
+        [data-testid="stAlert"] {{ border-radius: 14px; }}
+
+        /* ---- Composer card (operator console) ---------------------------- */
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background: #faf9f4; border: 1px solid {LINE}; border-radius: 22px;
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div {{
+            border-radius: 999px !important; background: #fff; border-color: {LINE};
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stTextInput"] input {{
+            background: #fff; border: 1px solid {LINE}; border-radius: 14px;
+            font-size: 1.02rem; padding: 0.7rem 0.95rem;
+        }}
+        [data-testid="stTextInput"] input::placeholder {{
+            font-style: italic; color: {MUTED};
+        }}
+        /* dark circular send button */
+        .st-key-send_btn button {{
+            background: {BTN} !important; color: #faf8f2 !important;
+            border: 1px solid {BTN} !important; border-radius: 50% !important;
+            width: 46px; height: 46px; min-width: 46px;
+            padding: 0; font-size: 1.15rem; line-height: 1;
+        }}
+        .st-key-send_btn button:hover {{ color: #fff !important; opacity: 0.92; }}
+        /* suggestion chips → outlined light pills, not the near-black default */
+        [class*="st-key-chip"] button {{
+            background: #fff !important; color: {INK} !important;
+            border: 1px solid {LINE} !important; border-radius: 999px !important;
+            font-weight: 500 !important; box-shadow: none !important;
+        }}
+        [class*="st-key-chip"] button:hover {{
+            border-color: {SAGE} !important; color: {SAGE_DEEP} !important;
+            transform: none !important;
+        }}
+        [data-testid="stExpander"] {{
+            border: 1px solid {LINE}; border-radius: 14px; background: #fff;
         }}
 
-        /* ---- Branded header ----------------------------------------------- */
-        .rs-header {{
-            display: flex; align-items: center; gap: 0.85rem;
-            padding-bottom: 0.6rem; margin-bottom: 0.4rem;
-            border-bottom: 1px solid #e2e8f0;
+        /* ---- Sidebar brand ----------------------------------------------- */
+        .rs-sb-brand {{ display: flex; align-items: center; gap: 0.55rem;
+                        padding: 0 0.2rem 0.6rem; }}
+        .rs-mark {{ color: {SAGE}; display: grid; place-items: center; }}
+        .rs-mark svg {{ width: 25px; height: 25px; }}
+        .rs-wordmark {{ font-family: 'Fraunces', Georgia, serif; font-size: 1.28rem;
+                        font-weight: 600; color: {INK}; line-height: 1.05; }}
+        .rs-wordmark b {{ color: {SAGE}; font-weight: 600; }}
+        .rs-tagline {{ font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+                       color: {MUTED}; }}
+        .rs-navlabel {{ font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+                        color: {MUTED}; font-weight: 600; margin: 0.6rem 0.3rem 0.2rem; }}
+
+        /* ---- Sidebar nav (st.radio styled as a nav list) ----------------- */
+        [data-testid="stSidebar"] [role="radiogroup"] {{ gap: 0.1rem; }}
+        [data-testid="stSidebar"] [role="radiogroup"] > label {{
+            width: 100%; padding: 0.45rem 0.65rem; border-radius: 10px;
+            border: 1px solid transparent; cursor: pointer;
+            transition: background 0.12s ease, border-color 0.12s ease;
         }}
-        .rs-shield {{
-            flex: 0 0 auto; width: 38px; height: 38px;
-            display: grid; place-items: center;
-            background: linear-gradient(135deg, {TEAL}, {TEAL_DEEP});
-            border-radius: 10px; color: #fff;
-            box-shadow: 0 3px 10px rgba(15, 118, 110, 0.30);
+        [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{
+            background: rgba(33, 31, 25, 0.045);
         }}
-        .rs-shield svg {{ width: 22px; height: 22px; }}
-        .rs-titles {{ display: flex; flex-direction: column; line-height: 1.2; }}
-        .rs-wordmark {{ font-size: 1.45rem; font-weight: 700; color: {INK};
-                        letter-spacing: -0.02em; }}
-        .rs-wordmark b {{ color: {TEAL}; font-weight: 700; }}
-        .rs-subtitle {{ font-size: 0.86rem; color: {MUTED}; font-weight: 500; }}
+        [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {{
+            background: #ffffff; border-color: {LINE};
+            box-shadow: 0 1px 3px rgba(33, 31, 25, 0.07);
+        }}
+        /* hide the radio circle; keep the text */
+        [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{ display: none; }}
+        [data-testid="stSidebar"] [role="radiogroup"] label p {{
+            font-weight: 500; color: {INK}; font-size: 0.92rem;
+        }}
+        [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p {{
+            color: {SAGE_DEEP}; font-weight: 600;
+        }}
+
+        /* ---- Badge pill (top-right of main / in operator masthead) ------- */
         .rs-badge {{
-            margin-left: auto; align-self: center;
-            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
-            text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.07em;
+            text-transform: uppercase; padding: 0.34rem 0.8rem; border-radius: 999px;
             white-space: nowrap;
         }}
-        .rs-badge--privileged {{ background: #fdeceb; color: {DANGER};
-                                 border: 1px solid #f3c0bb; }}
-        .rs-badge--shareable {{ background: #e6f4f2; color: {TEAL_DEEP};
-                                border: 1px solid #b6e0da; }}
+        .rs-badge .rs-dot {{ width: 7px; height: 7px; border-radius: 50%;
+                             background: currentColor; opacity: 0.9; }}
+        .rs-badge--privileged {{ background: #f3e2dd; color: {DANGER};
+                                 border: 1px solid #e3c3bb; }}
+        .rs-badge--shareable {{ background: {SAGE_TINT}; color: {SAGE_DEEP};
+                                border: 1px solid {SAGE_LINE}; }}
+        .rs-badge--neutral {{ background: #fff; color: {INK}; border: 1px solid {LINE};
+                              text-transform: none; letter-spacing: 0; font-weight: 500;
+                              font-size: 0.78rem; }}
 
-        /* ---- Entity-highlight legend (mirrors console.py marks) ------------ */
-        .rs-legend {{
-            display: flex; gap: 1.1rem; flex-wrap: wrap;
-            font-size: 0.8rem; color: {MUTED}; margin: 0.15rem 0 0.5rem;
-        }}
-        .rs-legend span {{ display: inline-flex; align-items: center; gap: 0.4rem; }}
-        .rs-chip {{ width: 0.95rem; height: 0.95rem; border-radius: 3px;
-                    display: inline-block; }}
-        .rs-chip--keep {{ background: {KEEP_BG}; border: 1px solid #a6e0b8; }}
-        .rs-chip--obf {{ background: {OBF_BG}; border: 1px solid #f0cf7a; }}
+        /* ---- Main hero (centered headline + subtitle, no glyph) ---------- */
+        .rs-mainbar {{ display: flex; justify-content: flex-end; }}
+        .rs-topbar {{ display: flex; align-items: center; justify-content: space-between;
+                      padding-bottom: 0.9rem; border-bottom: 1px solid {LINE}; }}
+        .rs-topbar .rs-sb-brand {{ padding: 0; }}
+        .rs-hero {{ text-align: center; margin: 1.2rem 0 1.5rem; }}
+        .rs-glyph {{ color: {SAGE}; margin-bottom: 0.35rem; }}
+        .rs-glyph svg {{ width: 17px; height: 17px; }}
+        .rs-headline {{ font-family: 'Fraunces', Georgia, serif; font-size: 2.1rem;
+                        font-weight: 500; color: {INK}; margin: 0;
+                        letter-spacing: -0.015em; font-optical-sizing: auto; }}
+        .rs-subtitle {{ color: {MUTED}; font-size: 0.95rem; margin: 0.35rem auto 0;
+                        max-width: 600px; line-height: 1.5; }}
+
+        /* ---- Entity-highlight legend (mirrors console.py marks) ---------- */
+        .rs-legend {{ display: flex; gap: 1.2rem; flex-wrap: wrap;
+                      font-size: 0.8rem; color: {MUTED}; margin: 0.2rem 0 0.6rem; }}
+        .rs-legend span {{ display: inline-flex; align-items: center; gap: 0.45rem; }}
+        .rs-chip {{ width: 0.95rem; height: 0.95rem; border-radius: 4px; display: inline-block; }}
+        .rs-chip--keep {{ background: {KEEP_BG}; border: 1px solid {KEEP_LINE}; }}
+        .rs-chip--obf {{ background: {OBF_BG}; border: 1px solid {OBF_LINE}; }}
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-# Lock-shield glyph — a single inline SVG so the header needs no asset files.
+# Thin-line shield mark — a single inline SVG so the header needs no asset files.
 _SHIELD_SVG = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
     'stroke-linecap="round" stroke-linejoin="round">'
-    '<path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/>'
-    '<rect x="9" y="11" width="6" height="5" rx="1"/>'
-    '<path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>'
+    '<path d="M12 2.5 4.5 5.3v5.6c0 4.6 3.2 7.9 7.5 10.1 4.3-2.2 7.5-5.5 7.5-10.1V5.3L12 2.5Z"/>'
+    '<path d="m8.8 12 2.2 2.2 4.2-4.4"/>'
     "</svg>"
 )
 
+# Four-point sparkle glyph for the centered hero.
+_SPARKLE_SVG = (
+    '<svg viewBox="0 0 24 24" fill="currentColor">'
+    "<path d=\"M12 2c.4 4.6 1.4 5.6 6 6-4.6.4-5.6 1.4-6 6-.4-4.6-1.4-5.6-6-6 "
+    '4.6-.4 5.6-1.4 6-6Z"/>'
+    "</svg>"
+)
 
-def render_header(st, *, subtitle: str, badge: str, privileged: bool) -> None:
-    """Render the shared branded header.
+_BRAND_HTML = (
+    '<div class="rs-sb-brand">'
+    f'<span class="rs-mark">{_SHIELD_SVG}</span>'
+    '<div><div class="rs-wordmark">RAG<b>-Shield</b></div>'
+    '<div class="rs-tagline">Secure Context Gateway</div></div>'
+    "</div>"
+)
 
-    ``privileged`` selects the red PRIVILEGED treatment (Operator console) vs.
-    the teal SHAREABLE treatment (View A) — visibly the same product, different
-    trust posture.
+
+def _badge_html(badge: str, badge_kind: str) -> str:
+    # Neutral (model-selector) pills carry no status dot; status pills do.
+    dot = "" if badge_kind == "neutral" else '<i class="rs-dot"></i>'
+    return f'<span class="rs-badge rs-badge--{badge_kind}">{dot}{badge}</span>'
+
+
+def _hero_html(headline: str, subtitle: str, glyph: bool) -> str:
+    glyph_html = f'<div class="rs-glyph">{_SPARKLE_SVG}</div>' if glyph else ""
+    return (
+        f'<div class="rs-hero">{glyph_html}'
+        f'<h1 class="rs-headline">{headline}</h1>'
+        f'<p class="rs-subtitle">{subtitle}</p></div>'
+    )
+
+
+def render_sidebar_brand(st) -> None:
+    """Render the RAG-Shield brand block at the top of the sidebar (audit console)."""
+    st.sidebar.markdown(_BRAND_HTML, unsafe_allow_html=True)
+
+
+def render_hero(
+    st, *, headline: str, subtitle: str, badge: str, badge_kind: str, glyph: bool = False
+) -> None:
+    """Render the main-panel hero: a right-aligned badge, then a centered headline.
+
+    For the audit console, whose brand lives in the sidebar. ``badge_kind`` is one
+    of ``shareable`` / ``privileged`` / ``neutral``.
     """
-    kind = "privileged" if privileged else "shareable"
     st.markdown(
-        f"""
-        <div class="rs-header">
-          <div class="rs-shield">{_SHIELD_SVG}</div>
-          <div class="rs-titles">
-            <span class="rs-wordmark">RAG<b>-Shield</b></span>
-            <span class="rs-subtitle">{subtitle}</span>
-          </div>
-          <span class="rs-badge rs-badge--{kind}">{badge}</span>
-        </div>
-        """,
+        f'<div class="rs-mainbar">{_badge_html(badge, badge_kind)}</div>'
+        f"{_hero_html(headline, subtitle, glyph)}",
+        unsafe_allow_html=True,
+    )
+
+
+def render_header(
+    st, *, headline: str, subtitle: str, badge: str, badge_kind: str, glyph: bool = False
+) -> None:
+    """Render a top masthead (brand bar + centered hero) for a sidebar-less page.
+
+    Used by the Operator console, a single linear flow. ``badge_kind`` selects the
+    top-right pill style (``neutral`` mirrors the reference's model selector).
+    """
+    st.markdown(
+        f'<div class="rs-topbar">{_BRAND_HTML}{_badge_html(badge, badge_kind)}</div>'
+        f"{_hero_html(headline, subtitle, glyph)}",
         unsafe_allow_html=True,
     )
 

@@ -57,17 +57,26 @@ async def test_console_renders_six_sections_with_no_raw_values(tmp_path, monkeyp
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
 
-    labels = " | ".join(tab.label for tab in at.tabs)
+    # Nav moved to the sidebar (one section at a time, replacing horizontal tabs);
+    # all six sections are still reachable.
+    options = " | ".join(at.radio[0].options)
     for name in ("Architecture", "Source", "Flow", "Audit", "Redacted", "Round-trip"):
-        assert name in labels, f"missing section tab: {name}"
+        assert name in options, f"missing section: {name}"
 
-    # Round-trip verdict shown (order-independent: the Audit tab also emits a success).
+    def _page_text(app) -> str:
+        kinds = ("title", "header", "markdown", "caption", "success", "error", "info", "warning")
+        text = " ".join(
+            str(getattr(el, "value", "")) for kind in kinds for el in getattr(app, kind)
+        )
+        return text + " ".join(str(df.value) for df in app.dataframe)
+
+    # Round-trip verdict renders when its section is selected — and carries no raw value.
+    at.radio[0].set_value("6 · Round-trip").run()
+    assert not at.exception
     assert any("matches the original" in s.value for s in at.success)
+    assert RAW not in _page_text(at)
 
-    # No raw value anywhere on the page.
-    kinds = ("title", "header", "markdown", "caption", "success", "error", "info", "warning")
-    page = " ".join(
-        str(getattr(el, "value", "")) for kind in kinds for el in getattr(at, kind)
-    )
-    page += " ".join(str(df.value) for df in at.dataframe)
-    assert RAW not in page
+    # The redacted section shows the obfuscated document — still 0 raw values.
+    at.radio[0].set_value("5 · Redacted doc").run()
+    assert not at.exception
+    assert RAW not in _page_text(at)

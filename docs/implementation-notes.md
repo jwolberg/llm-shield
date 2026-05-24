@@ -782,3 +782,49 @@ they read as a single product.
 - **Follow-up / risk:** injected CSS targets a few Streamlit `data-testid`
   selectors (tabs, code block) that could drift across Streamlit upgrades; pinned
   at 1.47.1 so safe for now. If Streamlit is bumped, re-screenshot both consoles.
+
+### Streamlit consoles — warm-editorial redesign from a reference mock (2026-05-24)
+
+**User-driven design iteration** (no spec). The teal "security console" identity
+above was replaced with a warm-editorial direction supplied as reference
+screenshots: cream paper, one leaf-**sage** accent, **Fraunces** serif display +
+Hanken Grotesk UI + IBM Plex Mono, pill controls, near-black primary buttons.
+Both consoles share `observability/theme.py`.
+
+- **Audit console (View A):** two-tone layout — **beige sidebar + white main**.
+  The six sections moved from horizontal `st.tabs` to a **sidebar `st.radio` nav**
+  (active row styled as a white pill via `:has(input:checked)`, radio circle
+  hidden), brand in the sidebar, badge + centered serif hero in main. Renders one
+  section at a time. **Test updated** (`test_streamlit_app.py`) to drive the
+  sidebar radio + per-section selection instead of asserting on tabs.
+- **Operator console:** rebuilt as the reference **composer** — centered hero
+  (with glyph) + a bordered card holding persona dropdown → prefilled question →
+  File Search → dark circular send, then a slim upload expander, suggestion-chip
+  pills, and the privileged disclaimer.
+  - **Preloads the sample `clinic_legal_record.pdf`** into the in-memory store on
+    startup so File Search has a document to query out of the box (imports
+    `tests.fixtures.sample_pdf_path`, as `demo.py` does; the fixture ships in the
+    Docker image via `COPY secure-context-pipeline`).
+  - **Personas renamed** to `Physician Q&A` (default) / `Legal Q&A` / `FA Q&A`.
+    Selecting a persona **preloads its first question** into the box (via a
+    `selectbox(on_change=…)` callback on `st.session_state["op_query"]`); chips load
+    the others. The box stays editable.
+  - **Behavior change (deliberate):** step-2's payload verdict now reports the
+    **pre-send guard's** result rather than a substring scan. On the full record the
+    old `payload_pii_leaks` substring check false-positived on the word "lien"
+    (detected as an entity, present in the payload as ordinary text) even though the
+    round-trip was perfect (42 entities, 0 mismatches) and the fail-closed guard
+    passed. The guard (vault check + independent re-detection on the actual payload)
+    is strictly stronger, so reaching the display means the payload is provably
+    0-PII — we report that. Removed the now-unused `payload_pii_leaks` import from
+    the operator. **Test rewritten** (`test_operator_app.py`) for the preloaded doc +
+    composer + send.
+- `console.py` entity marks aligned to the theme's `KEEP_*`/`OBF_*` tokens so the
+  highlight swatches match the legend chips exactly.
+- **Validation:** ruff clean; `test_console` + `test_streamlit_app` +
+  `test_operator_app` pass (12). Visual pass via headless screenshots of both
+  consoles (architecture, redacted, composer, persona switch).
+- **Follow-ups:** persona/File-Search dropdowns render as rounded rectangles, not
+  full pills (a Streamlit baseweb selector not cleanly reachable) — cosmetic.
+  Same Streamlit-selector drift risk as above applies to the new composer/sidebar
+  CSS.

@@ -1,8 +1,9 @@
-"""P7-T2: privileged operator console — loads, lists stored docs, obfuscates.
+"""P7-T2: privileged operator console — composer layout.
 
-Skipped unless `streamlit` is installed (optional [observability] extra).
+Preloads the sample clinic/legal record so File Search can query it out of the
+box, defaults the persona to "Physician Q&A" (which preloads a question), and
+obfuscates on send with no payload leak. Skipped unless `streamlit` is installed.
 """
-import asyncio
 from pathlib import Path
 
 import pytest
@@ -11,50 +12,41 @@ pytest.importorskip("streamlit")
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-from audit.audit_log import AuditLog  # noqa: E402
-from pipeline.session import SessionManager  # noqa: E402
-from store.store import SecureDocumentStore  # noqa: E402
-
 # Anchor on this file's location, not cwd, so the suite passes from any directory.
 APP = str(Path(__file__).resolve().parent.parent / "observability" / "operator_app.py")
-DOC = b"Client James Smith, SSN 574-22-1234, diagnosed with diabetes."
+RAW_SSN = "574-22-1234"  # an identifier in the preloaded record; must never hit the payload
 
 
-def _seeded_app() -> AppTest:
-    store, sessions = SecureDocumentStore(), SessionManager()
-    session = asyncio.run(sessions.login("operator"))
-    asyncio.run(store.put("operator", "record.txt", DOC))
-    at = AppTest.from_file(APP, default_timeout=60)
-    at.session_state["store"] = store
-    at.session_state["sessions"] = sessions
-    at.session_state["session"] = session
-    at.session_state["audit"] = AuditLog()
-    at.session_state["seen_uploads"] = set()
-    at.session_state["result"] = None
-    return at
+def _send_button(at: AppTest):
+    """The dark circular send button (labelled with an up-arrow)."""
+    return next(b for b in at.button if b.label == "↑")
 
 
-def test_loads_empty_state_with_privileged_banner() -> None:
-    at = AppTest.from_file(APP, default_timeout=60).run()
+def test_loads_with_preloaded_doc_and_privileged_notice() -> None:
+    at = AppTest.from_file(APP, default_timeout=90).run()
     assert not at.exception
-    assert any("PRIVILEGED" in e.value for e in at.error)  # in-boundary warning
-    assert any("Upload a document" in i.value for i in at.info)
+    # Fail-loud privileged notice is present.
+    assert any("PRIVILEGED" in e.value for e in at.error)
+    # File Search can query the preloaded clinic/legal record without an upload.
+    assert any("clinic_legal_record.pdf" in opt for sb in at.selectbox for opt in sb.options)
+    # Persona defaults to Physician Q&A, with Legal Q&A and FA Q&A also available.
+    persona = next(sb for sb in at.selectbox if "Physician Q&A" in sb.options)
+    assert persona.value == "Physician Q&A"
+    assert "Legal Q&A" in persona.options and "FA Q&A" in persona.options
+    # The question box is preloaded from the selected persona.
+    assert at.text_input[0].value
 
 
-def test_lists_stored_doc_then_obfuscates_with_no_payload_leak() -> None:
-    at = _seeded_app().run()
+def test_send_obfuscates_preloaded_doc_with_no_payload_leak() -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    assert "record.txt" in at.selectbox[0].options
-    # Persona selector + domain-question dropdown render (doc, persona, question).
-    assert len(at.selectbox) >= 3
-    assert any("Physician" in opt for opt in at.selectbox[1].options)
 
-    at.button[0].click().run()
+    _send_button(at).click().run()
     assert not at.exception
     # The outbound payload is 0-PII (the raw SSN never appears in it)...
     assert any("0 identifier PII" in s.value for s in at.success)
     payload = " ".join(c.value for c in at.code)
-    assert "574-22-1234" not in payload
+    assert RAW_SSN not in payload
     # ...the full round-trip is shown: payload + tokenized LLM response (two code
     # blocks), then a restored answer with no leftover tokens...
     assert len(at.code) >= 2

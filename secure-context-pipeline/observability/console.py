@@ -67,10 +67,11 @@ def segments_to_html(
             continue
         kept = segment.label in visible_types
         note = "kept (visible)" if kept else (segment.token or "obfuscated")
-        # Theme-aligned: green = kept clinical fact, amber = obfuscated identifier.
-        # Explicit text color + border keeps WCAG-AA contrast on both swatches.
+        # Theme-aligned (observability/theme.py KEEP_*/OBF_* tokens): green = kept
+        # clinical fact, amber = obfuscated identifier. Explicit text color + border
+        # keeps WCAG-AA contrast on both swatches and matches the legend chips.
         bg, fg, border = (
-            ("#dcf5e3", "#0f5132", "#a6e0b8") if kept else ("#ffe8a3", "#7a5200", "#f0cf7a")
+            ("#e3ecd9", "#3f5132", "#c4d4ad") if kept else ("#f6e7bf", "#6f5410", "#e6cf94")
         )
         style = (
             f"background:{bg};color:{fg};border:1px solid {border};"

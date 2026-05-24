@@ -5,13 +5,13 @@
 # injected as a small CSS layer in observability/theme.py so it also works in
 # any run context (local, Docker, AppTest) regardless of cwd.
 #
-# Palette: ink-on-cool-white with one confident teal accent for "verified /
-# secure". Green = kept clinical fact, amber = obfuscated identifier, red =
-# privileged / blocked are applied semantically in app code, not here.
+# Palette: warm editorial — cream paper with one muted sage-green accent. Green =
+# kept clinical fact, amber = obfuscated identifier, red = privileged / blocked are
+# applied semantically in app code, not here.
 [theme]
 base = "light"
-primaryColor = "#0f766e"             # teal-700 — buttons, links, focus, active tab
-backgroundColor = "#fbfcfd"          # main canvas: very light cool white
-secondaryBackgroundColor = "#eef1f5" # widgets, code blocks, sidebar: light slate
-textColor = "#0f172a"                # slate-900 ink
+primaryColor = "#5f6f54"             # sage-green — links, focus, active tab
+backgroundColor = "#f5f3ec"          # main canvas: warm cream paper
+secondaryBackgroundColor = "#ece8dd" # widgets, code blocks, sidebar: deeper paper
+textColor = "#23211c"                # warm near-black ink
 font = "sans-serif"
