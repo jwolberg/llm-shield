@@ -41,7 +41,7 @@ DANGER = "#9a3b2e"  # warm red — privileged / blocked
 
 _FONT_IMPORT = (
     "@import url('https://fonts.googleapis.com/css2?"
-    "family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&"
+    "family=Fraunces:opsz,wght@9..144,400..600&"  # range tuple — discrete wghts failed to load
     "family=Hanken+Grotesk:wght@400;500;600;700&"
     "family=IBM+Plex+Mono:wght@400;500&display=swap');"
 )
@@ -239,7 +239,7 @@ def inject_styles(st) -> None:
         /* hide the radio circle; keep the text */
         [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{ display: none; }}
         [data-testid="stSidebar"] [role="radiogroup"] label p {{
-            font-weight: 500; color: {INK}; font-size: 0.92rem;
+            font-weight: 500; color: #9f9e98; font-size: 0.92rem;
         }}
         [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p {{
             color: {SAGE_DEEP}; font-weight: 600;
@@ -270,14 +270,16 @@ def inject_styles(st) -> None:
         .rs-hero {{ text-align: center; margin: 1.2rem 0 1.5rem; }}
         .rs-glyph {{ color: {SAGE}; margin-bottom: 0.35rem; }}
         .rs-glyph svg {{ width: 17px; height: 17px; }}
-        .rs-headline {{ font-family: 'Fraunces', Georgia, serif; font-size: 2.1rem;
-                        font-weight: 500; color: {INK}; margin: 0;
-                        letter-spacing: -0.015em; font-optical-sizing: auto; }}
-        .rs-subtitle {{ color: {MUTED}; font-size: 0.95rem; margin: 0.35rem auto 0;
-                        max-width: 600px; line-height: 1.5; }}
-        /* Compact, restrained hero (operator console) — small refined serif. */
+        /* !important: Streamlit's markdown-heading styles are more specific than a
+           bare class, so without it the hero falls back to the default sans. Both
+           the audit and operator heroes share this 1.6rem serif. */
+        .rs-headline {{ font-family: 'Fraunces', Georgia, serif !important;
+                        font-size: 1.6rem !important; font-weight: 500; color: {INK};
+                        margin: 0; letter-spacing: -0.015em; font-optical-sizing: auto; }}
+        .rs-subtitle {{ color: {MUTED}; font-size: 0.9rem; margin: 0.35rem auto 0;
+                        max-width: 520px; line-height: 1.5; }}
+        /* Compact, restrained hero (operator console) — tighter margins/subtitle. */
         .rs-hero--compact {{ margin: 1rem 0 1.4rem; }}
-        .rs-hero--compact .rs-headline {{ font-size: 1.6rem; font-weight: 500; }}
         .rs-hero--compact .rs-subtitle {{ font-size: 0.85rem; max-width: 460px; }}
 
         /* ---- Entity-highlight legend (mirrors console.py marks) ---------- */

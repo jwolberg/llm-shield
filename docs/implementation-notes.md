@@ -892,3 +892,18 @@ The sidebar collapse control rendered its raw ligature text
 `font-family: 'Material Symbols Rounded'` on `[data-testid="stIconMaterial"]`
 (surgical; no typography regression). A cleaner long-term fix would narrow the
 base font selector to stop matching icon spans.
+
+### Bugfix — Fraunces never loaded + hero headline fell back to sans (2026-05-24)
+
+DOM inspection showed the hero headline computed to **Source Sans, 44px** and
+`document.fonts.check('Fraunces')` was **false**. Two causes:
+- The Google Fonts `@import` requested Fraunces with discrete weight tuples
+  (`opsz,wght@9..144,400;9..144,500;9..144,600`), which silently failed to load
+  (Hanken + Plex Mono, simple `wght@` lists, loaded fine). Changed to a range
+  tuple `opsz,wght@9..144,400..600`.
+- `.rs-headline` (a bare class, 0,1,0) loses specificity to Streamlit's
+  markdown-heading styles, so its font/size never applied on the audit hero (the
+  operator's `.rs-hero--compact .rs-headline`, 0,2,0, happened to win — hence the
+  audit/operator size mismatch). Added `!important` to the headline font-family +
+  size and unified both heroes at **1.6rem Fraunces serif**.
+Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis).
