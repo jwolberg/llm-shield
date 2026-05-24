@@ -747,3 +747,38 @@ billing budget; `--max-instances=1` caps blast radius, or drop the key for the m
 `allUsers` may be blocked by an org policy (Domain Restricted Sharing). DEPLOY.md §5
 now documents this as the one sanctioned "public" exception (§5C), and the top-of-doc
 trust-boundary warning was scoped to "real client data" so the doc stays coherent.
+
+### Streamlit consoles — shared visual identity / theme + polish (2026-05-24)
+
+**Not in any spec — a UX/design pass requested by the user.** Both Streamlit
+surfaces (privileged Operator + shareable View A) now share one visual identity so
+they read as a single product.
+
+- **Approach: "theme + polish" within Streamlit's limits** (user chose this over
+  heavy custom CSS or copy-only). Base colors live in the *stable* config API
+  (`.streamlit/config.toml`); the richer layer (IBM Plex type system, branded
+  header, entity-highlight legend, button/tab/code refinements, entrance fade) is
+  **injected at runtime** via a new shared module `observability/theme.py`
+  (`inject_styles`, `render_header`, `render_entity_legend`).
+- **Why injected CSS, not only config.toml:** the injected layer works regardless
+  of cwd — local, Docker, and Streamlit's `AppTest` — whereas config.toml is only
+  found relative to the working dir. Both Dockerfiles now `COPY .streamlit` so the
+  native chrome colors match too.
+- **Palette = existing semantics promoted:** one teal accent ("verified/secure"),
+  reusing the prior green-kept / amber-obfuscated entity colors. `console.py`'s
+  `<mark>` styling was refined (explicit text color + border for WCAG-AA contrast)
+  while preserving the `<mark` tag and the "kept (visible)" title that
+  `test_console.py` asserts on.
+- **Trust posture stays visible:** the shared header shows a red **PRIVILEGED**
+  badge on the Operator console vs. a teal **SHAREABLE · View A** badge on the
+  audit console — same product, different posture. The Operator's existing
+  `st.error` privileged banner was kept (test relies on it).
+- **No behavior change, no new runtime deps.** Fonts load from Google Fonts at
+  render time (one external `@import`); acceptable for these demo consoles.
+- **Validation:** `ruff` clean; `test_console.py` + `test_streamlit_app.py` +
+  `test_operator_app.py` all pass (12); visual pass via headless screenshots of
+  both the Architecture and Redacted-doc views confirmed the header, legend, and
+  entity marks render as intended.
+- **Follow-up / risk:** injected CSS targets a few Streamlit `data-testid`
+  selectors (tabs, code block) that could drift across Streamlit upgrades; pinned
+  at 1.47.1 so safe for now. If Streamlit is bumped, re-screenshot both consoles.

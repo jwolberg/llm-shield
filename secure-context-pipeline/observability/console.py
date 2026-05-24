@@ -67,10 +67,18 @@ def segments_to_html(
             continue
         kept = segment.label in visible_types
         note = "kept (visible)" if kept else (segment.token or "obfuscated")
-        color = "#bdf0c4" if kept else "#ffe08a"
+        # Theme-aligned: green = kept clinical fact, amber = obfuscated identifier.
+        # Explicit text color + border keeps WCAG-AA contrast on both swatches.
+        bg, fg, border = (
+            ("#dcf5e3", "#0f5132", "#a6e0b8") if kept else ("#ffe8a3", "#7a5200", "#f0cf7a")
+        )
+        style = (
+            f"background:{bg};color:{fg};border:1px solid {border};"
+            "border-radius:3px;padding:0 .18em;font-weight:500"
+        )
         title = f"{segment.label} · {note}"
         parts.append(
-            f'<mark style="background:{color}" title="{html.escape(title)}">'
+            f'<mark style="{style}" title="{html.escape(title)}">'
             f"{html.escape(segment.text)}</mark>"
         )
     return "".join(parts)

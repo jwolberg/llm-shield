@@ -30,6 +30,7 @@ from observability.console import (  # noqa: E402
     segments_to_html,
 )
 from observability.run_manifest import read_manifest  # noqa: E402
+from observability.theme import inject_styles, render_entity_legend, render_header  # noqa: E402
 
 ARCHITECTURE_MD = """
 ### Overview
@@ -119,7 +120,13 @@ def main() -> None:
     import streamlit as st
 
     st.set_page_config(page_title="RAG-Shield — Secure Context Pipeline", layout="wide")
-    st.title("RAG-Shield — Secure Context Pipeline")
+    inject_styles(st)
+    render_header(
+        st,
+        subtitle="Secure Context Pipeline · read-only audit over the 0-PII run manifest",
+        badge="Shareable · View A",
+        privileged=False,
+    )
     st.caption(
         "Shareable View A — token ids + entity types + the obfuscated document only; "
         "no raw values. Read-only over the audit store + 0-PII run manifest."
@@ -191,6 +198,7 @@ def main() -> None:
             st.info("Run the demo to populate the redacted document.")
         else:
             st.caption("Exact text sent to the LLM — 0-PII; detected entities highlighted.")
+            render_entity_legend(st)
             body = segments_to_html(highlighted_segments(manifest.redacted_document, manifest.tags))
             st.markdown(
                 f"<div style='font-family:monospace;white-space:pre-wrap'>{body}</div>",

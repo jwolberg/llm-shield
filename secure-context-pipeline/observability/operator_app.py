@@ -33,6 +33,7 @@ from observability.console import (  # noqa: E402
 )
 from observability.inspector import payload_pii_leaks  # noqa: E402
 from observability.run_manifest import EntityTag, read_manifest  # noqa: E402
+from observability.theme import inject_styles, render_entity_legend, render_header  # noqa: E402
 from pipeline.llm_client import MockLLMClient, build_llm_client  # noqa: E402
 from pipeline.pipeline import SecurePipeline  # noqa: E402
 from pipeline.presend_check import PreSendCheckError, PreSendDetectionError  # noqa: E402
@@ -127,7 +128,13 @@ async def _surviving_values(original: str, query: str, detector) -> list[tuple[s
 
 def main() -> None:
     st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
-    st.title("RAG-Shield — Operator Console")
+    inject_styles(st)
+    render_header(
+        st,
+        subtitle="Operator Console · upload → obfuscate → call LLM → restore",
+        badge="Privileged",
+        privileged=True,
+    )
     st.error(
         "PRIVILEGED / in-boundary surface. Ingests raw documents and may display raw "
         "values — this is NOT the shareable audit console. Documents are encrypted at "
@@ -226,10 +233,8 @@ def main() -> None:
 
         st.subheader(f"Round-trip — {filename}")
 
-        st.caption(
-            "**1. Original document** — detected entities highlighted (privileged view). "
-            "🟩 kept visible (de-identified clinical fact) · 🟨 obfuscated (identifier):"
-        )
+        st.caption("**1. Original document** — detected entities highlighted (privileged view):")
+        render_entity_legend(st)
         # Mirror the engine's overlap carve-out so the highlight matches what is
         # actually obfuscated: a visible region wins, dropping an overlapping
         # non-visible mis-detection (e.g. "Hemoglobin 11.1" read as a NAME).

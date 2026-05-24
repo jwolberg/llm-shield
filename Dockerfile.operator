@@ -17,6 +17,8 @@ RUN pip install --no-cache-dir -r requirements.txt streamlit==1.47.1 \
 
 COPY secure-context-pipeline ./secure-context-pipeline
 COPY pyproject.toml ./
+# Streamlit reads .streamlit/config.toml from the working dir — ship the theme.
+COPY .streamlit ./.streamlit
 
 # Cloud Run injects $PORT (default 8080); bind there, on all interfaces, headless.
 # CORS/XSRF are disabled because Cloud Run terminates TLS and proxies the app

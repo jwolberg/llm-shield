@@ -8,6 +8,8 @@ COPY requirements-streamlit.txt ./
 RUN pip install --no-cache-dir -r requirements-streamlit.txt
 
 COPY secure-context-pipeline ./secure-context-pipeline
+# Streamlit reads .streamlit/config.toml from the working dir — ship the theme.
+COPY .streamlit ./.streamlit
 
 EXPOSE 8501
 CMD ["streamlit", "run", "secure-context-pipeline/observability/streamlit_app.py", \

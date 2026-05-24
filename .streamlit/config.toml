@@ -1,0 +1,17 @@
+# RAG-Shield Streamlit theme — base colors for both consoles (operator + View A).
+#
+# This is the *stable* theming API (no flash of unstyled chrome). The richer
+# polish — IBM Plex type system, branded header, entity-highlight legend — is
+# injected as a small CSS layer in observability/theme.py so it also works in
+# any run context (local, Docker, AppTest) regardless of cwd.
+#
+# Palette: ink-on-cool-white with one confident teal accent for "verified /
+# secure". Green = kept clinical fact, amber = obfuscated identifier, red =
+# privileged / blocked are applied semantically in app code, not here.
+[theme]
+base = "light"
+primaryColor = "#0f766e"             # teal-700 — buttons, links, focus, active tab
+backgroundColor = "#fbfcfd"          # main canvas: very light cool white
+secondaryBackgroundColor = "#eef1f5" # widgets, code blocks, sidebar: light slate
+textColor = "#0f172a"                # slate-900 ink
+font = "sans-serif"
