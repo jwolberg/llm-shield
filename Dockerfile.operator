@@ -1,10 +1,13 @@
-# Cloud Run image for the PRIVILEGED Operator Console
-# (secure-context-pipeline/observability/operator_app.py).
+# Cloud Run image for the MERGED RAG-Shield console
+# (secure-context-pipeline/observability/streamlit_app.py): the read-only audit
+# view plus the PRIVILEGED Operator Console reached in-app via "✛ New Chat".
 #
-# Unlike Dockerfile.streamlit (light, read-only View A audit console), this needs
-# the FULL detection + crypto stack AND Streamlit, because the operator console
-# ingests raw documents, encrypts them at rest, and runs the obfuscation pipeline
-# live in-process. See docs/DEPLOY.md.
+# Unlike Dockerfile.streamlit (light, audit-only — "✛ New Chat" degrades to a
+# "not available" notice there), this carries the FULL detection + crypto stack
+# AND Streamlit, because the Operator surface ingests raw documents, encrypts
+# them at rest, and runs the obfuscation pipeline live in-process. Since it
+# exposes the privileged Operator, treat the whole service as privileged. See
+# docs/DEPLOY.md.
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -29,4 +32,4 @@ COPY .streamlit ./.streamlit
 # `sh -c` + `exec` keeps a JSON-array CMD (clean SIGTERM to streamlit on shutdown)
 # while still expanding $PORT; ${PORT:-8080} honors Cloud Run's injected port.
 ENV PORT=8080
-CMD ["sh", "-c", "exec streamlit run secure-context-pipeline/observability/operator_app.py --server.address=0.0.0.0 --server.port=${PORT:-8080} --server.headless=true --server.enableCORS=false --server.enableXsrfProtection=false"]
+CMD ["sh", "-c", "exec streamlit run secure-context-pipeline/observability/streamlit_app.py --server.address=0.0.0.0 --server.port=${PORT:-8080} --server.headless=true --server.enableCORS=false --server.enableXsrfProtection=false"]

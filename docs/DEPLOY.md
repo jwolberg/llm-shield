@@ -4,15 +4,20 @@ How to deploy RAG-Shield to **Google Cloud Run** for a development environment.
 For running locally (or via `docker-compose`), see [RUNBOOK.md](RUNBOOK.md) — this
 document is only about the cloud deploy.
 
-> ⚠️ **Read this first — trust boundary.** The **Operator Console** is a
-> *privileged, in-boundary* surface: it ingests raw documents and **may display
-> raw PII/PHI** (View B). It must **never** be public when it holds **real client
-> data** — by default deploy it `--no-allow-unauthenticated` and grant access only
-> to specific identities (§5 A/B). This mirrors the architecture rule that the
-> operator console stays separate from the shareable audit console (ARCH §7.9).
-> Treat a public operator console holding real data as a breach. The one sanctioned
-> exception is a **self-supplied demo sandbox** — reviewers' own throwaway data,
-> nothing persisted — covered in [§5C](#5-reach-the-console).
+> ⚠️ **Read this first — trust boundary.** This guide deploys the **merged
+> RAG-Shield console** (`streamlit_app.py`). It opens on the read-only audit view,
+> but its sidebar **"✛ New Chat"** opens the **privileged Operator Console** — an
+> in-boundary surface that ingests raw documents and **may display raw PII/PHI**
+> (View B). Because the privileged surface is one click away, treat the **whole
+> service as privileged**: deploy it `--no-allow-unauthenticated` by default and
+> grant access only to specific identities (§5 A/B). It must **never** be public
+> when it holds **real client data** — treat that as a breach. (The full-stack
+> image merges the two surfaces into one process for demo convenience — a
+> deliberate departure from the architecture rule that keeps them separate (ARCH
+> §7.9); the dependency-light, audit-only deploy in
+> [§7](#7-optional-audit-console-view-a) preserves that separation.) The one
+> sanctioned public exception is a **self-supplied demo sandbox** — reviewers' own
+> throwaway data, nothing persisted — covered in [§5C](#5-reach-the-console).
 
 ---
 
@@ -20,17 +25,24 @@ document is only about the cloud deploy.
 
 | Service | Source | Trust level | Cloud Run access |
 |---|---|---|---|
-| **Operator Console** (primary) | `observability/operator_app.py` via `Dockerfile.operator` | **Privileged** — ingests raw docs, may show raw values | **Authenticated** by default; public only for a self-supplied demo ([§5C](#5-reach-the-console)) |
-| Audit Console (optional) | `observability/streamlit_app.py` via `Dockerfile.streamlit` | Shareable, read-only, **0-PII** | Authenticated (recommended even in dev) |
+| **Merged console** (primary) | `observability/streamlit_app.py` via `Dockerfile.operator` (full stack) | **Privileged** — audit view + Operator (raw docs, may show raw values) via "✛ New Chat" | **Authenticated** by default; public only for a self-supplied demo ([§5C](#5-reach-the-console)) |
+| Audit-only console (optional) | `observability/streamlit_app.py` via `Dockerfile.streamlit` (light) | Shareable, read-only, **0-PII** ("✛ New Chat" → "not available") | Authenticated (recommended even in dev) |
+
+Both rows run the **same** `streamlit_app.py`; the only difference is the image.
+The full-stack image (`Dockerfile.operator`) carries the detection/crypto/pipeline
+deps, so "✛ New Chat" opens a working Operator Console. The light image
+(`Dockerfile.streamlit`) omits them, so it serves the audit view only and "✛ New
+Chat" degrades to a clear "not available in this deployment" notice.
 
 The CLI demo (`Dockerfile` → `demo.py`) is a batch job, not a served surface; it
 isn't a Cloud Run deployment target (run it locally or as a Cloud Run **Job** if
 you want it in-cloud — out of scope here).
 
-This guide focuses on the **Operator Console** because it is self-contained: all
-state (document store, vault, audit) is in-memory, so it needs no shared volume —
-it generates everything live. The Audit Console is covered as an optional add-on
-with an important data caveat (see [§7](#7-optional-audit-console-view-a)).
+This guide focuses on the **merged console** (full-stack image): it is
+self-contained — all state (document store, vault, audit) is in-memory, so it
+needs no shared volume and generates everything live when you use the Operator via
+"✛ New Chat". The dependency-light, audit-only deploy is an optional add-on with
+an important data caveat (see [§7](#7-optional-audit-console-view-a)).
 
 ---
 
@@ -91,10 +103,13 @@ gcloud secrets add-iam-policy-binding openai-api-key \
 
 ---
 
-## 3. Build & push the Operator Console image
+## 3. Build & push the console image
 
-Both `gcloud run deploy --source` and `gcloud builds submit --tag` only use the
-default `Dockerfile`, so the named `Dockerfile.operator` must be built explicitly.
+`Dockerfile.operator` builds the full-stack image that serves the merged console
+(audit view + Operator via "✛ New Chat"). Both `gcloud run deploy --source` and
+`gcloud builds submit --tag` only use the default `Dockerfile`, so the named
+`Dockerfile.operator` must be built explicitly. The image and service are still
+named `operator-console` — the service carries the privileged Operator surface.
 
 **Option A — local Docker (simplest):**
 
@@ -125,7 +140,7 @@ minutes.
 
 ---
 
-## 4. Deploy the Operator Console
+## 4. Deploy the console
 
 ```bash
 gcloud run deploy operator-console \
@@ -169,6 +184,11 @@ Why these flags:
 By default the service is **authenticated-only** (no public URL). Keep it that way
 for team/dev access — options **A** and **B**. To make it a **reviewer-facing
 public demo**, see **C**.
+
+The app opens on the read-only **audit view**; click the sidebar **"✛ New Chat"**
+to use the **Operator Console** (upload + obfuscate). The audit view shows "No run
+manifest found" unless a manifest is present (see [§7](#7-optional-audit-console-view-a)),
+but "✛ New Chat" works regardless — it doesn't read the manifest.
 
 **A. Local authenticated proxy (simplest for dev):**
 
@@ -248,12 +268,18 @@ gcloud run services update operator-console --region="$REGION" \
 
 ---
 
-## 7. (Optional) Audit Console (View A)
+## 7. (Optional) Audit-only console (View A, dependency-light)
 
-The read-only, 0-PII audit console is **shareable**, but it only renders data it
-finds in `AUDIT_LOG_PATH` / `RUN_MANIFEST_PATH`. On Cloud Run there is no shared
-volume with a writer, so out of the box it shows **"No run manifest found."**
-Choose one:
+This is the **same `streamlit_app.py`** built on the **light** `Dockerfile.streamlit`
+image (streamlit + rich, no detection/crypto stack). It serves the shareable,
+read-only, 0-PII audit view and **preserves the trust-boundary separation**: "✛
+New Chat" can't run the Operator here — it shows a "not available in this
+deployment" notice — so this surface stays safe to share. Deploy it instead of (or
+alongside) the full-stack service in §4 when you want an audit-only, lower-risk URL.
+
+It only renders data it finds in `AUDIT_LOG_PATH` / `RUN_MANIFEST_PATH`. On Cloud
+Run there is no shared volume with a writer, so out of the box it shows **"No run
+manifest found."** Choose one:
 
 - **Bake a sample run into the image** (good enough for a demo): in a custom build,
   run `AUDIT_LOG_PATH=/data/audit.jsonl python demo.py` and copy `/data` into the
