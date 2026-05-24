@@ -23,6 +23,15 @@ COPY pyproject.toml ./
 # Streamlit reads .streamlit/config.toml from the working dir — ship the theme.
 COPY .streamlit ./.streamlit
 
+# Bake a current, 0-PII sample run so the audit view opens on a populated timeline
+# instead of "No run manifest found" (the Operator via "✛ New Chat" never writes
+# these files — it stays in-memory). The committed fixture in sample-run/ is a real
+# demo run; refresh it with the configured model (writes both files in place):
+#   AUDIT_LOG_PATH=sample-run/audit.jsonl python demo.py
+# The manifest path is derived next to AUDIT_LOG_PATH (streamlit_app.py:99).
+COPY sample-run/audit.jsonl sample-run/run_manifest.json /data/
+ENV AUDIT_LOG_PATH=/data/audit.jsonl
+
 # Cloud Run injects $PORT (default 8080); bind there, on all interfaces, headless.
 # CORS/XSRF are disabled because Cloud Run terminates TLS and proxies the app
 # (Streamlit's XSRF check otherwise breaks file uploads behind the proxy). The

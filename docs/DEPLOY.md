@@ -111,6 +111,12 @@ gcloud secrets add-iam-policy-binding openai-api-key \
 `Dockerfile.operator` must be built explicitly. The image and service are still
 named `operator-console` — the service carries the privileged Operator surface.
 
+The image also **bakes a committed 0-PII sample run** (`sample-run/`) into `/data`
+and sets `AUDIT_LOG_PATH`, so the audit view opens on a populated timeline instead
+of "No run manifest found." Refresh the fixture with the configured model (writes
+both files in place): `AUDIT_LOG_PATH=sample-run/audit.jsonl python demo.py`, then
+rebuild.
+
 **Option A — local Docker (simplest):**
 
 ```bash
@@ -185,10 +191,11 @@ By default the service is **authenticated-only** (no public URL). Keep it that w
 for team/dev access — options **A** and **B**. To make it a **reviewer-facing
 public demo**, see **C**.
 
-The app opens on the read-only **audit view**; click the sidebar **"✛ New Chat"**
-to use the **Operator Console** (upload + obfuscate). The audit view shows "No run
-manifest found" unless a manifest is present (see [§7](#7-optional-audit-console-view-a)),
-but "✛ New Chat" works regardless — it doesn't read the manifest.
+The app opens on the read-only **audit view**, populated by the baked 0-PII sample
+run shipped in the image ([§3](#3-build--push-the-console-image)); click the sidebar
+**"✛ New Chat"** to use the **Operator Console** (upload + obfuscate), which works
+regardless — it doesn't read the manifest. (A light-image deploy without the baked
+sample shows "No run manifest found" instead — see [§7](#7-optional-audit-console-view-a).)
 
 **A. Local authenticated proxy (simplest for dev):**
 

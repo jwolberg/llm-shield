@@ -1,0 +1,367 @@
+{
+  "generated_at": "2026-05-24T23:30:41.308544+00:00",
+  "session_id": "t0NteFvdAc21j7fpPl4vrw",
+  "source": {
+    "filename": "clinic_legal_record.pdf",
+    "kind": ".pdf",
+    "chars": 11350,
+    "words": 1518
+  },
+  "redacted_document": "CONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Anthony Gonzalez\nRe: Brian Travis Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: Jeanette Sexton.\nDate of birth: a 47-year-old [PII_DOB_17a1].\nSSN: [PII_SSN_9618].\nJoseph Peterson: charles96@example.com\nPhone: 747.728.9605x66232.\nJeanette Sexton retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nJeanette Sexton should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nJeanette Sexton was assigned [PHI_MRN_6bc6] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning Jeanette Sexton would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents Jeanette Sexton in Case No. [LEGAL_CASE_ID_9c9e]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of Jeanette Sexton will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_aa14]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_464a].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nJeanette Sexton was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_6bc6] has\nasserted a Cathy Clark against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to Jeanette Sexton is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning Jeanette Sexton.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_6bc6] and confirming the client's date of birth as\na 47-year-old [PII_DOB_17a1] for record-matching purposes.\nEntry 2. Joseph Peterson to the client at charles96@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_b6e3] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_464a].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nJeanette Sexton rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, Jeanette Sexton was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_6bc6],\ndate of birth, a 47-year-old [PII_DOB_17a1], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to Jeanette Sexton at\ncharles96@example.com and confirmed by telephone at 747.728.9605x66232. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_aa14] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_464a] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_6bc6], the employment verification, and the Cathy Clark statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with Jeanette Sexton ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_9c9e].\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Anthony Gonzalez\n================================================================\nAll correspondence regarding Jeanette Sexton should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.",
+  "outbound_payload": "Context:\nCONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Anthony Gonzalez\nRe: Brian Travis Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: Jeanette Sexton.\nDate of birth: a 47-year-old [PII_DOB_17a1].\nSSN: [PII_SSN_9618].\nJoseph Peterson: charles96@example.com\nPhone: 747.728.9605x66232.\nJeanette Sexton retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nJeanette Sexton should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nJeanette Sexton was assigned [PHI_MRN_6bc6] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning Jeanette Sexton would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents Jeanette Sexton in Case No. [LEGAL_CASE_ID_9c9e]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of Jeanette Sexton will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_aa14]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_464a].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nJeanette Sexton was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_6bc6] has\nasserted a Cathy Clark against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to Jeanette Sexton is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning Jeanette Sexton.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_6bc6] and confirming the client's date of birth as\na 47-year-old [PII_DOB_17a1] for record-matching purposes.\nEntry 2. Joseph Peterson to the client at charles96@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_b6e3] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_464a].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nJeanette Sexton rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, Jeanette Sexton was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_6bc6],\ndate of birth, a 47-year-old [PII_DOB_17a1], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to Jeanette Sexton at\ncharles96@example.com and confirmed by telephone at 747.728.9605x66232. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_aa14] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_464a] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_6bc6], the employment verification, and the Cathy Clark statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with Jeanette Sexton ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_9c9e].\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Anthony Gonzalez\n================================================================\nAll correspondence regarding Jeanette Sexton should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.\n\nQuestion: What diagnosis and account number are on file for Jeanette Sexton?",
+  "tags": [
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 55,
+      "end": 71
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 76,
+      "end": 88
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 266,
+      "end": 281
+    },
+    {
+      "entity_type": "DOB",
+      "category": "PII",
+      "token": null,
+      "start": 298,
+      "end": 326
+    },
+    {
+      "entity_type": "SSN",
+      "category": "PII",
+      "token": "[PII_SSN_9618]",
+      "start": 333,
+      "end": 347
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 349,
+      "end": 364
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 366,
+      "end": 387
+    },
+    {
+      "entity_type": "PHONE",
+      "category": "PII",
+      "token": null,
+      "start": 395,
+      "end": 413
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 415,
+      "end": 430
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 627,
+      "end": 642
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 1537,
+      "end": 1552
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_6bc6]",
+      "start": 1566,
+      "end": 1580
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 3551,
+      "end": 3566
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 4110,
+      "end": 4125
+    },
+    {
+      "entity_type": "CASE_ID",
+      "category": "LEGAL",
+      "token": "[LEGAL_CASE_ID_9c9e]",
+      "start": 4138,
+      "end": 4158
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 5128,
+      "end": 5143
+    },
+    {
+      "entity_type": "ACCOUNT_NUMBER",
+      "category": "FIN",
+      "token": "[FIN_ACCOUNT_NUMBER_aa14]",
+      "start": 5899,
+      "end": 5924
+    },
+    {
+      "entity_type": "TAX_ID",
+      "category": "FIN",
+      "token": "[FIN_TAX_ID_464a]",
+      "start": 5963,
+      "end": 5980
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 6131,
+      "end": 6146
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_6bc6]",
+      "start": 6973,
+      "end": 6987
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 7003,
+      "end": 7014
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 7233,
+      "end": 7248
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 7490,
+      "end": 7505
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_6bc6]",
+      "start": 7719,
+      "end": 7733
+    },
+    {
+      "entity_type": "DOB",
+      "category": "PII",
+      "token": null,
+      "start": 7779,
+      "end": 7807
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 7847,
+      "end": 7862
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 7880,
+      "end": 7901
+    },
+    {
+      "entity_type": "PHONE",
+      "category": "PII",
+      "token": null,
+      "start": 8089,
+      "end": 8103
+    },
+    {
+      "entity_type": "ACCOUNT_NUMBER",
+      "category": "FIN",
+      "token": "[FIN_ACCOUNT_NUMBER_b6e3]",
+      "start": 8307,
+      "end": 8332
+    },
+    {
+      "entity_type": "TAX_ID",
+      "category": "FIN",
+      "token": "[FIN_TAX_ID_464a]",
+      "start": 8411,
+      "end": 8428
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 8691,
+      "end": 8706
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 9288,
+      "end": 9303
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_6bc6]",
+      "start": 9602,
+      "end": 9616
+    },
+    {
+      "entity_type": "DOB",
+      "category": "PII",
+      "token": null,
+      "start": 9633,
+      "end": 9661
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 10392,
+      "end": 10407
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 10411,
+      "end": 10432
+    },
+    {
+      "entity_type": "PHONE",
+      "category": "PII",
+      "token": null,
+      "start": 10463,
+      "end": 10481
+    },
+    {
+      "entity_type": "ACCOUNT_NUMBER",
+      "category": "FIN",
+      "token": "[FIN_ACCOUNT_NUMBER_aa14]",
+      "start": 10658,
+      "end": 10683
+    },
+    {
+      "entity_type": "TAX_ID",
+      "category": "FIN",
+      "token": "[FIN_TAX_ID_464a]",
+      "start": 10734,
+      "end": 10751
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_6bc6]",
+      "start": 10873,
+      "end": 10887
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 10926,
+      "end": 10937
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 11045,
+      "end": 11060
+    },
+    {
+      "entity_type": "CASE_ID",
+      "category": "LEGAL",
+      "token": "[LEGAL_CASE_ID_9c9e]",
+      "start": 11108,
+      "end": 11128
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 11234,
+      "end": 11250
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 11345,
+      "end": 11360
+    }
+  ],
+  "flow": [
+    {
+      "name": "detect + obfuscate",
+      "detail": "44 entities tagged",
+      "ok": true,
+      "duration_ms": 1845.833649043925
+    },
+    {
+      "name": "pre-send guard",
+      "detail": "0 PII in payload",
+      "ok": true,
+      "duration_ms": 813.2063029916026
+    },
+    {
+      "name": "LLM call",
+      "detail": "obfuscated context + query sent",
+      "ok": true,
+      "duration_ms": 2316.383119963575
+    },
+    {
+      "name": "de-obfuscate",
+      "detail": "tokens restored in response",
+      "ok": true,
+      "duration_ms": 1.7096050432883203
+    },
+    {
+      "name": "round-trip",
+      "detail": "43/43 reversible entities restore (3 generalized)",
+      "ok": true,
+      "duration_ms": null
+    }
+  ],
+  "round_trip": {
+    "matches": true,
+    "entity_count": 43,
+    "mismatch_count": 0,
+    "generalized_count": 3
+  }
+}

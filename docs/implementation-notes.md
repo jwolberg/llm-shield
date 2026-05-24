@@ -949,3 +949,31 @@ Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis)
   the cloudbuild yaml, IAM bindings) and any already-deployed revision, for a
   cosmetic gain. Signposting removes the confusion at far lower risk. Revisit if
   the name keeps misleading.
+
+### Bake a 0-PII sample run into the operator image (2026-05-24)
+
+- **Problem:** the deployed merged console opened on "No run manifest found" — the
+  Operator ("✛ New Chat") keeps everything in-memory and never writes
+  `audit.jsonl`/`run_manifest.json`, and the Cloud Run service set no
+  `AUDIT_LOG_PATH`. So the file-based audit view had nothing to read.
+- **Fix:** generated a fresh run in dev with the *configured* model
+  (`openai`/`gpt-5.4-nano`, real key) — `AUDIT_LOG_PATH=sample-run/audit.jsonl
+  python demo.py` — verified 0-PII (round-trip matches, 43 entities, "Raw values:
+  NONE"), and committed it as a fixture in `sample-run/`. `Dockerfile.operator`
+  now `COPY`s it to `/data` and sets `ENV AUDIT_LOG_PATH=/data/audit.jsonl`
+  (manifest derives alongside, `streamlit_app.py:99`). Built, pushed, and redeployed
+  (`operator-console-00003-vis`); deployed digest matches the pushed image.
+- **Decision — committed fixture vs. build-time `RUN demo.py`.** Chose to commit the
+  dev-generated artifact (option 2) so prod ships the *exact* run we verified, and
+  builds stay reproducible from a clean clone. Put it in `sample-run/` (not repo
+  root) because the local flow writes root `audit.jsonl`, which would clobber a
+  root-committed fixture; added `!sample-run/...` negations to the gitignore since
+  the bare `audit.jsonl`/`run_manifest.json` patterns match by basename.
+- **Note — image `ENV` not in `gcloud … env`.** `AUDIT_LOG_PATH` is baked via
+  Dockerfile `ENV`, so it won't show in `gcloud run services describe … env`
+  (that lists only service-level vars); Cloud Run still honors it at runtime.
+- **Doc sync:** DEPLOY.md §3 documents the baked fixture + refresh command; §5 no
+  longer claims the audit view shows "No run manifest found" (that's now only the
+  light-image/§7 case).
+- **Caveat:** the baked run is a *static* snapshot — it changes only on rebuild.
+  Live per-session activity still happens in the Operator via "✛ New Chat".

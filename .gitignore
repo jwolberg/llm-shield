@@ -71,3 +71,8 @@ audit.jsonl
 *.audit.jsonl
 run_manifest.json
 *.manifest.json
+
+# Exception: the baked demo fixture for the operator-console image (DEPLOY.md §7)
+# is tracked on purpose so the image builds reproducibly from a clean clone.
+!sample-run/audit.jsonl
+!sample-run/run_manifest.json
