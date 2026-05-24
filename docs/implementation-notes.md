@@ -828,3 +828,28 @@ Both consoles share `observability/theme.py`.
   full pills (a Streamlit baseweb selector not cleanly reachable) — cosmetic.
   Same Streamlit-selector drift risk as above applies to the new composer/sidebar
   CSS.
+
+### Operator composer — reference-match refinements (2026-05-24)
+
+Iterative styling to match a reference composer mock more closely:
+- **Compact, restrained hero** (`rs-hero--compact`): smaller 1.6rem Fraunces title +
+  0.85rem subtitle, scoped to the operator so the audit headline stays larger.
+- **Persona selector** styled as a compact pill: `max-width`, full radius, a leading
+  green status dot (CSS `::before`), background `#dfe1da`, text `#598070`. The
+  selected-value text was the unreadable case — colored via the build-specific
+  emotion class `st-emotion-cache-q8yx36`, **scoped to `.st-key-op_persona`** so
+  File Search keeps its dark text. (Per user color choices over several passes; the
+  emotion-class hash is fragile across Streamlit upgrades — noted inline.)
+- **Composer + upload boxes unified to `#f0efe9`.** Root cause found via DOM
+  inspection: `st.container(border=True)` renders as a **transparent**
+  `stVerticalBlock`, not `stVerticalBlockBorderWrapper`, so the earlier card-bg
+  rules never matched (the card was transparent/white while only the expander was
+  beige). Fixed by giving the container `key="composer"` and styling
+  `.st-key-composer`; the expander's inner `details`/`summary` (which default to the
+  theme `secondaryBackgroundColor`) are overridden to `#f0efe9` too. Question input
+  is now genuinely white on the beige card.
+- **Send button** arrow forced white (`color`/`-webkit-text-fill-color` on the button
+  and its children) — the glyph was rendering dark on the dark circle.
+- **Question box** is now a placeholder (the persona's first question), not a
+  prefilled value; empty send falls back to that question. Test updated to assert
+  `placeholder` instead of `value`.

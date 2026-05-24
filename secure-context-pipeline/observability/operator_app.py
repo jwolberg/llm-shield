@@ -154,6 +154,7 @@ def main() -> None:
         badge=llm_label,
         badge_kind="neutral",
         glyph=True,
+        compact=True,
     )
 
     docs = asyncio.run(state.store.list_documents(USER_ID))
@@ -161,29 +162,32 @@ def main() -> None:
 
     default_persona = next(iter(PERSONA_QUESTIONS))
     st.session_state.setdefault("op_persona", default_persona)
-    st.session_state.setdefault("op_query", PERSONA_QUESTIONS[default_persona][0])
+    st.session_state.setdefault("op_query", "")
 
-    def _reset_query() -> None:
-        # Persona drives the preloaded question (USERS.md personas).
-        st.session_state["op_query"] = PERSONA_QUESTIONS[st.session_state["op_persona"]][0]
+    def _clear_query() -> None:
+        # Switching persona empties the box so the new persona's placeholder shows.
+        st.session_state["op_query"] = ""
 
     def _set_query(question: str) -> None:
         st.session_state["op_query"] = question
 
+    # The selected persona's first question is the box's placeholder; the rest are chips.
+    placeholder_q = PERSONA_QUESTIONS[st.session_state["op_persona"]][0]
+
     # Composer card: persona · question · File Search · send (mirrors the reference).
-    with st.container(border=True):
-        persona_col, _ = st.columns([1, 2])
+    with st.container(border=True, key="composer"):
+        persona_col, _ = st.columns([2, 5])
         persona_col.selectbox(
             "Persona",
             list(PERSONA_QUESTIONS),
             key="op_persona",
-            on_change=_reset_query,
+            on_change=_clear_query,
             label_visibility="collapsed",
         )
         st.text_input(
             "Question",
             key="op_query",
-            placeholder="Ask anything about your stored documents…",
+            placeholder=placeholder_q,
             label_visibility="collapsed",
         )
         file_col, _, send_col = st.columns([3, 4, 1])
@@ -229,7 +233,8 @@ def main() -> None:
         "documents live in memory for this session only."
     )
 
-    query = st.session_state["op_query"]
+    # Empty box → use the persona's placeholder question (what the user sees suggested).
+    query = st.session_state["op_query"].strip() or placeholder_q
     if send and chosen_file in by_name:
         doc_id = by_name[chosen_file]
         pipeline = SecurePipeline(

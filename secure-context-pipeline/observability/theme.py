@@ -110,28 +110,60 @@ def inject_styles(st) -> None:
         }}
         [data-testid="stAlert"] {{ border-radius: 14px; }}
 
-        /* ---- Composer card (operator console) ---------------------------- */
-        [data-testid="stVerticalBlockBorderWrapper"] {{
-            background: #faf9f4; border: 1px solid {LINE}; border-radius: 22px;
+        /* ---- Composer card (operator console): beige box, white controls --
+           st.container(border=True) renders as a transparent stVerticalBlock, so
+           target it by its key class (st-key-composer) to fill it #f0efe9 — the
+           same color as the upload box below. */
+        .st-key-composer {{
+            background: #f0efe9 !important; border: 1px solid #ddd7c8 !important;
+            border-radius: 22px !important;
         }}
-        [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div {{
-            border-radius: 999px !important; background: #fff; border-color: {LINE};
+        .st-key-composer [data-baseweb="select"] > div {{
+            background: #fff; border-color: {LINE}; border-radius: 12px;
         }}
-        [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stTextInput"] input {{
+        /* Persona selector: compact pill with a leading status dot, like the target. */
+        .st-key-op_persona {{ max-width: 215px; }}
+        .st-key-op_persona [data-baseweb="select"] > div {{
+            background: #dfe1da !important; border-color: #d2d5cb !important;
+            border-radius: 999px !important; position: relative; padding-left: 1.5rem;
+        }}
+        .st-key-op_persona [data-baseweb="select"] > div::before {{
+            content: ""; position: absolute; left: 0.8rem; top: 50%;
+            transform: translateY(-50%); width: 7px; height: 7px; border-radius: 50%;
+            background: #598070;
+        }}
+        .st-key-op_persona [data-baseweb="select"] *,
+        .st-key-op_persona [data-baseweb="select"] input {{
+            color: #598070 !important; fill: #598070 !important;
+            -webkit-text-fill-color: #598070 !important;
+        }}
+        /* The selected-value text element (st-emotion-cache-q8yx36 e1fxfrsf0).
+           Scoped to the persona selector so File Search keeps its dark text. NOTE:
+           st-emotion-cache-* hashes are build-specific and can change on a Streamlit
+           upgrade — this rule may then need the new class name. */
+        .st-key-op_persona .st-emotion-cache-q8yx36 {{
+            color: #598070 !important; -webkit-text-fill-color: #598070 !important;
+        }}
+        .st-key-composer [data-testid="stTextInput"] input {{
             background: #fff; border: 1px solid {LINE}; border-radius: 14px;
             font-size: 1.02rem; padding: 0.7rem 0.95rem;
         }}
         [data-testid="stTextInput"] input::placeholder {{
             font-style: italic; color: {MUTED};
         }}
-        /* dark circular send button */
+        /* dark circular send button with a white up-arrow */
         .st-key-send_btn button {{
-            background: {BTN} !important; color: #faf8f2 !important;
-            border: 1px solid {BTN} !important; border-radius: 50% !important;
-            width: 46px; height: 46px; min-width: 46px;
+            background: {BTN} !important; border: 1px solid {BTN} !important;
+            border-radius: 50% !important; width: 46px; height: 46px; min-width: 46px;
             padding: 0; font-size: 1.15rem; line-height: 1;
         }}
-        .st-key-send_btn button:hover {{ color: #fff !important; opacity: 0.92; }}
+        .st-key-send_btn button,
+        .st-key-send_btn button *,
+        .st-key-send_btn button:hover,
+        .st-key-send_btn button:hover * {{
+            color: #fff !important; -webkit-text-fill-color: #fff !important;
+        }}
+        .st-key-send_btn button:hover {{ opacity: 0.92; }}
         /* suggestion chips → outlined light pills, not the near-black default */
         [class*="st-key-chip"] button {{
             background: #fff !important; color: {INK} !important;
@@ -142,8 +174,20 @@ def inject_styles(st) -> None:
             border-color: {SAGE} !important; color: {SAGE_DEEP} !important;
             transform: none !important;
         }}
+        /* Upload section — same #f0efe9 as the composer card above. The inner
+           details/summary default to the theme's secondaryBackgroundColor, so
+           override them too, or the box reads darker than the composer. */
         [data-testid="stExpander"] {{
-            border: 1px solid {LINE}; border-radius: 14px; background: #fff;
+            border: 1px solid {LINE}; border-radius: 16px;
+        }}
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details,
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] details > div {{
+            background: #f0efe9 !important;
+        }}
+        [data-testid="stExpander"] [data-testid="stFileUploaderDropzone"] {{
+            background: #fff !important; border-radius: 12px;
         }}
 
         /* ---- Sidebar brand ----------------------------------------------- */
@@ -212,6 +256,10 @@ def inject_styles(st) -> None:
                         letter-spacing: -0.015em; font-optical-sizing: auto; }}
         .rs-subtitle {{ color: {MUTED}; font-size: 0.95rem; margin: 0.35rem auto 0;
                         max-width: 600px; line-height: 1.5; }}
+        /* Compact, restrained hero (operator console) — small refined serif. */
+        .rs-hero--compact {{ margin: 1rem 0 1.4rem; }}
+        .rs-hero--compact .rs-headline {{ font-size: 1.6rem; font-weight: 500; }}
+        .rs-hero--compact .rs-subtitle {{ font-size: 0.85rem; max-width: 460px; }}
 
         /* ---- Entity-highlight legend (mirrors console.py marks) ---------- */
         .rs-legend {{ display: flex; gap: 1.2rem; flex-wrap: wrap;
@@ -258,10 +306,11 @@ def _badge_html(badge: str, badge_kind: str) -> str:
     return f'<span class="rs-badge rs-badge--{badge_kind}">{dot}{badge}</span>'
 
 
-def _hero_html(headline: str, subtitle: str, glyph: bool) -> str:
+def _hero_html(headline: str, subtitle: str, glyph: bool, compact: bool = False) -> str:
     glyph_html = f'<div class="rs-glyph">{_SPARKLE_SVG}</div>' if glyph else ""
+    cls = "rs-hero rs-hero--compact" if compact else "rs-hero"
     return (
-        f'<div class="rs-hero">{glyph_html}'
+        f'<div class="{cls}">{glyph_html}'
         f'<h1 class="rs-headline">{headline}</h1>'
         f'<p class="rs-subtitle">{subtitle}</p></div>'
     )
@@ -288,16 +337,24 @@ def render_hero(
 
 
 def render_header(
-    st, *, headline: str, subtitle: str, badge: str, badge_kind: str, glyph: bool = False
+    st,
+    *,
+    headline: str,
+    subtitle: str,
+    badge: str,
+    badge_kind: str,
+    glyph: bool = False,
+    compact: bool = False,
 ) -> None:
     """Render a top masthead (brand bar + centered hero) for a sidebar-less page.
 
     Used by the Operator console, a single linear flow. ``badge_kind`` selects the
-    top-right pill style (``neutral`` mirrors the reference's model selector).
+    top-right pill style (``neutral`` mirrors the reference's model selector);
+    ``compact`` renders a smaller, restrained hero.
     """
     st.markdown(
         f'<div class="rs-topbar">{_BRAND_HTML}{_badge_html(badge, badge_kind)}</div>'
-        f"{_hero_html(headline, subtitle, glyph)}",
+        f"{_hero_html(headline, subtitle, glyph, compact)}",
         unsafe_allow_html=True,
     )
 

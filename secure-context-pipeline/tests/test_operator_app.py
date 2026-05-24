@@ -33,8 +33,8 @@ def test_loads_with_preloaded_doc_and_privileged_notice() -> None:
     persona = next(sb for sb in at.selectbox if "Physician Q&A" in sb.options)
     assert persona.value == "Physician Q&A"
     assert "Legal Q&A" in persona.options and "FA Q&A" in persona.options
-    # The question box is preloaded from the selected persona.
-    assert at.text_input[0].value
+    # The question box shows the selected persona's question as a placeholder.
+    assert at.text_input[0].placeholder
 
 
 def test_send_obfuscates_preloaded_doc_with_no_payload_leak() -> None:
