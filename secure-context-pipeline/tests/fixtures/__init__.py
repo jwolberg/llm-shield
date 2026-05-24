@@ -17,6 +17,7 @@ medications, and explicit calendar/identifier formats.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -74,3 +75,26 @@ def sample_pdf_path() -> Path:
     valid because extraction preserves them.
     """
     return _DIR / "clinic_legal_record.pdf"
+
+
+def legal_pdf_path() -> Path:
+    """A 10-page litigation settlement agreement (fictional). Spans LEGAL/PII/FIN
+    entities — case id, party names, SSN, addresses, escrow account, tax id.
+    Regenerate from its .txt with ``scripts/make_fixture_pdf.py``."""
+    return _DIR / "legal_settlement_record.pdf"
+
+
+def financial_pdf_path() -> Path:
+    """A 6-page client portfolio review (fictional). Spans FIN/PII entities —
+    account numbers, tax id (EIN), SSN, balances, transactions, advisor name.
+    Regenerate from its .txt with ``scripts/make_fixture_pdf.py``."""
+    return _DIR / "financial_portfolio_review.pdf"
+
+
+# (filename, loader) pairs for every bundled sample PDF — used to preload the
+# Operator Console's File Search. clinic_legal_record stays first (default pick).
+SAMPLE_PDFS: tuple[tuple[str, Callable[[], Path]], ...] = (
+    ("clinic_legal_record.pdf", sample_pdf_path),
+    ("legal_settlement_record.pdf", legal_pdf_path),
+    ("financial_portfolio_review.pdf", financial_pdf_path),
+)

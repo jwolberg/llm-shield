@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
-from tests.fixtures import sample_pdf_path  # noqa: E402
+from tests.fixtures import SAMPLE_PDFS  # noqa: E402
 
 from audit.audit_log import AuditLog  # noqa: E402
 from core.models import TOKEN_RE, EntitySpan, appears_as_token, overlaps_any  # noqa: E402
@@ -85,13 +85,10 @@ def _state():
         st.session_state.audit = AuditLog()
         st.session_state.seen_uploads = set()
         st.session_state.result = None
-        # Preload the sample clinic/legal record so File Search has something to
-        # query out of the box (the store is in-memory + per-session). Uploads add more.
-        asyncio.run(
-            st.session_state.store.put(
-                USER_ID, "clinic_legal_record.pdf", sample_pdf_path().read_bytes()
-            )
-        )
+        # Preload the bundled sample PDFs so File Search has documents to query out
+        # of the box (the store is in-memory + per-session). Uploads add more.
+        for filename, load_path in SAMPLE_PDFS:
+            asyncio.run(st.session_state.store.put(USER_ID, filename, load_path().read_bytes()))
     if "manifest_path" not in st.session_state:
         # Per-session 0-PII run manifest — powers the round-trip verdict + per-stage
         # timing below. A unique temp file so concurrent operator sessions don't collide.

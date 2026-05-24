@@ -907,3 +907,25 @@ DOM inspection showed the hero headline computed to **Source Sans, 44px** and
   audit/operator size mismatch). Added `!important` to the headline font-family +
   size and unified both heroes at **1.6rem Fraunces serif**.
 Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis).
+
+### Two more sample PDFs + deploy the merged console (2026-05-24)
+
+- **Added two committed sample PDFs** (fictional data) so the Operator's File
+  Search offers more than the clinic record: `legal_settlement_record.pdf`
+  (10-page litigation settlement — case id, party names, SSN, escrow account, tax
+  id) and `financial_portfolio_review.pdf` (6-page client portfolio review —
+  account numbers, EIN, SSN, balances). Each has a committed `.txt` source;
+  `scripts/make_fixture_pdf.py` was generalized to render all three (Courier 10pt,
+  word-wrap at spaces so entity values survive extraction). Page counts verified
+  with pypdf. `clinic_legal_record.pdf` left byte-pristine (reverted after the
+  shared regen) since the leak tests pin its content.
+- **Preload:** `tests/fixtures.SAMPLE_PDFS` lists all three (clinic first =
+  default); the operator's `_state()` loops over it. `test_operator_app` still
+  passes (default pick is the clinic record).
+- **Deploy the merged console:** `Dockerfile.operator`'s CMD now runs
+  `streamlit_app.py` (the merged console) instead of `operator_app.py`, so the
+  full-stack image serves the audit view + Operator (via "✛ New Chat") in one
+  service. `DEPLOY.md` rewritten accordingly: primary = merged console on the
+  full image; §7 = the same app on the light image (audit-only, "✛ New Chat"
+  unavailable, preserving the §7.9 separation). Service/image name kept as
+  `operator-console` (it carries the privileged surface) to avoid churn.

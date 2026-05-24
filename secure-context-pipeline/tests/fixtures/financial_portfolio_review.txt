@@ -1,0 +1,294 @@
+MERIDIAN WEALTH PARTNERS, LLC
+CONFIDENTIAL CLIENT PORTFOLIO REVIEW
+================================================================
+
+Prepared for:      Daniel R. Whitfield
+Prepared by:       Karen S. Alvarez, Senior Financial Advisor
+Review period:     01/01/2025 - 12/31/2025
+Statement date:    01/14/2026
+Advisory office:   Meridian Wealth Partners, LLC - Portland Branch
+
+This report is privileged and confidential. It is intended solely for
+the named client and may contain material non-public information about
+the client's accounts, holdings, and financial circumstances.
+
+================================================================
+SECTION 1 - CLIENT PROFILE
+================================================================
+
+Account holder:    Daniel R. Whitfield
+Date of birth:     08/22/1968
+Social Security:   612-49-3357
+Residence:         4820 Crestline Avenue, Suite 210, Portland, OR 97209
+Email:             daniel.whitfield@example.com
+Mobile:            503-555-0148
+Marital status:    Married, filing jointly
+Dependents:        2
+Employer:          Cascade Medical Devices, Inc.
+Occupation:        VP, Product Engineering
+Risk tolerance:    Moderate-growth (4 of 5)
+Time horizon:      12-15 years to planned retirement
+Liquidity needs:   Low; emergency reserve held separately
+
+Daniel R. Whitfield has been a client of the firm since March 2014.
+The household relationship is managed by Karen S. Alvarez with support
+from the Portland advisory team. The client's stated objectives are
+long-term capital appreciation, tax-efficient growth, and funding two
+post-secondary education goals beginning in 2029.
+
+================================================================
+SECTION 2 - ACCOUNT SUMMARY
+================================================================
+
+The household maintains the following accounts under management:
+
+Individual Brokerage
+  Account number:  8841-220734-09
+  Registration:    Daniel R. Whitfield, individual
+  Market value:    $1,284,610.42
+  Cost basis:      $902,118.07
+  Unrealized gain: $382,492.35
+
+Joint Taxable
+  Account number:  8841-220891-12
+  Registration:    Daniel R. Whitfield & spouse, JTWROS
+  Market value:    $643,275.18
+  Cost basis:      $511,884.60
+  Unrealized gain: $131,390.58
+
+Rollover IRA
+  Account number:  8841-220955-31
+  Registration:    Daniel R. Whitfield, traditional IRA
+  Market value:    $988,402.77
+  Cost basis:      n/a (tax-deferred)
+
+Whitfield Family Trust (revocable)
+  Account number:  8841-221044-05
+  Tax ID (EIN):    93-1847265
+  Trustee:         Daniel R. Whitfield
+  Market value:    $402,910.00
+
+Total assets under management:                     $3,319,198.37
+Total unrealized gain (taxable accounts):            $513,882.93
+Estimated blended cost basis (taxable):           $1,414,002.67
+
+================================================================
+SECTION 3 - ASSET ALLOCATION
+================================================================
+
+Target vs. current allocation across the household:
+
+Asset class            Target      Current     Drift
+  US Equity             42.0%       45.3%       +3.3%
+  International Equity   18.0%       16.1%       -1.9%
+  Fixed Income           28.0%       25.7%       -2.3%
+  Real Assets             6.0%        6.4%       +0.4%
+  Cash & Equivalents      6.0%        6.5%       +0.5%
+
+The portfolio is currently overweight US equity by 3.3 percentage
+points, primarily a result of strong large-cap performance during the
+review period. A rebalancing trade is recommended in Section 7 to bring
+the allocation back within the agreed tolerance bands of +/- 3.0%.
+
+================================================================
+SECTION 4 - TOP HOLDINGS
+================================================================
+
+The ten largest positions across the household, by market value:
+
+  1. Broad US Market Index Fund            $611,240.18
+  2. Total International Index Fund         $402,887.55
+  3. Intermediate Bond Index Fund          $358,114.02
+  4. Cascade Medical Devices, Inc. (RSU)   $244,905.00
+  5. Large-Cap Growth Fund                 $221,673.41
+  6. Treasury Inflation-Protected Fund     $188,402.19
+  7. Dividend Appreciation Fund            $164,920.77
+  8. Emerging Markets Equity Fund          $131,558.06
+  9. Short-Term Municipal Bond Fund        $122,447.83
+ 10. Global Real Estate Fund               $ 98,210.44
+
+Concentration note: the position in Cascade Medical Devices, Inc.
+represents employer stock acquired through restricted stock unit
+vesting. At 7.4% of taxable assets it remains below the firm's 10%
+single-issuer guideline, but the client should be aware of the
+concentration and the associated blackout-window trading restrictions.
+
+================================================================
+SECTION 5 - TRANSACTION HISTORY (SELECTED)
+================================================================
+
+Material transactions during the review period:
+
+  03/11/2025  BUY    Intermediate Bond Index Fund      $75,000.00
+  04/02/2025  RSU    Cascade Medical Devices vesting    1,200 sh
+  05/19/2025  SELL   Large-Cap Growth Fund             $48,500.00
+  06/30/2025  DIV    Reinvested dividends (all acct)    $9,184.22
+  08/14/2025  BUY    Total International Index Fund     $60,000.00
+  09/22/2025  WIRE   Outbound to escrow 5520-118463-77  $120,000.00
+  10/08/2025  BUY    Treasury Inflation-Protected Fund  $40,000.00
+  11/27/2025  SELL   Emerging Markets Equity Fund       $22,750.00
+  12/15/2025  CONTR  Rollover IRA annual contribution    $7,000.00
+
+The 09/22/2025 outbound wire of $120,000.00 to escrow account
+5520-118463-77 relates to a real-estate purchase and was authorized by
+Daniel R. Whitfield by signed instruction dated 09/18/2025.
+
+================================================================
+SECTION 6 - PERFORMANCE
+================================================================
+
+Time-weighted returns, net of fees, for the review period:
+
+  Household (blended)            +11.8%
+  Benchmark (60/40 blend)        +10.4%
+  US Equity sleeve               +16.2%
+  International Equity sleeve     +7.1%
+  Fixed Income sleeve            + 3.9%
+
+The household outperformed its blended benchmark by 1.4 percentage
+points, driven mainly by the US equity overweight and security
+selection within the large-cap growth allocation. Trailing three-year
+annualized return stands at +8.6% against a benchmark of +7.9%.
+
+================================================================
+SECTION 7 - RECOMMENDATIONS
+================================================================
+
+  1. Rebalance US equity overweight: trim approximately $96,000 from
+     the Large-Cap Growth Fund and redeploy into International Equity
+     and Fixed Income to restore the target allocation.
+
+  2. Tax-loss harvesting: realize the loss in the Emerging Markets
+     Equity Fund (estimated $8,400) to offset realized gains; avoid a
+     wash sale by waiting 31 days before repurchase.
+
+  3. Concentration management: establish a 10b5-1 plan for the Cascade
+     Medical Devices, Inc. position to systematically reduce exposure
+     outside blackout windows over the next 18 months.
+
+  4. Education funding: increase the monthly 529 contribution to fully
+     fund the 2029 goal; current trajectory leaves an estimated
+     $34,000 shortfall.
+
+  5. Estate: confirm trustee succession on the Whitfield Family Trust
+     (EIN 93-1847265) and update beneficiary designations on the
+     Rollover IRA (account 8841-220955-31).
+
+================================================================
+SECTION 8 - FEE SCHEDULE
+================================================================
+
+Advisory fees are assessed quarterly in arrears on average daily
+assets under management:
+
+  First $1,000,000               0.95%
+  Next $2,000,000                0.75%
+  Above $3,000,000               0.55%
+
+Estimated annual advisory fee on current assets:     $26,118.47
+Underlying fund expense (weighted average):          0.07%
+
+No commissions, transaction charges, or third-party payments were
+received in connection with this account during the review period.
+
+================================================================
+SECTION 9 - CASH FLOW AND DISTRIBUTIONS
+================================================================
+
+Realized cash flows across the household during the review period:
+
+  Dividends and interest received            $41,882.19
+  Realized capital gains (short-term)          $6,210.44
+  Realized capital gains (long-term)          $58,930.77
+  Advisory fees paid                         -$25,604.11
+  Net contributions (IRA + 529)               $19,400.00
+  Net outbound transfers                    -$120,000.00
+
+Projected distributions for the upcoming year assume a 3.5% withdrawal
+rate is NOT yet in effect, as Daniel R. Whitfield remains in the
+accumulation phase. No systematic withdrawal plan is currently active
+on any account. The required minimum distribution schedule for the
+Rollover IRA (account 8841-220955-31) does not begin until the client
+reaches the applicable RMD age in 2041.
+
+Estimated 2026 taxable income from these accounts, excluding employer
+compensation, is approximately $108,500, which the client's tax advisor
+should incorporate into quarterly estimated payment planning. A
+year-end tax summary (IRS Forms 1099-DIV, 1099-B, and 1099-INT) will be
+issued to Daniel R. Whitfield, SSN 612-49-3357, by the custodian.
+
+================================================================
+SECTION 10 - DISCLOSURES
+================================================================
+
+Past performance is not indicative of future results. The value of
+investments and the income from them can go down as well as up and an
+investor may not get back the amount originally invested. Figures are
+unaudited and prepared from custodial data believed reliable but not
+guaranteed. Market values are as of the statement date and may differ
+from amounts realized on sale.
+
+This document contains personally identifiable and financial
+information about Daniel R. Whitfield, including Social Security number
+612-49-3357 and account numbers, and must be handled in accordance with
+the firm's privacy policy and applicable law. Do not forward this
+document outside the advisory relationship without written client
+authorization.
+
+Meridian Wealth Partners, LLC is a registered investment adviser.
+Registration does not imply a certain level of skill or training. A
+copy of the firm's Form ADV Part 2 and Privacy Notice is available on
+request from Karen S. Alvarez at the Portland advisory office.
+
+================================================================
+SECTION 11 - METHODOLOGY AND DEFINITIONS
+================================================================
+
+Performance methodology. Returns are time-weighted and calculated net
+of advisory fees and underlying fund expenses using the Modified Dietz
+method, geometrically linked across sub-periods. The blended benchmark
+is a 60/40 composite of a broad global equity index and a US aggregate
+bond index, rebalanced monthly. Returns for periods greater than one
+year are annualized; returns for periods of one year or less are
+cumulative.
+
+Cost basis. Cost basis figures are provided by the account custodian
+and reflect the average-cost method for fund positions and specific
+identification for individual securities where elected. Cost basis for
+tax-deferred accounts is not tracked, as distributions are taxed as
+ordinary income.
+
+Definitions used in this report:
+  Drift          The difference between an asset class's current weight
+                 and its target weight.
+  Unrealized gain The paper gain on a position not yet sold; it becomes
+                 a realized, taxable gain only upon sale.
+  RSU            Restricted stock unit; employer equity that vests over
+                 time and is taxable as ordinary income at vesting.
+  RMD            Required minimum distribution; the minimum amount that
+                 must be withdrawn annually from a traditional IRA
+                 beginning at the applicable age.
+  Wash sale      A sale at a loss followed by repurchase of a
+                 substantially identical security within 30 days, which
+                 disallows the loss for tax purposes.
+  JTWROS         Joint tenancy with right of survivorship.
+
+Suitability. The recommendations in Section 7 are based on the client
+profile in Section 1, including the stated moderate-growth risk
+tolerance and 12-15 year time horizon for Daniel R. Whitfield. Material
+changes to the client's circumstances, objectives, or risk tolerance
+should be reported to Karen S. Alvarez promptly so that the strategy
+can be reviewed and updated.
+
+Custody. Assets are held by an independent qualified custodian. Meridian
+Wealth Partners, LLC does not take physical custody of client assets.
+Clients receive account statements directly from the custodian at least
+quarterly and are encouraged to compare those statements against this
+report.
+
+Questions about this review may be directed to:
+  Karen S. Alvarez, Senior Financial Advisor
+  Meridian Wealth Partners, LLC - Portland Branch
+  Direct: 503-555-0148 (client line on file)
+
+-- END OF PORTFOLIO REVIEW --
