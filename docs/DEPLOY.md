@@ -149,7 +149,7 @@ gcloud run deploy operator-console \
   --no-allow-unauthenticated \
   --port=8080 \
   --cpu=2 --memory=2Gi --cpu-boost \
-  --min-instances=0 --max-instances=1 \
+  --min-instances=1 --max-instances=1 \
   --session-affinity \
   --timeout=3600 \
   --set-env-vars=LLM_PROVIDER=openai,LLM_MODEL=gpt-5.4-nano,DETECTION_CONFIDENCE_THRESHOLD=0.5,SESSION_TTL_SECONDS=3600 \
