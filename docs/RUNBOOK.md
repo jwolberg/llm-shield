@@ -71,44 +71,54 @@ pytest secure-context-pipeline/tests/test_perf.py       # the 4 performance benc
 
 ---
 
-## 3. View the results in a browser — Audit Console (shareable, read-only)
+## 3. View the results in a browser — the consoles (`streamlit_app.py`)
 
-A 6-tab, **0-PII** view of the most recent demo run: architecture, source
-document, flow, audit timeline, the redacted document the LLM saw, and a
-round-trip verdict. It reads only the files step 1 wrote — it never shows raw
-values.
+This is the **single entry point** for the browser UI. It opens the **Audit
+Console** (shareable, read-only, **0-PII**): a left **sidebar** nav with six
+sections — architecture, source document, flow, audit timeline, the redacted
+document the LLM saw, and a round-trip verdict — reading only the files step 1
+wrote, never raw values. The sidebar's **"✛ New Chat"** button opens the
+**Operator Console** as an in-app page (step 4); selecting any section returns
+to the audit view.
 
 ```bash
 # 1) populate (same as step 1, with the env var):
 AUDIT_LOG_PATH=audit.jsonl python demo.py
-# 2) serve at http://localhost:8501 (same env var so it finds the files):
-AUDIT_LOG_PATH=audit.jsonl streamlit run secure-context-pipeline/observability/streamlit_app.py
+# 2) serve both consoles at http://localhost:8501:
+AUDIT_LOG_PATH=audit.jsonl streamlit run \
+  secure-context-pipeline/observability/streamlit_app.py
 ```
 
 > Shows **"No run manifest found"**? You skipped the populate step, or started
-> streamlit without `AUDIT_LOG_PATH`.
+> streamlit without `AUDIT_LOG_PATH`. (The Operator Console — "✛ New Chat" — works
+> regardless; it doesn't read the manifest.)
 
 ---
 
-## 4. Upload your own PDF and obfuscate it — Operator Console (privileged)
+## 4. Ask + obfuscate your own document — Operator Console (privileged)
 
-An interactive, **in-boundary** console: upload a PDF/DOCX/TXT (encrypted at rest,
-per-user key), pick it from a dropdown of stored documents, and obfuscate it.
-Because it handles raw data it may display raw values — it is deliberately
-*separate* from the shareable Audit Console above.
+The interactive, **in-boundary** console. Reach it from the Audit Console sidebar
+via **"✛ New Chat"** (no separate command) — or run it on its own:
 
 ```bash
 streamlit run secure-context-pipeline/observability/operator_app.py
 ```
 
-Then in the browser (http://localhost:8501):
-1. **Upload a document** (`.pdf` / `.docx` / `.txt`) — it's text-extracted and
-   encrypted on store.
-2. Pick it under **Choose a stored document**.
-3. Enter a question and click **Obfuscate & run** to see the original (highlighted),
-   the 0-PII payload, the restored answer, and the audit.
+It comes **preloaded with the sample `clinic_legal_record.pdf`** so you can try it
+immediately. In the browser:
+1. Pick a **persona** — *Physician Q&A* / *Legal Q&A* / *FA Q&A*. The question box
+   shows a matching sample question as its placeholder (type your own, or tap a chip
+   below); sending an empty box uses that placeholder question.
+2. Choose a document under **File Search** (the sample is already there; **Upload
+   new files** adds your own `.pdf` / `.docx` / `.txt`, text-extracted + encrypted
+   at rest).
+3. Click the dark **send** button to obfuscate → call the LLM → restore, and see the
+   original (highlighted), the 0-PII payload, the restored answer, and the audit.
 
-Uploaded documents persist **in memory for the running session only**.
+Because it handles raw data it may display raw values. Architecturally it stays a
+**separate, privileged surface** (PRD §7.9) that can be deployed on its own image;
+the in-app "✛ New Chat" merges it into the audit app as a single-process **demo**
+convenience. Uploaded documents persist **in memory for the running session only**.
 
 ---
 
@@ -123,8 +133,10 @@ docker-compose up
 - Runs `python demo.py` against the bundled PDF.
 - Serves the **Audit Console** (step 3) at **http://localhost:8501** — refresh once
   the demo run finishes writing the store.
-- (The interactive Operator Console from step 4 is a local dev tool; it isn't part
-  of `docker-compose up`.)
+- The console image (`Dockerfile.streamlit`) is **dependency-light** (no detection/
+  crypto stack), so the sidebar's **"✛ New Chat"** shows a *"not available in this
+  deployment"* notice there. For the Operator Console, use the local run (step 3/4),
+  which has the full stack from step 0.
 
 ---
 
@@ -143,9 +155,11 @@ Any of the commands above will then call the configured model instead of the moc
 
 ## The two browser consoles at a glance
 
+Both run from one app now (step 3); the Operator opens via **"✛ New Chat"**.
+
 | | Audit Console (step 3) | Operator Console (step 4) |
 |---|---|---|
-| File | `observability/streamlit_app.py` | `observability/operator_app.py` |
+| Entry | `streamlit_app.py` — default view | **"✛ New Chat"** in the Audit sidebar, or `operator_app.py` standalone |
 | Trust level | Shareable, read-only, **0-PII** | **Privileged**, in-boundary (may show raw) |
-| Input | The demo's audit log + run manifest | Documents *you* upload |
-| Use it to | Review/prove a run from logs | Upload + obfuscate your own document |
+| Input | The demo's audit log + run manifest | The preloaded sample, or documents *you* upload |
+| Use it to | Review/prove a run from logs | Ask questions / obfuscate your own document |
