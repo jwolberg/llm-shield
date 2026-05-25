@@ -993,3 +993,25 @@ Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis)
   Round-trip metrics via headless screenshots.
 - **Follow-up:** prod is still serving the pre-change image — redeploy to ship
   these to the public demo URL. README screenshots refreshed to the new subtitles.
+
+### Fix: one pseudonym per person — trim ragged NAME spans (2026-05-24)
+
+- **Bug (reported on the live Operator):** asking about the patient returned the
+  wrong name. Root cause: spaCy's PERSON span on the subject line greedily tagged
+  `"Margaret Chen - Personal Injury / Disability"`, a different string than the 13
+  clean `"Margaret Chen"` hits. The vault keys surrogates by exact value
+  (`vault.py:55`), so the ragged span minted a *second* pseudonym for the same
+  person — the LLM saw two names and the round-trip couldn't restore reliably.
+  Also surfaced false-positive PERSON hits (`Email`, `lien`, `Associates, LLP`).
+- **Fix (`detection/detector.py`):** `_normalize_name_span` trims a NAME span at
+  separators that can't appear in a personal name (` - `, ` / `, newline) — always
+  a prefix, so offsets stay valid — and drops common-word false positives
+  (`_NAME_STOPWORDS`) and org names by suffix (`_ORG_SUFFIXES`). Result on the
+  clinic fixture: the person collapses to **one value → one surrogate**, and a real
+  round-trip restored "Margaret Chen" correctly.
+- **Validated:** full suite green (193 → 195 with new tests), incl. the 100-run
+  zero-leakage harness; added unit + regression tests in `test_detector.py`.
+- **Follow-up to ship to the demo:** the baked `sample-run/` fixture and some
+  README screenshots were generated *before* this fix, so they still show the
+  split-name/false-positive output — regenerate the fixture and re-capture those
+  shots, then redeploy.

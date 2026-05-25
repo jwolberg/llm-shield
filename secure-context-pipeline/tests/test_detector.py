@@ -7,7 +7,7 @@ import pytest
 
 from core.models import Category, EntitySpan
 from core.protocols import DetectorProtocol
-from detection.detector import PresidioDetector
+from detection.detector import PresidioDetector, _normalize_name_span
 
 # NB: Presidio invalidates well-known placeholder SSNs (e.g. 123-45-6789), so the
 # fixture uses a realistic-looking value.
@@ -122,3 +122,28 @@ def test_out_of_catalog_detections_are_ignored(detector: PresidioDetector) -> No
     # A bare URL is detectable by Presidio but is not in our catalog -> dropped.
     found = {s.entity_type for s in detector.detect("See https://example.com today.")}
     assert "URL" not in found
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("Margaret Chen", "Margaret Chen"),  # clean name kept
+        ("Margaret Chen - Personal Injury / Disability", "Margaret Chen"),  # ragged trim
+        ("Robert Lee / Plaintiff", "Robert Lee"),  # slash separator
+        ("Email", None),  # common-word false positive
+        ("lien", None),  # common-word false positive
+        ("Associates, LLP", None),  # organization, not a person
+        (" - / ", None),  # nothing left after trim
+    ],
+)
+def test_normalize_name_span(value: str, expected: str | None) -> None:
+    assert _normalize_name_span(value) == expected
+
+
+def test_repeated_name_normalizes_to_one_value(detector: PresidioDetector) -> None:
+    # Regression: a ragged subject-line PERSON span ("... - Personal Injury ...")
+    # used to mint a second pseudonym for the same client, so the round-trip
+    # restored the wrong name. Every occurrence must collapse to one value.
+    text = "Re: Margaret Chen - Personal Injury / Disability Matter\nClient: Margaret Chen."
+    name_values = {s.value for s in detector.detect(text) if s.entity_type == "NAME"}
+    assert name_values == {"Margaret Chen"}
