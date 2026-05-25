@@ -27,6 +27,9 @@ upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
 
 ## Live demo & walkthrough
 
+**▶ Overview video:** https://www.loom.com/share/5baccc04ebcd490c9771552124043664
+— a short recorded walkthrough.
+
 **▶ Live demo:** https://operator-console-fjfupp7nqq-uc.a.run.app/
 
 A **self-supplied sandbox** — upload only throwaway data, **never real PII** (anyone
