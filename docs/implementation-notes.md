@@ -977,3 +977,19 @@ Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis)
   light-image/§7 case).
 - **Caveat:** the baked run is a *static* snapshot — it changes only on rebuild.
   Live per-session activity still happens in the Operator via "✛ New Chat".
+
+### Per-section hero subtitles + Source metrics on Round-trip (2026-05-24)
+
+- **Why:** the audit view showed one generic hero subtitle ("Shareable View A —
+  … 0-PII run manifest") on all six sections — jargon that didn't help a demo
+  reviewer understand the page they were on.
+- **Change (`observability/streamlit_app.py`):** added `SECTION_SUBTITLES`
+  (label → one-line takeaway) and pass `SECTION_SUBTITLES[section]` to
+  `render_hero`, so each section states what it proves. Also added the Source
+  page's three metrics (file / type / words from `manifest.source`) to the top of
+  the Round-trip page for document context. Operator page keeps its own subtitle.
+- **Validated:** ruff clean; `test_streamlit_app.py` + `test_console.py` pass
+  (10); visually verified per-section subtitles (Architecture, Round-trip) and the
+  Round-trip metrics via headless screenshots.
+- **Follow-up:** prod is still serving the pre-change image — redeploy to ship
+  these to the public demo URL. README screenshots refreshed to the new subtitles.

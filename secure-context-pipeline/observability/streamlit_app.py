@@ -120,6 +120,35 @@ TAB_LABELS = (
     "6 · Round-trip",
 )
 
+# Per-section hero subtitle: a one-line takeaway so a reviewer knows what the
+# current page proves, rather than one generic line repeated everywhere.
+SECTION_SUBTITLES = {
+    TAB_LABELS[0]: (
+        "A reversible de-identification gateway — raw PII/PHI/privileged content "
+        "never reaches the external LLM in a recoverable form."
+    ),
+    TAB_LABELS[1]: (
+        "The document behind this run — name, type, and size only; its contents "
+        "stay encrypted at rest."
+    ),
+    TAB_LABELS[2]: (
+        "The full pipeline, stage by stage: detect → obfuscate → pre-send guard → "
+        "LLM → restore, each step checked."
+    ),
+    TAB_LABELS[3]: (
+        "The compliance evidence — every transformation logged as token ids + "
+        "entity types only, never a raw value."
+    ),
+    TAB_LABELS[4]: (
+        "The exact 0-PII payload the LLM received, detected entities highlighted — "
+        "no raw identifier crossed the boundary."
+    ),
+    TAB_LABELS[5]: (
+        "Proof the answer was restored faithfully — real values re-inserted for the "
+        "user, 0 mismatches, within the latency budget."
+    ),
+}
+
 
 def main() -> None:
     import streamlit as st
@@ -165,10 +194,7 @@ def main() -> None:
     render_hero(
         st,
         headline="Secure Context Pipeline",
-        subtitle=(
-            "Shareable View A — token ids, entity types, and the obfuscated document "
-            "only. No raw values. Read-only over the audit store + 0-PII run manifest."
-        ),
+        subtitle=SECTION_SUBTITLES[section],
     )
 
     manifest = read_manifest(_manifest_path())
@@ -246,6 +272,10 @@ def main() -> None:
         if manifest is None:
             st.info("Run the demo to populate the round-trip verdict.")
         else:
+            col1, col2, col3 = st.columns(3)
+            col1.metric("file", manifest.source.filename)
+            col2.metric("type", manifest.source.kind)
+            col3.metric("words", manifest.source.words)
             verdict = manifest.round_trip
             if verdict.matches:
                 st.success(
