@@ -64,7 +64,9 @@ restored:
 
 ## Quick start
 
-Requires **Python 3.10+**.
+**Two independent ways to run the end-to-end demo — pick one (either/or):**
+
+### Option A — `pip install` + `python demo.py` (local; needs Python 3.10+)
 
 ```bash
 # 1. Install the package and its dependencies
@@ -77,26 +79,27 @@ python -m spacy download en_core_web_sm
 python demo.py
 ```
 
-`python demo.py` runs the full round-trip — upload → login → query → restored
-answer → logout — on `secure-context-pipeline/tests/fixtures/clinic_legal_record.txt`
-and prints: the original document, the **provably 0-PII payload sent to the LLM**,
-the restored answer, the audit trail (token ids + types only), and the
-post-logout state.
+### Option B — `docker-compose up` (reproducible; needs only Docker)
+
+```bash
+docker-compose up        # runs the demo, then serves the audit console at :8501
+```
+
+Both options run the **same** demo. `python demo.py` performs the full round-trip
+— upload → login → query → restored answer → logout — on the bundled
+`secure-context-pipeline/tests/fixtures/clinic_legal_record.pdf` fixture (PDF, so
+it exercises text extraction) and prints: the original document, the **provably
+0-PII payload sent to the LLM**, the restored answer, the audit trail (token ids +
+types only), and the post-logout state.
 
 **No API key is required:** with no `OPENAI_API_KEY` set, the demo uses an offline
 mock LLM so it runs out of the box. To call a real model, copy `.env.example` to
 `.env` and set `OPENAI_API_KEY` (model id is config-driven via `LLM_MODEL`).
 
-### Docker (reproducible)
-
-```bash
-docker-compose up        # runs the demo, then serves the audit console
-```
-
-This runs `python demo.py` in a pinned environment and starts the optional
-**Tier-2 ops console** at **http://localhost:8501** (refresh once the demo run
-finishes writing the store). The console is a shareable, **0-PII** view with six
-sections — architecture, source document, flow, audit timeline (View A), the
+Option B additionally runs `python demo.py` in a pinned environment and starts the
+optional **Tier-2 ops console** at **http://localhost:8501** (refresh once the demo
+run finishes writing the store). The console is a shareable, **0-PII** view with
+six sections — architecture, source document, flow, audit timeline (View A), the
 redacted document the LLM saw, and a round-trip verdict — read from the audit log
 + a 0-PII run manifest. The raw original↔restored side-by-side is **not** here;
 it stays in the in-process View B (the CLI demo).
@@ -114,12 +117,15 @@ Run the suite and the linter from the **repo root** (pytest is configured in
 `pyproject.toml`, so it finds the tests and sets the import path automatically):
 
 ```bash
-pytest                                       # full suite — 193 tests
-pytest -q                                    # quiet
-ruff check secure-context-pipeline demo.py   # lint
+# Tests — run ONE of these (same full suite; `-q` only changes the output):
+pytest                                       # full suite — 208 tests
+pytest -q                                    # ...or quiet output
+
+# Lint — a separate step, not a test command; run as needed:
+ruff check secure-context-pipeline demo.py
 ```
 
-Useful subsets:
+Useful subsets (each runs on its own — pick whichever you want to inspect):
 
 ```bash
 pytest secure-context-pipeline/tests/test_mandated_scenarios.py -v   # the 5 mandated scenarios
@@ -131,8 +137,10 @@ pytest -k "vault or session"                                         # by keywor
 > If `pytest`/`ruff` aren't on your PATH after install, use `python -m pytest` /
 > `python -m ruff` (some venv setups don't expose the console scripts).
 
-Optional Tier-2 audit console in dev (no Docker). **Two steps, run from the repo
-root, and `AUDIT_LOG_PATH` must be set on *both*:**
+**Optional Tier-2 audit console — two ways to launch it (either/or):**
+`docker-compose up` (Option B above already does this for you), **or** the manual,
+no-Docker setup below. If you go manual, it is **two steps** (both required), run
+from the repo root, with `AUDIT_LOG_PATH` set on *each*:
 
 ```bash
 pip install -e ".[observability]"                       # adds streamlit
@@ -147,10 +155,12 @@ AUDIT_LOG_PATH=audit.jsonl streamlit run \
   secure-context-pipeline/observability/streamlit_app.py
 ```
 
-If the console shows **"No run manifest found,"** you skipped step 1 or started
-streamlit without `AUDIT_LOG_PATH`. `docker-compose up` does all of this for you.
+If the console shows **"No run manifest found,"** you went the manual route but
+skipped step 1, or started streamlit without `AUDIT_LOG_PATH`.
 
-**Operator console (interactive — upload your own document):** a separate,
+There are **two distinct Streamlit consoles** — choose by what you want to see.
+The one above is the shareable, 0-PII **audit console**. The other is the
+**operator console (interactive — upload your own document):** a separate,
 **privileged** console where you upload a PDF/DOCX/TXT (encrypted at rest,
 per-user key — challenge R1), pick it from a dropdown of stored documents, and
 run obfuscation on it. It's in-boundary (it may show raw values) — deliberately
