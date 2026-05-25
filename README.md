@@ -20,6 +20,48 @@ upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
 
 ---
 
+## Live demo & walkthrough
+
+**▶ Live demo:** https://operator-console-fjfupp7nqq-uc.a.run.app/
+
+A **self-supplied sandbox** — upload only throwaway data, **never real PII** (anyone
+with the link can use it, and requests spend the demo's LLM budget). It opens on the
+read-only audit view; click **✛ New Chat** for the privileged Operator Console.
+
+**Operator Console** — ask a question about a stored document; it's de-identified
+before anything leaves the boundary, then restored just for you:
+
+![Operator Console](docs/screenshots/operator-composer.png)
+
+**The exact 0-PII payload sent to the LLM** — SSN / MRN / account / case-ID become
+opaque tokens; names and emails become realistic *pseudonyms* (synthetic, not the
+real values). A fail-closed pre-send guard blocks the call if any raw identifier
+survives:
+
+![Obfuscated payload sent to the LLM](docs/screenshots/roundtrip-payload.png)
+
+**The restored answer the user sees** — real identifiers re-inserted (the model
+never saw them), clinical facts kept visible by policy, verified by a round-trip
+check (0 mismatches):
+
+![Restored answer](docs/screenshots/roundtrip-answer.png)
+
+**Shareable audit (View A)** — every transformation logged as token ids + entity
+types only; structurally no raw-value column:
+
+![Audit timeline (View A)](docs/screenshots/audit-timeline.png)
+
+**The pipeline, verified each run** — 0 PII in the payload, every reversible entity
+restored:
+
+![Pipeline flow](docs/screenshots/flow.png)
+
+**Architecture overview** — middleware, not a chatbot:
+
+![Architecture overview](docs/screenshots/architecture.png)
+
+---
+
 ## Quick start
 
 Requires **Python 3.10+**.
