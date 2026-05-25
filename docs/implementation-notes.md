@@ -1015,3 +1015,44 @@ Also: sidebar menu-item text → `#9f9e98` (active item keeps its sage emphasis)
   README screenshots were generated *before* this fix, so they still show the
   split-name/false-positive output — regenerate the fixture and re-capture those
   shots, then redeploy.
+
+## Detection recall eval harness (2026-05-25)
+
+Closed the README §5 "next step" of *quantifying* the detection-recall gap (the
+gap that bounds "zero PII in transit" — docs/review-findings.md) instead of
+hand-waving it. New self-contained `evaluation/` package + a pytest wrapper; no
+new dependencies (uses the existing detector + `rich`).
+
+- **`evaluation/dataset.py`** — a small, category-spanning, **fully labeled**
+  corpus (8 records, 35 gold entities across PII/PHI/LEGAL/FIN). Gold entities
+  are located by value (Nth word-boundary occurrence), so we never hand-maintain
+  character offsets. A few entities are flagged `expected_miss=True` — documented
+  detector gaps (off-deny-list `sarcoidosis`, non-monetary settlement language,
+  free-text `CASE_STRATEGY`).
+- **`evaluation/recall.py`** — scorer + `rich` CLI report. **Decision (recall
+  semantics):** score the **raw `detect()` output at any confidence**, because the
+  engine's fail-safe *redacts* a surfaced-but-low-confidence entity rather than
+  leak it — so a true recall miss is a *zero-detection*. This ties the metric to
+  the threat model, not to the engine threshold. **Decision (type equivalence):**
+  fold labels the engine treats alike before matching (`CLIENT_IDENTITY`≡`NAME`;
+  `SETTLEMENT_TERMS`≡`TRANSACTION`≡`MONEY`) so a legitimate labeling choice isn't
+  scored as wrong; precision de-dups detected spans by `(start,end,canonical)` to
+  collapse the monetary double-candidate.
+- **Baseline measured:** precision **94.4%**, recall **88.6%**, F1 **0.914**,
+  catchable recall (documented gaps excluded) **96.9%** (31/32).
+- **The harness immediately earned its keep:** it surfaced one *uncovered* miss
+  not on the documented-gap list — the small spaCy model didn't detect the name
+  "Olivia Park". That's a concrete, now-quantified instance of the NER-recall
+  limit the README/leakage-harness call out in prose. Left as an honest data
+  point (not flagged `expected_miss`) rather than masked.
+- **`tests/test_recall.py`** — scorer math is unit-tested against a *fake*
+  detector (deterministic, Presidio-independent): perfect detection, type
+  equivalence, a miss, a false positive, expected-miss exclusion, and corpus
+  resolvability. The real-detector integration test asserts regression **floors**
+  (precision ≥ 0.85, recall ≥ 0.80, catchable ≥ 0.90) — headroom below baseline,
+  so a recognizer silently breaking trips it without being brittle to NER variance.
+- **Validated:** full suite green (201 → 208), ruff + mypy clean on the new files.
+- **Tradeoff / scope:** precision is only meaningful because the corpus is fully
+  labeled by hand — it's a curated eval set, not a large benchmark. The honest
+  next step (README) remains an *independent* detector (medical/LLM-based NER);
+  this harness now lets us measure whether that would move the number.

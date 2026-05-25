@@ -51,4 +51,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "store", "detection", "obfuscation", "vault", "pipeline", "deobfuscation", "audit", "observability", "settings"]
+known-first-party = ["core", "store", "detection", "obfuscation", "vault", "pipeline", "deobfuscation", "audit", "observability", "evaluation", "settings"]
