@@ -18,6 +18,11 @@ upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
                          (every step audited; vault purged on logout)
 ```
 
+> **▶ Run the end-to-end demo:** `python demo.py` (or `docker-compose up`) runs the
+> full pipeline — detect → obfuscate → call LLM → restore — end-to-end on the
+> bundled `clinic_legal_record.pdf` test document, **no API key required**. Setup
+> and details in **[Quick start](#quick-start)**.
+
 ---
 
 ## Live demo & walkthrough
