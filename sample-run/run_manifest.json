@@ -1,48 +1,48 @@
 {
-  "generated_at": "2026-05-25T00:52:52.871625+00:00",
-  "session_id": "sXXYRSIa2lIP2RTC7pmN9w",
+  "generated_at": "2026-05-25T20:30:02.758299+00:00",
+  "session_id": "nInSgrBZ74S8J7gaKp02sg",
   "source": {
     "filename": "clinic_legal_record.pdf",
     "kind": ".pdf",
-    "chars": 11350,
-    "words": 1518
+    "chars": 15224,
+    "words": 2061
   },
-  "redacted_document": "CONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Associates, LLP\nRe: Lindsay Stevens - Personal Injury / Disability Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: Lindsay Stevens.\nDate of birth: a 47-year-old [PII_DOB_f211].\nSSN: [PII_SSN_4e38].\nEmail: jon67@example.com\nPhone: 703.701.4026x867.\nLindsay Stevens retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nLindsay Stevens should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nLindsay Stevens was assigned [PHI_MRN_d73f] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning Lindsay Stevens would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents Lindsay Stevens in Case No. [LEGAL_CASE_ID_5edc]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of Lindsay Stevens will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_283c]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_24fe].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nLindsay Stevens was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_d73f] has\nasserted a lien against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to Lindsay Stevens is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning Lindsay Stevens.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_d73f] and confirming the client's date of birth as\na 47-year-old [PII_DOB_f211] for record-matching purposes.\nEntry 2. Email to the client at jon67@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_d8ae] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_24fe].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nLindsay Stevens rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, Lindsay Stevens was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_d73f],\ndate of birth, a 47-year-old [PII_DOB_f211], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to Lindsay Stevens at\njon67@example.com and confirmed by telephone at 703.701.4026x867. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_283c] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_24fe] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_d73f], the employment verification, and the lien statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with Lindsay Stevens ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_5edc].\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Associates, LLP\n================================================================\nAll correspondence regarding Lindsay Stevens should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.",
-  "outbound_payload": "Context:\nCONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Associates, LLP\nRe: Lindsay Stevens - Personal Injury / Disability Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: Lindsay Stevens.\nDate of birth: a 47-year-old [PII_DOB_f211].\nSSN: [PII_SSN_4e38].\nEmail: jon67@example.com\nPhone: 703.701.4026x867.\nLindsay Stevens retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nLindsay Stevens should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nLindsay Stevens was assigned [PHI_MRN_d73f] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning Lindsay Stevens would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents Lindsay Stevens in Case No. [LEGAL_CASE_ID_5edc]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of Lindsay Stevens will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_283c]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_24fe].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nLindsay Stevens was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_d73f] has\nasserted a lien against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to Lindsay Stevens is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning Lindsay Stevens.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_d73f] and confirming the client's date of birth as\na 47-year-old [PII_DOB_f211] for record-matching purposes.\nEntry 2. Email to the client at jon67@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_d8ae] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_24fe].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nLindsay Stevens rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, Lindsay Stevens was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_d73f],\ndate of birth, a 47-year-old [PII_DOB_f211], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to Lindsay Stevens at\njon67@example.com and confirmed by telephone at 703.701.4026x867. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_283c] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_24fe] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_d73f], the employment verification, and the lien statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with Lindsay Stevens ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_5edc].\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Associates, LLP\n================================================================\nAll correspondence regarding Lindsay Stevens should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.\n\nQuestion: What diagnosis and account number are on file for Lindsay Stevens?",
+  "redacted_document": "CONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Associates, LLP\nRe: John Barry - Personal Injury / Disability Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: John Barry.\nDate of birth: a 47-year-old [PII_DOB_c3d7].\nSSN: [PII_SSN_b25c].\nEmail: christopherreed@example.com\nPhone: 969-295-4555x411.\nJohn Barry retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nJohn Barry should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nJohn Barry was assigned [PHI_MRN_f933] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning John Barry would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents John Barry in Case No. [LEGAL_CASE_ID_3486]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of John Barry will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_8b9b]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_05df].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nJohn Barry was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_f933] has\nasserted a lien against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to John Barry is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning John Barry.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_f933] and confirming the client's date of birth as\na 47-year-old [PII_DOB_c3d7] for record-matching purposes.\nEntry 2. Email to the client at christopherreed@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_b253] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_05df].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nJohn Barry rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, John Barry was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_f933],\ndate of birth, a 47-year-old [PII_DOB_c3d7], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to John Barry at\nchristopherreed@example.com and confirmed by telephone at 969-295-4555x411. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_8b9b] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_05df] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_f933], the employment verification, and the lien statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with John Barry ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_3486].\n================================================================\nSECTION 7 - SETTLEMENT CONFERENCE PREPARATION & ONGOING CARE (MIXED)\n================================================================\nConference logistics. The court-ordered settlement conference for Case No.\n[LEGAL_CASE_ID_3486] has been calendared, and counsel has confirmed the date with\nJohn Barry by telephone at 969-295-4555x411 and in writing at\nchristopherreed@example.com. The client has acknowledged that she must be\navailable by phone for the duration of the conference so that counsel can\nobtain her written authorization before any number is communicated to the\ndefense. Counsel reiterated that no offer will be accepted on behalf of\nJohn Barry without that authorization, consistent with the retainer terms\nreviewed at intake.\nPre-conference medical update. In preparation, counsel requested a current\nstatus letter from the treating facility under [PHI_MRN_f933]. The treating\nphysician confirmed that the diabetes and hypertension remain stable, that the\nmetformin and lisinopril regimens are unchanged, and that neither condition has\nrequired escalation since the last visit. This update reinforces the causation\nargument developed in Section 2: the client's continuing limitations are\nattributable to the incident rather than to her chronic conditions, both of\nwhich predate the date of loss. The physician's letter again references the\nclient's date of birth, a 47-year-old [PII_DOB_c3d7], for record-matching, and counsel has filed\nit with the consolidated record under the matter number.\nDemand package. Counsel assembled a written demand summarizing liability, the\ntreating physician's findings, and the documented economic losses. The demand\nomits counsel's internal valuation and reservation values, which remain\nprivileged and are held only in the strategy memorandum referenced in Section\n3. The package was transmitted to the defense under cover of a confidentiality\ndesignation. Any monetary figures exchanged during the conference will be\nrecorded in the privileged negotiation log rather than in this file, so that\nthe consolidated record continues to reflect only facts and identifiers and not\ncounsel's mental impressions.\nLien posture. Ahead of the conference, counsel updated the lien analysis first\ndescribed in Section 4. The treating facility associated with [PHI_MRN_f933] has\nrestated its lien against any recovery, and the client's health plan has\nconfirmed a subrogation interest. Counsel intends to negotiate both down as\npart of a global resolution so that the net recovery to John Barry, after\nsatisfaction of medical liens and advanced costs drawn from [FIN_ACCOUNT_NUMBER_b253], is maximized before the contingency fee is calculated. The firm's\nrecords under EIN [FIN_TAX_ID_05df] will reflect each adjustment.\nClient authorization protocol. Counsel documented a step-by-step protocol for\nobtaining the client's authorization during the conference. Status updates will\ncontinue to be sent to John Barry at christopherreed@example.com and confirmed\nby telephone at 969-295-4555x411, and any settlement reached will be reduced to\nwriting, executed by the client, and documented under seal. Until then, the\nfirm treats every figure discussed as privileged and confidential and limits\ndistribution of this consolidated file to the litigation team of record.\nNext steps. Following the conference, counsel will circulate a brief written\nsummary to John Barry at christopherreed@example.com, update the trust ledger\ntied to [FIN_ACCOUNT_NUMBER_8b9b], and reconcile any adjustments against the\nfirm's records under EIN [FIN_TAX_ID_05df]. The treating facility under [PHI_MRN_f933]\nwill be notified of the outcome only to the extent required to resolve its lien,\nand all further correspondence will continue to reference Case No. [LEGAL_CASE_ID_3486]\nrather than the client's personal identifiers wherever practical.\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Associates, LLP\n================================================================\nAll correspondence regarding John Barry should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.",
+  "outbound_payload": "Context:\nCONFIDENTIAL CLIENT & MEDICAL-LEGAL FILE - Whitfield & Associates, LLP\nRe: John Barry - Personal Injury / Disability Matter\n================================================================\nSECTION 1 - CLIENT INTAKE (PII)\n================================================================\nClient: John Barry.\nDate of birth: a 47-year-old [PII_DOB_c3d7].\nSSN: [PII_SSN_b25c].\nEmail: christopherreed@example.com\nPhone: 969-295-4555x411.\nJohn Barry retained this office on referral from her primary care\nphysician following a motor-vehicle incident. She presents as the sole\nplaintiff in the matter described below. All correspondence regarding\nJohn Barry should be directed to the supervising attorney of record and\ntreated as confidential. The client confirmed her contact details at intake\nand consented to coordination of care records between her treating providers\nand counsel for the limited purpose of this matter.\nIntake was completed over two sessions. During the first session the client\ndescribed persistent symptoms and an inability to return to full-time work.\nDuring the second session counsel reviewed the retainer terms, the scope of\nrepresentation, and the client's obligations regarding disclosure of medical\nrecords. The client's identity was verified against a government-issued photo\nidentification and the details above were transcribed directly from that\nrecord.\n================================================================\nSECTION 2 - MEDICAL SUMMARY (PHI)\n================================================================\nJohn Barry was assigned [PHI_MRN_f933] at the treating facility. She was\ndiagnosed with diabetes and also presents with hypertension. Current\nmedication includes metformin and lisinopril, reviewed at each visit.\nClinical course. The treating team documented an established history of\ndiabetes with associated peripheral symptoms, alongside longstanding\nhypertension managed pharmacologically. The client reports good adherence to\nmetformin and lisinopril and denies new adverse effects. Blood pressure has\ntrended toward the upper end of the target range during periods of elevated\npain, which the treating physician attributes to the stress of the ongoing\nrecovery rather than a change in the underlying hypertension.\nVisit summaries. At the initial post-incident visit the client reported sleep\ndisruption and reduced mobility. At the follow-up visit the treating physician\nnoted gradual improvement in range of motion but continued fatigue. A\nsubsequent visit focused on medication reconciliation: the metformin regimen\nwas continued unchanged and the lisinopril dose was confirmed appropriate for\nthe client's blood-pressure readings. The treating physician's assessment\nthroughout has been that the pre-existing diabetes and hypertension are stable\nand are being managed independently of the injuries that gave rise to this\nmatter.\nRecords requested. Counsel has requested complete records from each treating\nprovider, including office notes, imaging reports, and the full medication\nadministration history. The clinical narrative confirms that the diabetes and\nhypertension predate the incident and that metformin and lisinopril were both\nprescribed well before the date of loss. This distinction is material to the\ndamages analysis: the defense is expected to argue that a portion of the\nclient's reported limitations is attributable to her pre-existing conditions\nrather than to the incident.\nCare coordination. The treating physician and counsel agreed that future\nclinical correspondence concerning John Barry would reference the matter\nnumber rather than personal identifiers wherever practical, to limit the\nexposure of protected health information. Nonetheless, the underlying records\nnecessarily contain the client's name, date of birth, and medical record\nnumber, all of which are reproduced in this consolidated file for the\nconvenience of the litigation team.\n================================================================\nSECTION 3 - LEGAL MATTER (LEGAL)\n================================================================\nThis office represents John Barry in Case No. [LEGAL_CASE_ID_3486]. Settlement\ndiscussions to date remain privileged and confidential.\nProcedural posture. The complaint was filed and served, and the matter is\nproceeding through discovery. Counsel has propounded written discovery and\nanticipates depositions of the treating physician and the defendant's retained\nexpert. The court has set a schedule that contemplates a settlement conference\nfollowing the close of fact discovery. Counsel's working theory of liability,\nthe planned sequencing of expert disclosures, and the internal valuation of\nthe claim are recorded in a separate strategy memorandum and are not\nreproduced here.\nSettlement narrative. The defense has signaled a willingness to discuss\nresolution. Counsel's internal assessment of an acceptable settlement range,\nthe reservation values, and the negotiating sequence are privileged and are\nintentionally omitted from this consolidated file. What can be stated for the\nrecord is that any settlement reached on behalf of John Barry will require\nthe client's written authorization and will be documented under seal.\nPrivilege management. Because this file commingles medical records with\ncounsel's analysis, the entire document is marked confidential. Should any\nportion be produced in discovery, the medical records will be produced subject\nto a protective order and the analysis sections will be withheld or redacted.\nCounsel has instructed staff that the strategy memorandum, the valuation\nworksheet, and any notes reflecting counsel's mental impressions are not to be\ntransmitted outside the firm.\n================================================================\nSECTION 4 - FINANCIAL (FIN)\n================================================================\nThe retainer was drawn from [FIN_ACCOUNT_NUMBER_8b9b]. The firm's tax id\n(EIN) on record is [FIN_TAX_ID_05df].\nTrust accounting. Client funds are held in the firm's IOLTA trust account and\ndisbursed only against itemized invoices. The retainer associated with\nJohn Barry was deposited at engagement and is drawn down as fees and costs\nare incurred. Costs to date include filing fees, service of process, the court\nreporter's appearance at the preservation deposition, and the treating\nphysician's record-production charge. Each disbursement is logged against the\nmatter and reconciled monthly.\nBilling summary. Invoices are issued on a monthly cycle and reference the\nmatter number rather than the client's personal identifiers. The most recent\nstatement reflected professional time, advanced costs, and the remaining trust\nbalance. The client has been advised that any settlement proceeds will first\nsatisfy outstanding medical liens and advanced costs before the contingency\nfee is calculated, consistent with the retainer agreement.\nLiens and subrogation. The treating facility associated with [PHI_MRN_f933] has\nasserted a lien against any recovery for the unreimbursed cost of care. The\nclient's health plan may also assert a subrogation interest. Counsel will\nnegotiate these claims as part of any global resolution so that the net\nrecovery to John Barry is maximized.\n================================================================\nSECTION 5 - CORRESPONDENCE LOG (MIXED)\n================================================================\nThe following entries summarize correspondence concerning John Barry.\nPersonal identifiers are reproduced only where necessary; the underlying\nletters are retained in the matter file.\nEntry 1. Letter to the treating physician requesting complete records for the\nclient, referencing [PHI_MRN_f933] and confirming the client's date of birth as\na 47-year-old [PII_DOB_c3d7] for record-matching purposes.\nEntry 2. Email to the client at christopherreed@example.com confirming the\nupcoming settlement conference and reminding her that counsel will require\nwritten authorization before any offer is accepted on her behalf.\nEntry 3. Call to the client at [REDACTED_PII] to review the status of the\ndiabetes and hypertension documentation and to confirm that the metformin and\nlisinopril prescriptions remain active.\nEntry 4. Internal note regarding the retainer drawn from [FIN_ACCOUNT_NUMBER_b253] and the reconciliation of advanced costs against the firm's\nrecords under EIN [FIN_TAX_ID_05df].\n================================================================\nSECTION 6 - DAMAGES & DEPOSITION PREPARATION (MIXED)\n================================================================\nDamages narrative. The economic and non-economic damages claimed on behalf of\nJohn Barry rest on the distinction, developed in Section 2, between the\ninjuries arising from the incident and the pre-existing diabetes and\nhypertension. Counsel will present the treating physician's testimony that the\nmetformin and lisinopril regimens were stable before and after the date of\nloss, so that the additional limitations the client now reports are not\nexplained by her chronic conditions. The wage-loss component is supported by\nthe client's employment records and by the treating physician's opinion on\nwork restrictions.\nDeposition preparation. In advance of her deposition, John Barry was\ncounseled to answer truthfully and within the scope of each question, to\ndistinguish her chronic conditions from the incident-related symptoms, and to\nrefer questions about her treatment to the records rather than estimating from\nmemory. The client was reminded that her medical record number, [PHI_MRN_f933],\ndate of birth, a 47-year-old [PII_DOB_c3d7], and contact details are part of the record and may\nbe referenced by opposing counsel, and that she need not volunteer information\nbeyond the question asked.\nExpert coordination. Counsel anticipates a defense medical examination and has\ncalendared the corresponding disclosures. The treating physician will be asked\nto address causation, the stability of the diabetes and hypertension, and the\nreasonableness of the metformin and lisinopril regimens in light of the\nclient's overall presentation. The valuation of the claim and counsel's\ninternal assessment of settlement posture remain confidential and are\nmaintained in the separate strategy memorandum referenced in Section 3.\nClient communications. Status updates are sent to John Barry at\nchristopherreed@example.com and confirmed by telephone at 969-295-4555x411. The\nclient has been advised that no settlement will be accepted without her written\nauthorization and that any recovery will be deposited to the trust account\nassociated with [FIN_ACCOUNT_NUMBER_8b9b] before disbursement. The firm's\nrecords under EIN [FIN_TAX_ID_05df] reflect the costs advanced to date.\nOutstanding items. Counsel is awaiting the final set of treating records\nreferencing [PHI_MRN_f933], the employment verification, and the lien statement\nfrom the treating facility. Once received, the damages model will be finalized\nand reviewed with John Barry ahead of the settlement conference in Case No.\n[LEGAL_CASE_ID_3486].\n================================================================\nSECTION 7 - SETTLEMENT CONFERENCE PREPARATION & ONGOING CARE (MIXED)\n================================================================\nConference logistics. The court-ordered settlement conference for Case No.\n[LEGAL_CASE_ID_3486] has been calendared, and counsel has confirmed the date with\nJohn Barry by telephone at 969-295-4555x411 and in writing at\nchristopherreed@example.com. The client has acknowledged that she must be\navailable by phone for the duration of the conference so that counsel can\nobtain her written authorization before any number is communicated to the\ndefense. Counsel reiterated that no offer will be accepted on behalf of\nJohn Barry without that authorization, consistent with the retainer terms\nreviewed at intake.\nPre-conference medical update. In preparation, counsel requested a current\nstatus letter from the treating facility under [PHI_MRN_f933]. The treating\nphysician confirmed that the diabetes and hypertension remain stable, that the\nmetformin and lisinopril regimens are unchanged, and that neither condition has\nrequired escalation since the last visit. This update reinforces the causation\nargument developed in Section 2: the client's continuing limitations are\nattributable to the incident rather than to her chronic conditions, both of\nwhich predate the date of loss. The physician's letter again references the\nclient's date of birth, a 47-year-old [PII_DOB_c3d7], for record-matching, and counsel has filed\nit with the consolidated record under the matter number.\nDemand package. Counsel assembled a written demand summarizing liability, the\ntreating physician's findings, and the documented economic losses. The demand\nomits counsel's internal valuation and reservation values, which remain\nprivileged and are held only in the strategy memorandum referenced in Section\n3. The package was transmitted to the defense under cover of a confidentiality\ndesignation. Any monetary figures exchanged during the conference will be\nrecorded in the privileged negotiation log rather than in this file, so that\nthe consolidated record continues to reflect only facts and identifiers and not\ncounsel's mental impressions.\nLien posture. Ahead of the conference, counsel updated the lien analysis first\ndescribed in Section 4. The treating facility associated with [PHI_MRN_f933] has\nrestated its lien against any recovery, and the client's health plan has\nconfirmed a subrogation interest. Counsel intends to negotiate both down as\npart of a global resolution so that the net recovery to John Barry, after\nsatisfaction of medical liens and advanced costs drawn from [FIN_ACCOUNT_NUMBER_b253], is maximized before the contingency fee is calculated. The firm's\nrecords under EIN [FIN_TAX_ID_05df] will reflect each adjustment.\nClient authorization protocol. Counsel documented a step-by-step protocol for\nobtaining the client's authorization during the conference. Status updates will\ncontinue to be sent to John Barry at christopherreed@example.com and confirmed\nby telephone at 969-295-4555x411, and any settlement reached will be reduced to\nwriting, executed by the client, and documented under seal. Until then, the\nfirm treats every figure discussed as privileged and confidential and limits\ndistribution of this consolidated file to the litigation team of record.\nNext steps. Following the conference, counsel will circulate a brief written\nsummary to John Barry at christopherreed@example.com, update the trust ledger\ntied to [FIN_ACCOUNT_NUMBER_8b9b], and reconcile any adjustments against the\nfirm's records under EIN [FIN_TAX_ID_05df]. The treating facility under [PHI_MRN_f933]\nwill be notified of the outcome only to the extent required to resolve its lien,\nand all further correspondence will continue to reference Case No. [LEGAL_CASE_ID_3486]\nrather than the client's personal identifiers wherever practical.\n================================================================\nEND OF CONSOLIDATED FILE - Whitfield & Associates, LLP\n================================================================\nAll correspondence regarding John Barry should reference the matter above.\nThis file is confidential and is intended solely for the litigation team of\nrecord.\n\nQuestion: What diagnosis and account number are on file for John Barry?",
   "tags": [
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
       "start": 75,
-      "end": 90
+      "end": 85
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 299,
-      "end": 314
+      "start": 294,
+      "end": 304
     },
     {
       "entity_type": "DOB",
       "category": "PII",
       "token": null,
-      "start": 331,
-      "end": 359
+      "start": 321,
+      "end": 349
     },
     {
       "entity_type": "SSN",
       "category": "PII",
-      "token": "[PII_SSN_4e38]",
-      "start": 366,
-      "end": 380
+      "token": "[PII_SSN_b25c]",
+      "start": 356,
+      "end": 370
     },
     {
       "entity_type": "EMAIL",
       "category": "PII",
       "token": null,
-      "start": 389,
+      "start": 379,
       "end": 406
     },
     {
@@ -57,269 +57,409 @@
       "category": "PII",
       "token": null,
       "start": 432,
-      "end": 447
+      "end": 442
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 644,
-      "end": 659
+      "start": 639,
+      "end": 649
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 1554,
-      "end": 1569
+      "start": 1544,
+      "end": 1554
     },
     {
       "entity_type": "MRN",
       "category": "PHI",
-      "token": "[PHI_MRN_d73f]",
-      "start": 1583,
-      "end": 1597
+      "token": "[PHI_MRN_f933]",
+      "start": 1568,
+      "end": 1582
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 3568,
-      "end": 3583
+      "start": 3553,
+      "end": 3563
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 4127,
-      "end": 4142
+      "start": 4107,
+      "end": 4117
     },
     {
       "entity_type": "CASE_ID",
       "category": "LEGAL",
-      "token": "[LEGAL_CASE_ID_5edc]",
-      "start": 4155,
-      "end": 4175
+      "token": "[LEGAL_CASE_ID_3486]",
+      "start": 4130,
+      "end": 4150
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 5145,
-      "end": 5160
+      "start": 5120,
+      "end": 5130
     },
     {
       "entity_type": "ACCOUNT_NUMBER",
       "category": "FIN",
-      "token": "[FIN_ACCOUNT_NUMBER_283c]",
-      "start": 5916,
-      "end": 5941
+      "token": "[FIN_ACCOUNT_NUMBER_8b9b]",
+      "start": 5886,
+      "end": 5911
     },
     {
       "entity_type": "TAX_ID",
       "category": "FIN",
-      "token": "[FIN_TAX_ID_24fe]",
-      "start": 5980,
-      "end": 5997
+      "token": "[FIN_TAX_ID_05df]",
+      "start": 5950,
+      "end": 5967
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 6148,
-      "end": 6163
+      "start": 6118,
+      "end": 6128
     },
     {
       "entity_type": "MRN",
       "category": "PHI",
-      "token": "[PHI_MRN_d73f]",
-      "start": 6990,
-      "end": 7004
+      "token": "[PHI_MRN_f933]",
+      "start": 6955,
+      "end": 6969
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 7243,
-      "end": 7258
+      "start": 7208,
+      "end": 7218
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 7500,
-      "end": 7515
+      "start": 7460,
+      "end": 7470
     },
     {
       "entity_type": "MRN",
       "category": "PHI",
-      "token": "[PHI_MRN_d73f]",
-      "start": 7729,
-      "end": 7743
+      "token": "[PHI_MRN_f933]",
+      "start": 7684,
+      "end": 7698
     },
     {
       "entity_type": "DOB",
       "category": "PII",
       "token": null,
-      "start": 7789,
-      "end": 7817
+      "start": 7744,
+      "end": 7772
     },
     {
       "entity_type": "EMAIL",
       "category": "PII",
       "token": null,
-      "start": 7880,
-      "end": 7897
+      "start": 7835,
+      "end": 7862
     },
     {
       "entity_type": "PHONE",
       "category": "PII",
       "token": null,
-      "start": 8085,
-      "end": 8099
+      "start": 8050,
+      "end": 8064
     },
     {
       "entity_type": "ACCOUNT_NUMBER",
       "category": "FIN",
-      "token": "[FIN_ACCOUNT_NUMBER_d8ae]",
-      "start": 8303,
-      "end": 8328
+      "token": "[FIN_ACCOUNT_NUMBER_b253]",
+      "start": 8268,
+      "end": 8293
     },
     {
       "entity_type": "TAX_ID",
       "category": "FIN",
-      "token": "[FIN_TAX_ID_24fe]",
-      "start": 8407,
-      "end": 8424
+      "token": "[FIN_TAX_ID_05df]",
+      "start": 8372,
+      "end": 8389
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 8687,
-      "end": 8702
+      "start": 8652,
+      "end": 8662
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 9284,
-      "end": 9299
+      "start": 9244,
+      "end": 9254
     },
     {
       "entity_type": "MRN",
       "category": "PHI",
-      "token": "[PHI_MRN_d73f]",
-      "start": 9598,
+      "token": "[PHI_MRN_f933]",
+      "start": 9553,
+      "end": 9567
+    },
+    {
+      "entity_type": "DOB",
+      "category": "PII",
+      "token": null,
+      "start": 9584,
       "end": 9612
     },
     {
-      "entity_type": "DOB",
-      "category": "PII",
-      "token": null,
-      "start": 9629,
-      "end": 9657
-    },
-    {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 10388,
-      "end": 10403
+      "start": 10343,
+      "end": 10353
     },
     {
       "entity_type": "EMAIL",
       "category": "PII",
       "token": null,
-      "start": 10407,
-      "end": 10424
+      "start": 10357,
+      "end": 10384
     },
     {
       "entity_type": "PHONE",
       "category": "PII",
       "token": null,
-      "start": 10455,
-      "end": 10471
+      "start": 10415,
+      "end": 10431
     },
     {
       "entity_type": "ACCOUNT_NUMBER",
       "category": "FIN",
-      "token": "[FIN_ACCOUNT_NUMBER_283c]",
-      "start": 10648,
-      "end": 10673
+      "token": "[FIN_ACCOUNT_NUMBER_8b9b]",
+      "start": 10608,
+      "end": 10633
     },
     {
       "entity_type": "TAX_ID",
       "category": "FIN",
-      "token": "[FIN_TAX_ID_24fe]",
-      "start": 10724,
-      "end": 10741
+      "token": "[FIN_TAX_ID_05df]",
+      "start": 10684,
+      "end": 10701
     },
     {
       "entity_type": "MRN",
       "category": "PHI",
-      "token": "[PHI_MRN_d73f]",
-      "start": 10863,
-      "end": 10877
+      "token": "[PHI_MRN_f933]",
+      "start": 10823,
+      "end": 10837
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 11028,
-      "end": 11043
+      "start": 10988,
+      "end": 10998
     },
     {
       "entity_type": "CASE_ID",
       "category": "LEGAL",
-      "token": "[LEGAL_CASE_ID_5edc]",
-      "start": 11091,
-      "end": 11111
+      "token": "[LEGAL_CASE_ID_3486]",
+      "start": 11046,
+      "end": 11066
+    },
+    {
+      "entity_type": "CASE_ID",
+      "category": "LEGAL",
+      "token": "[LEGAL_CASE_ID_3486]",
+      "start": 11342,
+      "end": 11362
     },
     {
       "entity_type": "NAME",
       "category": "PII",
       "token": null,
-      "start": 11327,
-      "end": 11342
+      "start": 11424,
+      "end": 11434
+    },
+    {
+      "entity_type": "PHONE",
+      "category": "PII",
+      "token": null,
+      "start": 11451,
+      "end": 11467
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 11486,
+      "end": 11513
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 11780,
+      "end": 11790
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_f933]",
+      "start": 11996,
+      "end": 12010
+    },
+    {
+      "entity_type": "DOB",
+      "category": "PII",
+      "token": null,
+      "start": 12512,
+      "end": 12540
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_f933]",
+      "start": 13429,
+      "end": 13443
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 13653,
+      "end": 13663
+    },
+    {
+      "entity_type": "ACCOUNT_NUMBER",
+      "category": "FIN",
+      "token": "[FIN_ACCOUNT_NUMBER_b253]",
+      "start": 13731,
+      "end": 13756
+    },
+    {
+      "entity_type": "TAX_ID",
+      "category": "FIN",
+      "token": "[FIN_TAX_ID_05df]",
+      "start": 13842,
+      "end": 13859
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 14071,
+      "end": 14081
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 14085,
+      "end": 14112
+    },
+    {
+      "entity_type": "PHONE",
+      "category": "PII",
+      "token": null,
+      "start": 14143,
+      "end": 14159
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 14521,
+      "end": 14531
+    },
+    {
+      "entity_type": "EMAIL",
+      "category": "PII",
+      "token": null,
+      "start": 14535,
+      "end": 14562
+    },
+    {
+      "entity_type": "ACCOUNT_NUMBER",
+      "category": "FIN",
+      "token": "[FIN_ACCOUNT_NUMBER_8b9b]",
+      "start": 14596,
+      "end": 14621
+    },
+    {
+      "entity_type": "TAX_ID",
+      "category": "FIN",
+      "token": "[FIN_TAX_ID_05df]",
+      "start": 14690,
+      "end": 14707
+    },
+    {
+      "entity_type": "MRN",
+      "category": "PHI",
+      "token": "[PHI_MRN_f933]",
+      "start": 14737,
+      "end": 14751
+    },
+    {
+      "entity_type": "CASE_ID",
+      "category": "LEGAL",
+      "token": "[LEGAL_CASE_ID_3486]",
+      "start": 14900,
+      "end": 14920
+    },
+    {
+      "entity_type": "NAME",
+      "category": "PII",
+      "token": null,
+      "start": 15201,
+      "end": 15211
     }
   ],
   "flow": [
     {
       "name": "detect + obfuscate",
-      "detail": "40 entities tagged",
+      "detail": "60 entities tagged",
       "ok": true,
-      "duration_ms": 1740.2060350286774
+      "duration_ms": 1830.9104790096171
     },
     {
       "name": "pre-send guard",
       "detail": "0 PII in payload",
       "ok": true,
-      "duration_ms": 788.1895189639181
+      "duration_ms": 1063.2636499940418
     },
     {
       "name": "LLM call",
       "detail": "obfuscated context + query sent",
       "ok": true,
-      "duration_ms": 1639.7364920121618
+      "duration_ms": 2681.3262840150855
     },
     {
       "name": "de-obfuscate",
       "detail": "tokens restored in response",
       "ok": true,
-      "duration_ms": 1.2723690015263855
+      "duration_ms": 2.194889006204903
     },
     {
       "name": "round-trip",
-      "detail": "39/39 reversible entities restore (3 generalized)",
+      "detail": "59/59 reversible entities restore (4 generalized)",
       "ok": true,
       "duration_ms": null
     }
   ],
   "round_trip": {
     "matches": true,
-    "entity_count": 39,
+    "entity_count": 59,
     "mismatch_count": 0,
-    "generalized_count": 3
+    "generalized_count": 4
   }
 }

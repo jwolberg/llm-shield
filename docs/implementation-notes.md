@@ -1056,3 +1056,37 @@ new dependencies (uses the existing detector + `rich`).
   labeled by hand — it's a curated eval set, not a large benchmark. The honest
   next step (README) remains an *independent* detector (medical/LLM-based NER);
   this harness now lets us measure whether that would move the number.
+
+---
+
+## 2026-05-25 — Fixture grown to the spec's 2,000-word benchmark size
+
+- **Change:** expanded `tests/fixtures/clinic_legal_record.txt` from ~1,518 to
+  **2,061 words** (added Section 7 — settlement-conference prep — plus a closing
+  paragraph) and regenerated `clinic_legal_record.pdf` via
+  `scripts/make_fixture_pdf.py`. challenge.md's performance benchmarks are stated
+  for a **2,000-word document**; the bundled demo fixture was under that, so the
+  live demo wasn't exercising the documented size. The synthetic perf test
+  (`test_perf.py::_two_thousand_word_doc`) already hit 2k independently — this
+  aligns the *real* demo/PDF fixture with the same bar.
+- **Decision (how to grow it):** appended cohesive narrative that **reuses the
+  existing entities** (Margaret Chen, MRN 4471902, DOB 03/14/1979, email, phone,
+  Case No. 3:24-cv-01882, Account 100244873910, EIN 47-6291043, diabetes/
+  hypertension/metformin/lisinopril) rather than introducing new identifiers. This
+  keeps the hard-coded `load_sample()` `known_identifiers`/`clinical_facts` (and
+  every assertion that depends on them) valid with zero loader changes.
+- **Validation:** full suite **208 passed**; entities survive PDF extraction
+  (`missing known_raw_values: NONE`); obfuscate-only on the real 2,061-word fixture
+  = **1.185s** (budget <2s). Reverted the two other sample PDFs that
+  `make_fixture_pdf.py` also rewrote (their .txt was unchanged — diff was just
+  fpdf2 metadata) to keep the change scoped.
+- **Results refresh:** regenerated the baked 0-PII `sample-run/` (audit.jsonl +
+  run_manifest.json) on the new PDF via
+  `AUDIT_LOG_PATH=sample-run/audit.jsonl python demo.py`; confirmed no raw
+  identifier appears in either file. These get baked into the Cloud Run
+  operator-console image (`Dockerfile.operator`).
+- **Follow-up (deploy):** "push to production" = rebuild `Dockerfile.operator`
+  (bakes the new PDF + sample-run) and roll a new Cloud Run revision of the live
+  demo. Local Docker daemon is down, so the build path is **Cloud Build**
+  (`gcloud builds submit`). Held pending user confirmation — it is billable and
+  rolls a publicly-reachable URL.
