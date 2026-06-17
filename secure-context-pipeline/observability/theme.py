@@ -1,4 +1,4 @@
-"""Shared visual identity for the RAG-Shield Streamlit consoles.
+"""Shared visual identity for the LLM-Shield Streamlit consoles.
 
 A *theme + polish* layer (not a custom component framework): `.streamlit/config.toml`
 supplies base colors; this module injects a small CSS layer and renders the branded
@@ -343,7 +343,7 @@ def _hero_html(headline: str, subtitle: str, glyph: bool, compact: bool = False)
 
 
 def render_sidebar_brand(st) -> None:
-    """Render the RAG-Shield brand block at the top of the sidebar (audit console)."""
+    """Render the LLM-Shield brand block at the top of the sidebar (audit console)."""
     st.sidebar.markdown(_BRAND_HTML, unsafe_allow_html=True)
 
 

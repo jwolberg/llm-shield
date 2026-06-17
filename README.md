@@ -1,4 +1,4 @@
-# RAG-Shield — Secure Context Pipeline
+# LLM-Shield — Secure Context Pipeline
 
 A **reversible de-identification gateway** that sits between a sensitive document
 store and an external LLM. It detects PII/PHI/legal/financial entities, obfuscates
@@ -26,14 +26,10 @@ upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
 
 ---
 
-## Live demo & walkthrough
+## Walkthrough
 
-
-**▶ Live demo:** https://operator-console-fjfupp7nqq-uc.a.run.app/
-
-A **self-supplied sandbox** — upload only throwaway data, **never real PII** (anyone
-with the link can use it, and requests spend the demo's LLM budget). It opens on the
-read-only audit view; click **✛ New Chat** for the privileged Operator Console.
+Run it locally with `python demo.py` (or `docker-compose up`) — see
+[Quick start](#quick-start). The screenshots below trace one full round-trip.
 
 **Operator Console** — ask a question about a stored document; it's de-identified
 before anything leaves the boundary, then restored just for you:
@@ -249,7 +245,7 @@ entity-type semantics (a fake name stays a plausible name).
 **De-identification policy (clinical facts visible).** Per HIPAA Safe Harbor
 (45 CFR §164.514(b)), the 18 identifiers — names, dates, MRN, SSN, address,
 contact, account/case ids — are what make a record PHI; **diagnoses, medications,
-and lab results are not on that list**. RAG-Shield therefore leaves those clinical
+and lab results are not on that list**. LLM-Shield therefore leaves those clinical
 facts *visible* by default (so the model can reason) while obfuscating every
 identifier. Caveats, configurable per type: a *rare* condition plus age/region can
 still re-identify (Safe Harbor's "no actual knowledge" clause), and substance-use

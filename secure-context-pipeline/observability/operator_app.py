@@ -370,7 +370,7 @@ def render(*, embedded: bool = False) -> None:
 
 def main() -> None:
     """Standalone entry point: run the Operator Console as its own Streamlit app."""
-    st.set_page_config(page_title="RAG-Shield — Operator Console", layout="wide")
+    st.set_page_config(page_title="LLM-Shield — Operator Console", layout="wide")
     inject_styles(st)
     render(embedded=False)
 

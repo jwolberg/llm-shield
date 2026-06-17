@@ -1,4 +1,4 @@
-# RAG-Shield — Product Requirements Document
+# LLM-Shield — Product Requirements Document
 
 **Status:** Draft v0.3
 **Last updated:** 2026-05-21
@@ -9,7 +9,7 @@
 > without exposing raw PII/PHI/privileged content to an external model provider.
 > This PRD captures the interpretation, scoping, and design intent.
 >
-> **Naming:** "RAG-Shield" is the working name / repo. The implementation package
+> **Naming:** "LLM-Shield" is the working name / repo. The implementation package
 > is **`secure-context-pipeline`**.
 >
 > Sections marked **[DECISION]** are design choices (justified in the README);

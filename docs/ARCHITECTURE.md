@@ -1,4 +1,4 @@
-# Architecture — Secure Context Pipeline (RAG-Shield)
+# Architecture — Secure Context Pipeline (LLM-Shield)
 
 **Status:** Draft v0.2 (tracks PRD v0.3)
 **Related:** `docs/PRD.md` (scope & decisions) · `docs/readme-draft.md`

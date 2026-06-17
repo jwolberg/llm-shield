@@ -1,9 +1,9 @@
 ---
-name: RAG-Shield
+name: LLM-Shield
 last_updated: 2026-05-22
 ---
 
-# RAG-Shield Strategy
+# LLM-Shield Strategy
 
 ## Target problem
 
@@ -15,7 +15,7 @@ External LLMs should only receive context that is **useful for reasoning but use
 
 ## Who it's for
 
-**Primary:** Security / compliance reviewer — they're hiring RAG-Shield to *prove, from the audit log alone (token ids + entity types, never raw values), that no PII/PHI/privilege ever crossed the boundary*. Chosen as the anchor because their job stresses the product's central guarantee hardest. (In a real deployment they prove the story; the professionals generate the sessions.)
+**Primary:** Security / compliance reviewer — they're hiring LLM-Shield to *prove, from the audit log alone (token ids + entity types, never raw values), that no PII/PHI/privilege ever crossed the boundary*. Chosen as the anchor because their job stresses the product's central guarantee hardest. (In a real deployment they prove the story; the professionals generate the sessions.)
 
 **Secondary:** Domain professionals (physician, attorney, financial advisor) — the value generators, hiring it to *get a correct, restored answer from an external LLM on a sensitive document without the raw data leaving the boundary*. Compliance officer — *sets policy (entity catalog, strategy map, confidence threshold) by config, not code*.
 
@@ -65,4 +65,4 @@ _Why it serves the approach:_ it's how the boundary is *proven* from logs alone 
 
 **One-liner:** A reversible de-identification gateway between your sensitive documents and any external LLM — raw values never cross the trust boundary in a reconstructable form.
 
-**Key message:** Don't trust the provider's promises; enforce the boundary technically. RAG-Shield sends the model only what's useful for reasoning and useless for re-identification, then restores the answer — and proves, from the audit log alone, that nothing sensitive ever left.
+**Key message:** Don't trust the provider's promises; enforce the boundary technically. LLM-Shield sends the model only what's useful for reasoning and useless for re-identification, then restores the answer — and proves, from the audit log alone, that nothing sensitive ever left.

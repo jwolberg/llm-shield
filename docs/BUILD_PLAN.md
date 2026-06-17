@@ -1,7 +1,7 @@
 # Build Plan
 
 ## Project
-- **Name:** RAG-Shield — Secure Context Pipeline (implementation package: `secure-context-pipeline`)
+- **Name:** LLM-Shield — Secure Context Pipeline (implementation package: `secure-context-pipeline`)
 - **Summary:** Middleware that ingests sensitive docs, detects PII/PHI/legal/financial entities, obfuscates them (tokenization + pseudonymization) with a session-scoped reversible vault, calls an external LLM with only obfuscated context, restores the answer for the user, and audits every transformation — raw values never leave the trust boundary. Focused prototype, not production.
 
 ## Source of Truth (authority order — higher wins on conflict)

@@ -1,4 +1,4 @@
-# Cloud Run image for the MERGED RAG-Shield console
+# Cloud Run image for the MERGED LLM-Shield console
 # (secure-context-pipeline/observability/streamlit_app.py): the read-only audit
 # view plus the PRIVILEGED Operator Console reached in-app via "✛ New Chat".
 #

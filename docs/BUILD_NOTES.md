@@ -1,6 +1,6 @@
 # BUILD NOTES — questions & assumptions about the build
 
-Running answers to design questions about how RAG-Shield works today, with
+Running answers to design questions about how LLM-Shield works today, with
 pointers into the code so they stay verifiable. These describe the **current**
 prototype; see [implementation-notes.md](implementation-notes.md) for the dated
 decision log and [DEPLOY.md](DEPLOY.md) / [RUNBOOK.md](RUNBOOK.md) for running it.

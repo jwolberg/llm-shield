@@ -1,4 +1,4 @@
-# RUNBOOK — how to run RAG-Shield
+# RUNBOOK — how to run LLM-Shield
 
 Everything you can run today, in order. All commands are run **from the repo
 root** (`rag-shield/`). No API key is needed anywhere — without one, an offline

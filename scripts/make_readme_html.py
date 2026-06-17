@@ -45,7 +45,7 @@ def main() -> None:
     doc = (
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        "<title>RAG-Shield — Secure Context Pipeline (README)</title>\n"
+        "<title>LLM-Shield — Secure Context Pipeline (README)</title>\n"
         f"{_CSS}\n</head>\n<body>\n{body}\n</body>\n</html>\n"
     )
     _OUT.write_text(doc, encoding="utf-8")

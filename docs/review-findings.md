@@ -1,4 +1,4 @@
-# RAG-Shield — Review Findings (2026-05-22)
+# LLM-Shield — Review Findings (2026-05-22)
 
 A multi-lens review of the built system against `STRATEGY.md` and `docs/PRD.md`
 (the authoritative requirements). Method: full test

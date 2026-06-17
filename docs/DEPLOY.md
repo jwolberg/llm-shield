@@ -1,11 +1,11 @@
-# DEPLOY — RAG-Shield on Google Cloud Run (development)
+# DEPLOY — LLM-Shield on Google Cloud Run (development)
 
-How to deploy RAG-Shield to **Google Cloud Run** for a development environment.
+How to deploy LLM-Shield to **Google Cloud Run** for a development environment.
 For running locally (or via `docker-compose`), see [RUNBOOK.md](RUNBOOK.md) — this
 document is only about the cloud deploy.
 
 > ⚠️ **Read this first — trust boundary.** This guide deploys the **merged
-> RAG-Shield console** (`streamlit_app.py`). It opens on the read-only audit view,
+> LLM-Shield console** (`streamlit_app.py`). It opens on the read-only audit view,
 > but its sidebar **"✛ New Chat"** opens the **privileged Operator Console** — an
 > in-boundary surface that ingests raw documents and **may display raw PII/PHI**
 > (View B). Because the privileged surface is one click away, treat the **whole
@@ -75,7 +75,7 @@ gcloud services enable run.googleapis.com \
 
 gcloud artifacts repositories create "$REPO" \
   --repository-format=docker --location="$REGION" \
-  --description="RAG-Shield images"
+  --description="LLM-Shield images"
 ```
 
 ---

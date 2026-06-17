@@ -40,7 +40,7 @@ from observability.theme import (  # noqa: E402
 ARCHITECTURE_MD = """
 ### Overview
 
-**RAG-Shield** is a **reversible de-identification gateway**. It lets professionals
+**LLM-Shield** is a **reversible de-identification gateway**. It lets professionals
 (physicians, attorneys, advisors) use a powerful **external** LLM on their most
 sensitive documents while guaranteeing — *technically*, not by contract — that raw
 identifiers **never cross the trust boundary in a reconstructable form**. It
@@ -50,7 +50,7 @@ the answer for the user — auditing every step.
 
 ### This is middleware, not a chatbot
 
-RAG-Shield is a **drop-in security layer that sits *between* a document store and
+LLM-Shield is a **drop-in security layer that sits *between* a document store and
 any external LLM** — not a RAG application. Documents in → a correct, restored
 answer out, with every transformation audited. The LLM is a swappable backend
 behind an adapter; the value is the *boundary*, not the model.
@@ -153,7 +153,7 @@ SECTION_SUBTITLES = {
 def main() -> None:
     import streamlit as st
 
-    st.set_page_config(page_title="RAG-Shield — Secure Context Pipeline", layout="wide")
+    st.set_page_config(page_title="LLM-Shield — Secure Context Pipeline", layout="wide")
     inject_styles(st)
 
     # Two views share this app: the read-only audit (default) and the Operator

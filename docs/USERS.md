@@ -1,6 +1,6 @@
 # Users
 
-Who RAG-Shield is for, and what each of them needs from it. This expands on
+Who LLM-Shield is for, and what each of them needs from it. This expands on
 **PRD §5 (Target Users)** and grounds each persona in what the system actually
 does: a per-user encrypted document store, a session-scoped reversible vault,
 detect→obfuscate→pre-send-guard→LLM→de-obfuscate, and an audit log that records

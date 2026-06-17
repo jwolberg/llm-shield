@@ -1,6 +1,6 @@
 # Use Cases & Open Product Issues
 
-> **One-sentence framing.** RAG-Shield lets professional-services firms use
+> **One-sentence framing.** LLM-Shield lets professional-services firms use
 > external LLMs for reasoning, summarization, drafting, and workflow assistance
 > over sensitive documents by replacing raw identifiers and privileged values
 > with session-scoped, **semantic** tokens that preserve context without exposing
@@ -92,7 +92,7 @@ a perfect fit, because the **exact values don't matter** at all.
 
 ---
 
-## Where RAG-Shield stands today vs. this vision
+## Where LLM-Shield stands today vs. this vision
 
 Grounded in the current code (`obfuscation/config.py`, `obfuscation/strategies/`,
 `obfuscation/engine/engine.py`):

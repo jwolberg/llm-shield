@@ -1,4 +1,4 @@
-"""RAG-Shield end-to-end demo (P3-T5).
+"""LLM-Shield end-to-end demo (P3-T5).
 
 Runs the full secure round-trip on the fixture record:
     upload -> login -> ask -> (de-obfuscated answer) -> logout
