@@ -152,7 +152,7 @@ PRD §7.3 (strategy map).
 
 ## Recommended handling (roadmap)
 
-Not all six belong in an 8–10h prototype. Triage:
+Not all six belong in a focused prototype. Triage:
 
 **Build now (high value, low risk).**
 - **#4 typed redaction fallback — DONE.** `[REDACTED]` → `[REDACTED_<CATEGORY>]`

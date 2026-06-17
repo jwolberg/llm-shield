@@ -20,7 +20,7 @@ class EntityDefinition:
     enabled: bool = True
 
 
-# Required minimum (authoritative — challenge.md R2 / PRD §7.2).
+# Required minimum (core entity types — PRD §7.2).
 REQUIRED_MINIMUM: frozenset[str] = frozenset(
     {"NAME", "SSN", "DOB", "EMAIL", "PHONE", "MRN", "DIAGNOSIS", "ACCOUNT_NUMBER", "CASE_ID"}
 )

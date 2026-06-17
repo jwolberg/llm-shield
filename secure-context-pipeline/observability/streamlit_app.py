@@ -296,7 +296,7 @@ def main() -> None:
                 rows.append({"stage": "total (excl. store + audit)", "ms": round(total, 1)})
                 st.dataframe(rows, use_container_width=True)
                 st.caption(
-                    "Benchmarks (docs/challenge.md): obfuscation <2s, full round-trip <15s. "
+                    "Benchmarks (PRD performance targets): obfuscation <2s, full round-trip <15s. "
                     "The LLM call dominates with a live model and is ~0 with the offline mock."
                 )
 

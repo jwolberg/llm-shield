@@ -1,13 +1,12 @@
 # README Content Tracker
 
-**Status:** Living draft — assembled into the final `README.md` (at the
-`secure-context-pipeline` root) before submission.
-**Required sections (from `docs/challenge.md`):** the 5 below are mandatory.
+**Status:** Living draft — assembled into the final `README.md`.
+**Core sections:** the 5 below are the key content.
 **Legend:** ✅ locked · ✍️ drafted, refine after build · ❓ pending · ⬜ stub
 
 > Final README must *also* include a working setup guide (`docker-compose up` or
-> `pip install + python demo.py`) per submission instructions — tracked at the
-> bottom. The 5 sections below are the graded content.
+> `pip install + python demo.py`) — tracked at the bottom. The 5 sections below
+> are the core content.
 
 ---
 

@@ -9,7 +9,8 @@ never cross the trust boundary in a reconstructable form.**
 
 > **Positioning.** This is a *compliance-aligned prototype* of the core technical
 > controls — secure AI **middleware**, not a RAG chatbot, and explicitly **not** a
-> fully HIPAA/SOC 2/ABA-compliant production system. Scope is an 8–10h take-home.
+> fully HIPAA/SOC 2/ABA-compliant production system. Scope is a focused
+> prototype of the core technical controls.
 
 ```
 upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
@@ -27,8 +28,6 @@ upload → login → [ detect → obfuscate → 0-PII pre-send guard ] → LLM
 
 ## Live demo & walkthrough
 
-**▶ Overview video:** https://www.loom.com/share/5baccc04ebcd490c9771552124043664
-— a short recorded walkthrough.
 
 **▶ Live demo:** https://operator-console-fjfupp7nqq-uc.a.run.app/
 
@@ -312,7 +311,7 @@ are still detected and removed.
 
 ## Architecture
 
-Mandated package layout under `secure-context-pipeline/`:
+Package layout under `secure-context-pipeline/`:
 
 | Module | Responsibility |
 |---|---|
@@ -329,3 +328,13 @@ Mandated package layout under `secure-context-pipeline/`:
 **Tech stack:** Python 3.10+, `asyncio`, `cryptography` (AES-256-GCM / Fernet),
 Presidio + spaCy, OpenAI async SDK (provider behind an adapter), `faker`,
 `pytest` + `pytest-asyncio`.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+> **Note:** This is a prototype demonstrating security controls, not a
+> production-certified compliance system. The bundled fixtures contain only
+> synthetic data — never upload real PII/PHI.

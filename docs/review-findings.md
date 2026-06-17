@@ -1,7 +1,7 @@
 # RAG-Shield — Review Findings (2026-05-22)
 
-A multi-lens review of the built system against `STRATEGY.md`, `docs/PRD.md`, and
-`docs/challenge.md` (the authoritative hard requirements). Method: full test
+A multi-lens review of the built system against `STRATEGY.md` and `docs/PRD.md`
+(the authoritative requirements). Method: full test
 suite + three parallel reviewers (conformance gap analysis, security audit,
 correctness/quality). This file is the durable record; remediation status is
 tracked inline and in `docs/implementation-notes.md`.
@@ -30,7 +30,7 @@ because they resolve a script path relative to cwd — a portability bug, fixed.
 | Graceful degradation | 100%, no unmasked passthrough | Holds for **low-confidence** | `test_engine` ✅ — redacts entities detected below threshold; does not cover entities never detected (recall boundary). |
 | Audit completeness & cleanliness | 100% / 0 raw values | **Holds (structural)** | `AuditEvent` has no raw-value field; `test_audit`, `test_jsonl_audit` ✅. The primary persona's metric, and the strongest. |
 
-## Lens 2 — Conformance (vs challenge.md)
+## Lens 2 — Conformance (vs requirements)
 
 **27 satisfied · 5 partial · 0 missing.** All 7 core components present and real;
 all 5 mandated test categories covered. Partials ranked by live-review risk:

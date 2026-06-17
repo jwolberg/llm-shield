@@ -214,7 +214,7 @@ in the docs, deviations, and tradeoffs. Newest first.
 ## Phase 0 — Foundations (2026-05-21)
 
 - **No `docs/spec.md`.** The `implement` skill lists it as required; this project
-  uses `docs/PRD.md` + `docs/challenge.md` + `docs/BUILD_PLAN.md` instead (the
+  uses `docs/PRD.md` + `docs/BUILD_PLAN.md` instead (the
   plan/implement authority order). Proceeded on those.
 - **Added a non-mandated `core/` package** for shared domain models + protocols.
   All mandated dirs still exist; `core/` just avoids duplicating types across
@@ -578,7 +578,7 @@ in the docs, deviations, and tradeoffs. Newest first.
 
 ## Post-build review (2026-05-22)
 
-Full review against STRATEGY.md / PRD / challenge.md (test suite + parallel
+Full review against STRATEGY.md / PRD (test suite + parallel
 conformance, security, and correctness reviewers). Full findings in
 `docs/review-findings.md`. Headline outcomes and the fixes they triggered:
 
@@ -1064,7 +1064,7 @@ new dependencies (uses the existing detector + `rich`).
 - **Change:** expanded `tests/fixtures/clinic_legal_record.txt` from ~1,518 to
   **2,061 words** (added Section 7 — settlement-conference prep — plus a closing
   paragraph) and regenerated `clinic_legal_record.pdf` via
-  `scripts/make_fixture_pdf.py`. challenge.md's performance benchmarks are stated
+  `scripts/make_fixture_pdf.py`. The performance benchmarks are stated
   for a **2,000-word document**; the bundled demo fixture was under that, so the
   live demo wasn't exercising the documented size. The synthetic perf test
   (`test_perf.py::_two_thousand_word_doc`) already hit 2k independently — this
@@ -1090,3 +1090,26 @@ new dependencies (uses the existing detector + `rich`).
   demo. Local Docker daemon is down, so the build path is **Cloud Build**
   (`gcloud builds submit`). Held pending user confirmation — it is billable and
   rolls a publicly-reachable URL.
+
+---
+
+## Public-release prep (2026-06-17)
+
+Prepared the repo for public GitHub publication.
+- **Deleted `docs/challenge.md`** — confidential interview brief; removed all
+  references to it from docs (PRD, ARCHITECTURE, BUILD_PLAN, review-findings,
+  implementation*, readme-draft) and code (`detection/config.py`,
+  `observability/operator_app.py`, `observability/streamlit_app.py`).
+- **Scrubbed private contact info** — removed the maintainer email from
+  `docs/PRD.md`.
+- **Genericized interview framing** — replaced the fictional "YourAI" company
+  with neutral "your infrastructure" phrasing, and dropped "take-home" /
+  "8–10h" / "submission" language across README + docs in favor of
+  "focused prototype." Left the `test_mandated_scenarios.py` filename intact
+  (renaming would touch code + CI for no functional gain).
+- **Added `LICENSE`** (MIT, 2026 Jay Wolberg) + a License section in the README.
+- **Secrets check:** `.env` was never committed (properly gitignored); full
+  git-history scan found no real API keys (only `sk-test` placeholders and a
+  GCP Secret Manager *reference*). The synthetic PII in fixtures/`sample-run/`
+  is intentional demo data and was left as-is.
+- Validation: `pytest` → **208 passed**.

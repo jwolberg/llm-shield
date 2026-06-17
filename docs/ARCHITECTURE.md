@@ -1,8 +1,7 @@
 # Architecture — Secure Context Pipeline (RAG-Shield)
 
 **Status:** Draft v0.2 (tracks PRD v0.3)
-**Related:** `docs/challenge.md` (authoritative brief) · `docs/PRD.md` (scope &
-decisions) · `docs/live-review-prep.md` · `docs/readme-draft.md`
+**Related:** `docs/PRD.md` (scope & decisions) · `docs/readme-draft.md`
 
 ---
 
@@ -22,7 +21,7 @@ detect → obfuscate → call LLM → restore
 sessions**. Destroying a session vault makes its tokens permanently
 unrecoverable — by design.
 
-This is an 8–10h take-home; scope is the seven mandated components + tests +
+This is a focused prototype; scope is the seven core components + tests +
 demo, deliberately not a production system. Interface is a **demo script** (no
 web UI / HTTP API); an additive **observability console** makes the security
 properties visible.
@@ -49,7 +48,7 @@ properties visible.
 ## 3. System Architecture
 
 ```
-                    TRUST BOUNDARY (YourAI infrastructure)
+                    TRUST BOUNDARY (your infrastructure)
  ┌──────────────────────────────────────────────────────────────────────┐
  │  upload (PDF/DOCX/TXT)                                                  │
  │        ▼                                                                │

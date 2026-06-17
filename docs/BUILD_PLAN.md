@@ -1,13 +1,12 @@
 # Build Plan
 
 ## Project
-- **Name:** RAG-Shield — Secure Context Pipeline (deliverable package: `secure-context-pipeline`)
-- **Summary:** Middleware that ingests sensitive docs, detects PII/PHI/legal/financial entities, obfuscates them (tokenization + pseudonymization) with a session-scoped reversible vault, calls an external LLM with only obfuscated context, restores the answer for the user, and audits every transformation — raw values never leave the trust boundary. 8–10h take-home; prototype, not production.
+- **Name:** RAG-Shield — Secure Context Pipeline (implementation package: `secure-context-pipeline`)
+- **Summary:** Middleware that ingests sensitive docs, detects PII/PHI/legal/financial entities, obfuscates them (tokenization + pseudonymization) with a session-scoped reversible vault, calls an external LLM with only obfuscated context, restores the answer for the user, and audits every transformation — raw values never leave the trust boundary. Focused prototype, not production.
 
 ## Source of Truth (authority order — higher wins on conflict)
-1. **/docs/challenge.md** — authoritative hard requirements, acceptance, benchmarks, rubric.
-2. **/docs/PRD.md** — scope, decisions, per-component requirements, milestones.
-3. **/docs/ARCHITECTURE.md** — module layout, component interfaces, data-flow contracts, tech stack.
+1. **/docs/PRD.md** — scope, decisions, per-component requirements, milestones.
+2. **/docs/ARCHITECTURE.md** — module layout, component interfaces, data-flow contracts, tech stack.
 - *Not used:* `/docs/ux.md` (none — no UI). `/docs/readme-draft.md` & `/docs/live-review-prep.md` are deliverable-content trackers, not plan inputs.
 
 ## Planning Assumptions

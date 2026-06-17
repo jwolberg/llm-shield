@@ -3,27 +3,26 @@
 **Status:** Draft v0.3
 **Last updated:** 2026-05-21
 **Stack:** Python 3.10+ (asyncio throughout)
-**Owner:** jmwolberg@gmail.com
 
-> **Source of truth:** `docs/challenge.md` (YourAI "Secure Context Pipeline"
-> take-home, **8–10 hours**, Senior · Security/AI track). That document is
-> **authoritative and confidential** — where this PRD conflicts with it, the
-> challenge wins. This PRD is our interpretation, scoping, and design intent.
+> **Scope:** A focused prototype of a "Secure Context Pipeline" — the core
+> technical controls for bringing highly sensitive documents into AI workflows
+> without exposing raw PII/PHI/privileged content to an external model provider.
+> This PRD captures the interpretation, scoping, and design intent.
 >
-> **Naming:** "RAG-Shield" is our working name / repo. The mandated deliverable
-> package is **`secure-context-pipeline`**.
+> **Naming:** "RAG-Shield" is the working name / repo. The implementation package
+> is **`secure-context-pipeline`**.
 >
-> Sections marked **[DECISION]** are choices that are ours to make (and to
-> justify in the README); **[ASSUMPTION]** are working defaults.
+> Sections marked **[DECISION]** are design choices (justified in the README);
+> **[ASSUMPTION]** are working defaults.
 
 ---
 
 ## 1. Summary
 
 The Secure Context Pipeline lets users bring highly sensitive documents into AI
-workflows **without raw PII/PHI/privileged content ever leaving our infra in a
-form a provider can read or reconstruct**. It sits between YourAI's document
-store and external LLM APIs and runs the full round-trip:
+workflows **without raw PII/PHI/privileged content ever leaving the trust
+boundary in a form a provider can read or reconstruct**. It sits between the
+sensitive document store and external LLM APIs and runs the full round-trip:
 
 ```
 detect → obfuscate → call LLM → restore
@@ -47,7 +46,7 @@ need a *technical* guarantee that raw sensitive data never leaves trusted infra.
 
 ---
 
-## 3. Scope (constrained by an 8–10h budget)
+## 3. Scope (constrained to a focused prototype)
 
 ### In scope
 The seven mandated components (§7) + tests + docker-compose + README, exercised
@@ -141,10 +140,10 @@ They share a trust boundary but have different lifecycles and key scopes.
 - **[DECISION]** Mock KMS now, KMS-compatible interface (envelope encryption:
   per-doc data key wrapped by a per-user key from a mock KMS).
 - **[DECISION]** Backend: SQLite+SQLCipher *or* encrypted file store (lowest
-  friction for a take-home; Postgres is overkill).
+  friction for a prototype; Postgres is overkill).
 
 ### 7.2 Detector (`/detection`)
-- **Required minimum (authoritative — `docs/challenge.md`):** `NAME`, `SSN`,
+- **Required minimum (core entity types):** `NAME`, `SSN`,
   `DOB`, `EMAIL`, `PHONE`, `MRN`, `DIAGNOSIS`, `ACCOUNT_NUMBER`, `CASE_ID`.
 - **Extended catalog (value-add via the same config mechanism)** to cover all
   four categories credibly:
@@ -376,7 +375,7 @@ fail-closed (it refuses to write if any raw value would be persisted).
 
 ---
 
-## 13. Milestones (scoped to 8–10h)
+## 13. Milestones (prototype scope)
 
 - **M0 — Foundations:** repo + `secure-context-pipeline` layout, env/.env, async
   test harness, base interfaces (typed), CI-lite (lint+pytest).

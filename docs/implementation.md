@@ -11,8 +11,8 @@
   no business logic yet. Everything that follows (P1+) plugs into these.
 - Key decisions: see `docs/implementation-notes.md` (core/ package, source-root
   layout for the hyphenated dir, sync detection vs async I/O, minimal deps).
-- Assumptions: `docs/spec.md` absent → used PRD + challenge.md + BUILD_PLAN as
-  the authoritative inputs (plan/implement authority order).
+- Assumptions: `docs/spec.md` absent → used PRD + BUILD_PLAN as the
+  authoritative inputs (plan/implement authority order).
 
 ---
 
